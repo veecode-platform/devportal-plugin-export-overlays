@@ -504,7 +504,6 @@ describe('createFetchTemplateMetadataAction', () => {
             description: undefined,
             owner: undefined,
             parameters: JSON.stringify([]),
-            steps: JSON.stringify([]),
           },
         ],
       });
@@ -720,7 +719,6 @@ describe('createFetchTemplateMetadataAction', () => {
         description: 'A test template',
         owner: 'test-team',
         parameters: JSON.stringify([]),
-        steps: JSON.stringify([]),
       });
       expect(result.output.error).toBeUndefined();
     });
