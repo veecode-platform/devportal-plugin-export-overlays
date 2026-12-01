@@ -1866,7 +1866,7 @@ plugins:
                 importName: QuickstartButton
                 config:
                   priority: 100
-  - package: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-scaffolder-mcp-extras@sha256:de297abd0b3a3428e515b3cdeaf823fda1a28c572d2bc27450f779d3ecb91bb0
+  - package: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-scaffolder-mcp-extras@sha256:64f33c1718567c1b77d5e41e5cc14328f02bfbfa049a4e2bb3a931206e04cab9
     disabled: true
     pluginConfig:
       backend:

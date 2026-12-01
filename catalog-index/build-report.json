@@ -1303,11 +1303,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/red-hat-developer-hub-backstage-plugin-scaffolder-mcp-extras:bs_1.54.9__0.4.5-veecode.2"
+          "oci_ref": "quay.io/veecode/red-hat-developer-hub-backstage-plugin-scaffolder-mcp-extras:bs_1.54.9__0.4.5-veecode.4"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:de297abd0b3a3428e515b3cdeaf823fda1a28c572d2bc27450f779d3ecb91bb0"
+          "digest": "sha256:64f33c1718567c1b77d5e41e5cc14328f02bfbfa049a4e2bb3a931206e04cab9"
         },
         "dpdy": {
           "status": "pass"
@@ -1317,7 +1317,7 @@
         }
       },
       "package": "@red-hat-developer-hub/backstage-plugin-scaffolder-mcp-extras",
-      "version": "0.4.5-veecode.2",
+      "version": "0.4.5-veecode.4",
       "workspace": "mcp-integrations",
       "overall": "pass"
     },
