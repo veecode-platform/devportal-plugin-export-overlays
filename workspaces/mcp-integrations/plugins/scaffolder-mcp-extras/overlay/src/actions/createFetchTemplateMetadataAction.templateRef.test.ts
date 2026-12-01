@@ -91,6 +91,15 @@ describe('fetch-template-metadata: templateRef and raw fields', () => {
     expect(getEntities).not.toHaveBeenCalled();
   });
 
+  it('refuses an empty templateRef instead of listing every Template', async () => {
+    await expect(
+      fetchSoftwareTemplateMetadata(catalog, credentials, logger, auth, {
+        templateRef: ' ',
+      }),
+    ).rejects.toThrow('templateRef is empty');
+    expect(getEntities).not.toHaveBeenCalled();
+  });
+
   it('refuses a name and a templateRef that point to different templates', async () => {
     await expect(
       fetchSoftwareTemplateMetadata(catalog, credentials, logger, auth, {

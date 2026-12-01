@@ -117,6 +117,7 @@ describe('createFetchTemplateMetadataAction', () => {
         mockCredentials,
         mockLoggerService,
         mockAuthService,
+        { includeLegacyFields: true },
       );
 
       expect(mockCatalogService.getEntities).toHaveBeenCalledWith(
@@ -625,6 +626,7 @@ describe('createFetchTemplateMetadataAction', () => {
         mockCredentials,
         mockLoggerService,
         mockAuthService,
+        { includeLegacyFields: true },
       );
 
       expect(result.templates).toHaveLength(1);

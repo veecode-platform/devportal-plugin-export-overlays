@@ -292,7 +292,7 @@ export async function fetchSoftwareTemplateMetadata(
   if (input?.uid) {
     filter['metadata.uid'] = input.uid;
   }
-  if (input?.templateRef) {
+  if (input?.templateRef !== undefined) {
     const ref = parseTemplateRef(input.templateRef);
     if (input.name && input.name !== ref.name) {
       throw new Error(
@@ -604,6 +604,11 @@ function parseTemplateRef(templateRef: string): {
   name: string;
   namespace: string;
 } {
+  if (templateRef.trim() === '') {
+    throw new Error(
+      'templateRef is empty; use the form template:default/<name>, or leave it out to list every Template',
+    );
+  }
   const ref = (() => {
     try {
       return parseEntityRef(templateRef, {
