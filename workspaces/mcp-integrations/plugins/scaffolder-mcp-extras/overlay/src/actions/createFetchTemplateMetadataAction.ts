@@ -88,9 +88,10 @@ Returns template-specific fields including:
 - requiredParameters and optionalParameters
 - parameterDetails with per-field descriptions
 - exampleValues, exampleExecuteInput, and executionHint
-- The raw parameters and steps as JSON strings, only with includeLegacyFields: true
+- The raw parameters as a JSON string, the full form schema, including fields inside dependencies that parameterDetails leaves out
+- The raw steps as a JSON string, only with includeSteps: true
 
-When preparing to call execute-template, use exampleExecuteInput and parameterDetails.`,
+When preparing to call execute-template, start from exampleExecuteInput and parameterDetails, and read the raw parameters for fields that depend on another field's value.`,
     schema: {
       input: (z: any) =>
         z
@@ -107,11 +108,11 @@ When preparing to call execute-template, use exampleExecuteInput and parameterDe
               .string()
               .optional()
               .describe('Filter Template by unique identifier'),
-            includeLegacyFields: z
+            includeSteps: z
               .boolean()
               .optional()
               .describe(
-                'Also return the raw parameters and steps as JSON strings. Off by default: they are large, and parameterDetails and exampleExecuteInput are enough to call execute-template',
+                'Also return the raw steps as a JSON string. Off by default: they are large and execute-template does not need them',
               ),
           })
           .strict(),
@@ -216,13 +217,13 @@ When preparing to call execute-template, use exampleExecuteInput and parameterDe
                   .string()
                   .optional()
                   .describe(
-                    'Raw template parameters as a JSON string, only with includeLegacyFields: true. Prefer requiredParameters/parameterDetails/exampleValues.',
+                    'Raw template parameters as a JSON string: the full form schema, including fields inside dependencies that parameterDetails leaves out',
                   ),
                 steps: z
                   .string()
                   .optional()
                   .describe(
-                    'Raw template steps as a JSON string, only with includeLegacyFields: true',
+                    'Raw template steps as a JSON string, only with includeSteps: true',
                   ),
               }),
             )
@@ -275,7 +276,7 @@ export async function fetchSoftwareTemplateMetadata(
     name?: string;
     title?: string;
     uid?: string;
-    includeLegacyFields?: boolean;
+    includeSteps?: boolean;
   },
   scaffolderClient?: ScaffolderClient,
 ) {
@@ -302,7 +303,7 @@ export async function fetchSoftwareTemplateMetadata(
     filter['metadata.name'] = ref.name;
     filter['metadata.namespace'] = ref.namespace;
   }
-  const includeLegacyFields = input?.includeLegacyFields === true;
+  const includeSteps = input?.includeSteps === true;
 
   logger.info(
     'fetch-template-metadata: Fetching template metadata with options:',
@@ -321,7 +322,7 @@ export async function fetchSoftwareTemplateMetadata(
         'metadata.description',
         'spec.owner',
         'spec.parameters',
-        ...(includeLegacyFields ? ['spec.steps'] : []),
+        ...(includeSteps ? ['spec.steps'] : []),
       ],
     },
     { credentials },
@@ -365,11 +366,11 @@ export async function fetchSoftwareTemplateMetadata(
             ? template.spec.owner
             : undefined,
         ...hints,
-        ...(includeLegacyFields
+        parameters: template.spec?.parameters
+          ? JSON.stringify(template.spec.parameters)
+          : undefined,
+        ...(includeSteps
           ? {
-              parameters: template.spec?.parameters
-                ? JSON.stringify(template.spec.parameters)
-                : undefined,
               steps: template.spec?.steps
                 ? JSON.stringify(template.spec.steps)
                 : undefined,

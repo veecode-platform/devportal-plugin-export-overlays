@@ -109,7 +109,7 @@ describe('fetch-template-metadata: templateRef and raw fields', () => {
     ).rejects.toThrow('different templates');
   });
 
-  it('leaves the raw parameters and steps out by default', async () => {
+  it('returns the raw parameters and leaves the raw steps out by default', async () => {
     const result = await fetchSoftwareTemplateMetadata(
       catalog,
       credentials,
@@ -119,18 +119,20 @@ describe('fetch-template-metadata: templateRef and raw fields', () => {
     );
 
     expect(request().fields).not.toContain('spec.steps');
-    expect(result.templates[0]).not.toHaveProperty('parameters');
+    expect(result.templates[0].parameters).toBe(
+      JSON.stringify(template.spec?.parameters),
+    );
     expect(result.templates[0]).not.toHaveProperty('steps');
     expect(result.templates[0].templateRef).toBe('template:default/create-app');
   });
 
-  it('returns the raw parameters and steps with includeLegacyFields', async () => {
+  it('returns the raw steps with includeSteps', async () => {
     const result = await fetchSoftwareTemplateMetadata(
       catalog,
       credentials,
       logger,
       auth,
-      { templateRef: 'template:default/create-app', includeLegacyFields: true },
+      { templateRef: 'template:default/create-app', includeSteps: true },
     );
 
     expect(request().fields).toContain('spec.steps');
