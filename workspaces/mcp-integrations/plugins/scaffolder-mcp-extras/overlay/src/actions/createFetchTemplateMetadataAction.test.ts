@@ -117,6 +117,7 @@ describe('createFetchTemplateMetadataAction', () => {
         mockCredentials,
         mockLoggerService,
         mockAuthService,
+        { includeSteps: true },
       );
 
       expect(mockCatalogService.getEntities).toHaveBeenCalledWith(
@@ -503,7 +504,6 @@ describe('createFetchTemplateMetadataAction', () => {
             description: undefined,
             owner: undefined,
             parameters: JSON.stringify([]),
-            steps: JSON.stringify([]),
           },
         ],
       });
@@ -625,6 +625,7 @@ describe('createFetchTemplateMetadataAction', () => {
         mockCredentials,
         mockLoggerService,
         mockAuthService,
+        { includeSteps: true },
       );
 
       expect(result.templates).toHaveLength(1);
@@ -718,7 +719,6 @@ describe('createFetchTemplateMetadataAction', () => {
         description: 'A test template',
         owner: 'test-team',
         parameters: JSON.stringify([]),
-        steps: JSON.stringify([]),
       });
       expect(result.output.error).toBeUndefined();
     });
