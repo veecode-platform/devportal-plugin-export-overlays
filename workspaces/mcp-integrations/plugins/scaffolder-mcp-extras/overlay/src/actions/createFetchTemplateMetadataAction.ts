@@ -18,6 +18,7 @@ import type {
   LoggerService,
 } from '@backstage/backend-plugin-api';
 import type { ActionsRegistryService } from '@backstage/backend-plugin-api/alpha';
+import { parseEntityRef } from '@backstage/catalog-model';
 import type { CatalogService } from '@backstage/plugin-catalog-node';
 import type {
   ScaffolderClient,
@@ -79,25 +80,42 @@ export const createFetchTemplateMetadataAction = ({
 
 This tool retrieves Backstage Software Templates with their configuration details, and also returns structured execution hints that can be used directly with execute-template.
 
+Filter with templateRef, the same reference execute-template takes (for example template:default/create-app), or with name, title or uid. Without a filter it returns every Template you can see. Any other argument is refused.
+
 Returns template-specific fields including:
 - Basic metadata (name, title, tags, labels, description, owner)
 - templateRef ready for execute-template
 - requiredParameters and optionalParameters
 - parameterDetails with per-field descriptions
 - exampleValues, exampleExecuteInput, and executionHint
-- Legacy parameters and steps fields as JSON strings
+- The raw parameters as a JSON string, the full form schema, including fields inside dependencies that parameterDetails leaves out
+- The raw steps as a JSON string, only with includeSteps: true
 
-When preparing to call execute-template, prefer exampleExecuteInput + parameterDetails over parsing the legacy JSON strings manually.`,
+When preparing to call execute-template, start from exampleExecuteInput and parameterDetails, and read the raw parameters for fields that depend on another field's value.`,
     schema: {
       input: (z: any) =>
-        z.object({
-          name: z.string().optional().describe('Filter Template by name'),
-          title: z.string().optional().describe('Filter Template by title'),
-          uid: z
-            .string()
-            .optional()
-            .describe('Filter Template by unique identifier'),
-        }),
+        z
+          .object({
+            templateRef: z
+              .string()
+              .optional()
+              .describe(
+                'Filter by the full reference that execute-template takes, such as template:default/create-app',
+              ),
+            name: z.string().optional().describe('Filter Template by name'),
+            title: z.string().optional().describe('Filter Template by title'),
+            uid: z
+              .string()
+              .optional()
+              .describe('Filter Template by unique identifier'),
+            includeSteps: z
+              .boolean()
+              .optional()
+              .describe(
+                'Also return the raw steps as a JSON string. Off by default: they are large and execute-template does not need them',
+              ),
+          })
+          .strict(),
       output: (z: any) =>
         z.object({
           templates: z
@@ -199,12 +217,14 @@ When preparing to call execute-template, prefer exampleExecuteInput + parameterD
                   .string()
                   .optional()
                   .describe(
-                    'Legacy template parameters as JSON string. Prefer requiredParameters/parameterDetails/exampleValues instead.',
+                    'Raw template parameters as a JSON string: the full form schema, including fields inside dependencies that parameterDetails leaves out',
                   ),
                 steps: z
                   .string()
                   .optional()
-                  .describe('Legacy template steps/workflow as JSON string'),
+                  .describe(
+                    'Raw template steps as a JSON string, only with includeSteps: true',
+                  ),
               }),
             )
             .describe('An array of Software Template metadata'),
@@ -252,9 +272,11 @@ export async function fetchSoftwareTemplateMetadata(
   logger: LoggerService,
   auth: AuthService,
   input?: {
+    templateRef?: string;
     name?: string;
     title?: string;
     uid?: string;
+    includeSteps?: boolean;
   },
   scaffolderClient?: ScaffolderClient,
 ) {
@@ -271,6 +293,17 @@ export async function fetchSoftwareTemplateMetadata(
   if (input?.uid) {
     filter['metadata.uid'] = input.uid;
   }
+  if (input?.templateRef !== undefined) {
+    const ref = parseTemplateRef(input.templateRef);
+    if (input.name && input.name !== ref.name) {
+      throw new Error(
+        `name "${input.name}" and templateRef "${input.templateRef}" point to different templates; pass only templateRef`,
+      );
+    }
+    filter['metadata.name'] = ref.name;
+    filter['metadata.namespace'] = ref.namespace;
+  }
+  const includeSteps = input?.includeSteps === true;
 
   logger.info(
     'fetch-template-metadata: Fetching template metadata with options:',
@@ -289,7 +322,7 @@ export async function fetchSoftwareTemplateMetadata(
         'metadata.description',
         'spec.owner',
         'spec.parameters',
-        'spec.steps',
+        ...(includeSteps ? ['spec.steps'] : []),
       ],
     },
     { credentials },
@@ -336,9 +369,13 @@ export async function fetchSoftwareTemplateMetadata(
         parameters: template.spec?.parameters
           ? JSON.stringify(template.spec.parameters)
           : undefined,
-        steps: template.spec?.steps
-          ? JSON.stringify(template.spec.steps)
-          : undefined,
+        ...(includeSteps
+          ? {
+              steps: template.spec?.steps
+                ? JSON.stringify(template.spec.steps)
+                : undefined,
+            }
+          : {}),
       };
     })),
   };
@@ -561,4 +598,34 @@ async function getTemplateParameterSchema(
     );
     return undefined;
   }
+}
+
+// templateRef is the reference execute-template takes; a bare name means a Template in the default namespace.
+function parseTemplateRef(templateRef: string): {
+  name: string;
+  namespace: string;
+} {
+  if (templateRef.trim() === '') {
+    throw new Error(
+      'templateRef is empty; use the form template:default/<name>, or leave it out to list every Template',
+    );
+  }
+  const ref = (() => {
+    try {
+      return parseEntityRef(templateRef, {
+        defaultKind: 'template',
+        defaultNamespace: 'default',
+      });
+    } catch {
+      throw new Error(
+        `templateRef "${templateRef}" is not an entity reference; use the form template:default/<name>`,
+      );
+    }
+  })();
+  if (ref.kind.toLocaleLowerCase('en-US') !== 'template') {
+    throw new Error(
+      `templateRef "${templateRef}" names a ${ref.kind}, not a Template; use the form template:default/<name>`,
+    );
+  }
+  return { name: ref.name, namespace: ref.namespace };
 }
