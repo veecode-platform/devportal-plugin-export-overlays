@@ -133,7 +133,32 @@ jobs:
               });
               return;
             }
-            
+
+            // Commands run with write tokens, so only users with write access
+            // may run them. Use the collaborator permission API, not
+            // author_association (see fullsend.yaml). Fail closed on any error.
+            // Check the sender: for `edited` events that is the editor, not the
+            // original comment author.
+            const commenter = context.payload.sender?.login ?? '';
+            try {
+              if (!commenter) throw new Error('no event sender');
+              const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                username: commenter,
+              });
+              // Legacy field: maintain maps to write, triage to read.
+              if (!['admin', 'write'].includes(data.permission)) {
+                throw new Error(`permission is '${data.permission}'`);
+              }
+            } catch (error) {
+              const errorMsg = `Only users with write access can run PR commands (${commenter}: ${error.message}).`;
+              core.setOutput('error-message', errorMsg);
+              core.setOutput('command-name', '');
+              core.setFailed(errorMsg);
+              return;
+            }
+
             const firstMatching = matchingCommands[0] || '';
             core.setOutput('command-name', firstMatching.startsWith('/') ? firstMatching.slice(1) : firstMatching);
             core.setOutput('smoketest-tag', firstMatching === '/smoketest' ? smoketestTag : '');
@@ -223,12 +248,13 @@ jobs:
             if (matches && matches.length == 2) {
               workspace = `workspaces/${matches[1]}`;
             } else {
-              const prFiles = await github.rest.pulls.listFiles({
+              const prFiles = await github.paginate(github.rest.pulls.listFiles, {
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                pull_number: prNumber
+                pull_number: prNumber,
+                per_page: 100,
               });
-              const workspaces = [ ... new Set(prFiles.data
+              const workspaces = [ ... new Set(prFiles
                 .map(f => f.filename.match(/^workspaces\/([^\/]+)\/.*/))
                 .filter(match => match)
                 .map(match => match[1])
@@ -622,6 +648,7 @@ jobs:
                 'pr-number': String(${{ needs.prepare.outputs.pr-number }}),
                 'target-branch': '${{ needs.prepare.outputs.target-branch }}',
                 'rhdh-tag': '${{ needs.prepare.outputs.rhdh-tag }}',
+                'publish-run-id': '${{ needs.parse.outputs.command-name == 'publish' && github.run_id || '' }}',
               },
             });
 
@@ -773,7 +800,7 @@ jobs:
             });
             const success = jobs.data.jobs
               .filter(j => j.name.startsWith('Update versions on PR'))
-              .every(j => j.conclusion === 'success');
+              .every(j => j.conclusion === 'success' || j.conclusion === 'skipped');
 
             await github.rest.repos.createCommitStatus({
               owner: context.repo.owner,
@@ -888,7 +915,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Override Backstage compatibility
         id: override

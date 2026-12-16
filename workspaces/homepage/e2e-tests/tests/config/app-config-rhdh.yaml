@@ -1,3 +1,19 @@
+# NFS: use RH page:homepage as the sole Home. Keep community home package for
+# visits APIs (see dynamic-plugins.yaml), but disable page:home so the sidebar
+# does not show two Home items.
+app:
+  extensions:
+    - page:home: false
+    - page:homepage:
+        config:
+          path: /
+          title: Home
+    - api:home/visits: true
+    - app-root-element:home/visit-listener: true
+    - home-page-layout:homepage/dynamic-homepage-layout:
+        config:
+          customizable: true
+
 permission:
   enabled: true
   rbac:
@@ -9,3 +25,24 @@ permission:
     admin:
       users:
         - name: user:default/homepage-admin
+
+homepage:
+  defaultWidgets:
+    - id: rhdh-onboarding-section
+      ref: rhdh-onboarding-section
+      props:
+        title: Onboarding section
+    - id: rhdh-entity-section
+      ref: rhdh-entity-section
+      props:
+        title: Entity section
+    - id: rhdh-template-section
+      ref: rhdh-template-section
+      props:
+        title: Template section
+    - id: rhdh-template-section-admin
+      ref: rhdh-template-section
+      props:
+        title: Admin Template section
+      if:
+        users: [user:default/homepage-admin]

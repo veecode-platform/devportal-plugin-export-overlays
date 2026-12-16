@@ -7,7 +7,7 @@ import {
   type AggregatedScorecardHelpers,
   type ScorecardHelpers,
 } from "../utils/setup";
-import { FILECHECK_METRICS } from "../utils/scorecard";
+import { FILECHECK_METRICS } from "../utils/constants";
 
 test.describe.serial("Scorecard Filecheck Tests", () => {
   let context: BrowserContext | undefined;
@@ -34,12 +34,9 @@ test.describe.serial("Scorecard Filecheck Tests", () => {
 
   test("Setup filecheck aggregated scorecard on homepage", async () => {
     await scorecard.navigateToHome();
-    await scorecard.addWidget("README file exists");
-    await scorecard.expectNoProgressBar();
-    // A second widget triggers Save and persists the layout to user settings.
-    // Without this, runAggregatedScorecardDrilldownScenario's page.reload() leaves
-    // an empty homepage (single addWidget often skips Save on a fresh page).
-    await scorecard.addWidget("Entity section");
+    await scorecard.addWidget("Scorecard", {
+      aggregationId: "filecheck.readme",
+    });
     await scorecard.expectNoProgressBar();
     await scorecard.expectAggregatedScorecardVisible(
       FILECHECK_METRICS.readme.title,
@@ -54,12 +51,6 @@ test.describe.serial("Scorecard Filecheck Tests", () => {
         () => scorecard.navigateToHome(),
         FILECHECK_METRICS.readme,
         "filecheck.readme",
-        {
-          thresholdRules: [
-            { key: "exist", color: "rgb(46, 125, 50)" },
-            { key: "missing", color: "rgb(211, 47, 47)" },
-          ],
-        },
       );
     });
   });
@@ -74,6 +65,11 @@ test.describe.serial("Scorecard Filecheck Tests", () => {
       entity: "filecheck-scorecard-gitlab",
       key: "readme",
       expected: "exist",
+    },
+    {
+      entity: "filecheck-scorecard-github",
+      key: "missing",
+      expected: "missing",
     },
   ] as const;
 

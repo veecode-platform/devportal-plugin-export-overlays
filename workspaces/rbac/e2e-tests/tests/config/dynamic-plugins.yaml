@@ -8,7 +8,7 @@ plugins:
             translationResources:
               - importName: rbacTranslations
                 ref: rbacTranslationRef
-                module: Alpha
+            # 2.3.2+ no longer exposes Scalprum Legacy; default module has RbacPage/RbacIcon.
             appIcons:
               - name: rbacIcon
                 importName: RbacIcon

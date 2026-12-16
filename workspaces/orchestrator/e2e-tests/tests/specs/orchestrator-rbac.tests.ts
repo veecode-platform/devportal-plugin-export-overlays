@@ -5,28 +5,31 @@ import {
   AuthApiHelper,
   RbacApiHelper,
 } from "@red-hat-developer-hub/e2e-test-utils/helpers";
-import { OrchestratorPO } from "../support/pages/orchestrator-po.js";
+import { ORCHESTRATOR_COMPONENTS } from "../support/pages/orchestrator-obj.js";
 import {
+  TEMPLATE_PERMISSION_BASE_POLICIES,
   removeBaselineRole,
   setupAuthenticatedPage,
+  createOrchestratorPO,
   deleteRoleAndPolicies,
   createRoleWithPolicies,
   verifyRoleWithPolicies,
   buildPolicies,
   globalWorkflowPolicies,
-  greetingWorkflowPolicies,
+  greetingWorkflowConditions,
   roleApiName,
   PRIMARY_USER,
   SECONDARY_USER,
+  type PolicySpec,
+  type WorkflowConditionSpec,
   cleanupGreetingComponentEntity,
-  launchGreetingTemplateFromSelfService,
-  clickCreateAndWaitForScaffolderTerminalState,
 } from "../support/utils/test-helpers.js";
 
 type RbacScenario = {
   name: string;
   roleName: string;
-  policies: ReturnType<typeof globalWorkflowPolicies>;
+  policies: PolicySpec[];
+  conditions: WorkflowConditionSpec[];
   expectWorkflowVisible: boolean;
   expectRunState: "enabled" | "disabled" | "absent" | "disabled-or-absent";
   workflowScope: "global" | "greeting";
@@ -41,6 +44,7 @@ const RBAC_SCENARIOS: RbacScenario[] = [
     name: "Global Read-Write",
     roleName: "role:default/workflowReadwrite",
     policies: globalWorkflowPolicies("allow", "allow"),
+    conditions: [],
     expectWorkflowVisible: true,
     expectRunState: "enabled",
     workflowScope: "global",
@@ -49,6 +53,7 @@ const RBAC_SCENARIOS: RbacScenario[] = [
     name: "Global Read-Only",
     roleName: "role:default/workflowReadonly",
     policies: globalWorkflowPolicies("allow", "deny"),
+    conditions: [],
     expectWorkflowVisible: true,
     expectRunState: "disabled-or-absent",
     workflowScope: "global",
@@ -57,6 +62,7 @@ const RBAC_SCENARIOS: RbacScenario[] = [
     name: "Global Denied",
     roleName: "role:default/workflowDenied",
     policies: globalWorkflowPolicies("deny", "deny"),
+    conditions: [],
     expectWorkflowVisible: false,
     expectRunState: "absent",
     workflowScope: "global",
@@ -64,7 +70,9 @@ const RBAC_SCENARIOS: RbacScenario[] = [
   {
     name: "Greeting Denied",
     roleName: "role:default/workflowGreetingDenied",
-    policies: greetingWorkflowPolicies("deny", "deny"),
+    // IS_ALLOWED_WORKFLOW_ID has no deny form. No grant → no access.
+    policies: [],
+    conditions: [],
     expectWorkflowVisible: false,
     expectRunState: "absent",
     workflowScope: "greeting",
@@ -72,7 +80,8 @@ const RBAC_SCENARIOS: RbacScenario[] = [
   {
     name: "Greeting Read-Write",
     roleName: "role:default/workflowGreetingReadwrite",
-    policies: greetingWorkflowPolicies("allow", "allow"),
+    policies: [],
+    conditions: greetingWorkflowConditions("allow", "allow"),
     expectWorkflowVisible: true,
     expectRunState: "enabled",
     workflowScope: "greeting",
@@ -80,7 +89,8 @@ const RBAC_SCENARIOS: RbacScenario[] = [
   {
     name: "Greeting Read-Only",
     roleName: "role:default/workflowGreetingReadonly",
-    policies: greetingWorkflowPolicies("allow", "deny"),
+    policies: [],
+    conditions: greetingWorkflowConditions("allow", "deny"),
     expectWorkflowVisible: true,
     expectRunState: "disabled-or-absent",
     workflowScope: "greeting",
@@ -90,10 +100,26 @@ const RBAC_SCENARIOS: RbacScenario[] = [
 async function assertRbacScenario(
   page: Page,
   uiHelper: UIhelper,
+  loginHelper: LoginHelper,
   scenario: RbacScenario,
 ): Promise<void> {
-  const orchestratorPo = new OrchestratorPO(page, uiHelper);
+  const orchestratorPo = createOrchestratorPO(page, uiHelper);
   await page.reload();
+  await page.waitForLoadState("domcontentloaded");
+
+  // Role/policy churn after beforeAll can bounce the SPA to Sign In on reload.
+  // Re-auth here only — do not recover mid-navigation inside OrchestratorPO.
+  const signInButton = page.getByRole("button", { name: /Sign In/i });
+  const signInHeading = page.getByRole("heading", {
+    name: /Select a sign-in method/i,
+  });
+  if (
+    (await signInButton.isVisible().catch(() => false)) ||
+    (await signInHeading.isVisible().catch(() => false))
+  ) {
+    await loginAsKeycloakUserWithRetry(page, loginHelper);
+  }
+
   await orchestratorPo.openWorkflowsPage();
 
   if (!scenario.expectWorkflowVisible) {
@@ -159,134 +185,107 @@ export async function loginAsKeycloakUserWithRetry(
   throw lastError;
 }
 
-type TemplatePermissionScenario = {
-  id: "RHIDP-11839" | "RHIDP-11840";
-  name: string;
-  roleName: string;
-  orchestratorWorkflowEffect: "allow" | "deny";
-  orchestratorWorkflowUseEffect: "allow" | "deny";
-  expectWorkflowVisible: boolean;
-  expectRunState: "enabled" | "absent";
-  terminalTimeoutsMs: number[];
-  testTimeoutMs: number;
-};
+function registerTemplatePermissionRole(
+  roleName: string,
+  effect: "allow" | "deny",
+) {
+  let page: Page;
+  let uiHelper: UIhelper;
+  let apiToken: string;
 
-const TEMPLATE_PERMISSION_BASE_POLICIES = [
-  { permission: "catalog-entity", policy: "read", effect: "allow" as const },
-  {
-    permission: "catalog.entity.create",
-    policy: "create",
-    effect: "allow" as const,
-  },
-  {
-    permission: "catalog.location.read",
-    policy: "read",
-    effect: "allow" as const,
-  },
-  {
-    permission: "catalog.location.create",
-    policy: "create",
-    effect: "allow" as const,
-  },
-  {
-    permission: "scaffolder.action.execute",
-    policy: "use",
-    effect: "allow" as const,
-  },
-  {
-    permission: "scaffolder.task.create",
-    policy: "create",
-    effect: "allow" as const,
-  },
-  {
-    permission: "scaffolder.task.read",
-    policy: "read",
-    effect: "allow" as const,
-  },
-];
+  test.beforeAll(async ({ browser }, testInfo) => {
+    ({ page, uiHelper, apiToken } = await setupAuthenticatedPage(
+      browser,
+      testInfo,
+    ));
+    await cleanupGreetingComponentEntity(apiToken);
+    await createRoleWithPolicies(
+      apiToken,
+      roleName,
+      [PRIMARY_USER],
+      [
+        ...TEMPLATE_PERMISSION_BASE_POLICIES,
+        ...globalWorkflowPolicies(effect, effect),
+      ],
+    );
+  });
 
-const TEMPLATE_PERMISSION_SCENARIOS: TemplatePermissionScenario[] = [
-  {
-    id: "RHIDP-11839",
-    name: "Template run WITHOUT workflow permissions",
-    roleName: "role:default/catalogSuperuserNoWorkflowTest",
-    orchestratorWorkflowEffect: "deny",
-    orchestratorWorkflowUseEffect: "deny",
-    expectWorkflowVisible: false,
-    expectRunState: "absent",
-    terminalTimeoutsMs: [120_000],
-    testTimeoutMs: 180_000,
-  },
-  {
-    id: "RHIDP-11840",
-    name: "Template run WITH workflow permissions",
-    roleName: "role:default/catalogSuperuserWithWorkflowTest",
-    orchestratorWorkflowEffect: "allow",
-    orchestratorWorkflowUseEffect: "allow",
-    expectWorkflowVisible: true,
-    expectRunState: "enabled",
-    terminalTimeoutsMs: [90_000, 120_000],
-    testTimeoutMs: 240_000,
-  },
-];
-
-function buildTemplatePermissionPolicies(
-  scenario: TemplatePermissionScenario,
-): Array<{ permission: string; policy: string; effect: "allow" | "deny" }> {
-  return [
-    ...TEMPLATE_PERMISSION_BASE_POLICIES,
-    {
-      permission: "orchestrator.workflow",
-      policy: "read",
-      effect: scenario.orchestratorWorkflowEffect,
-    },
-    {
-      permission: "orchestrator.workflow.use",
-      policy: "update",
-      effect: scenario.orchestratorWorkflowUseEffect,
-    },
-  ];
-}
-
-async function runGreetingTemplateAndWaitForScaffolderTerminal(
-  page: Page,
-  uiHelper: UIhelper,
-  terminalTimeoutsMs: number[],
-): Promise<void> {
-  let lastError: unknown;
-  for (let attempt = 0; attempt < terminalTimeoutsMs.length; attempt++) {
-    await launchGreetingTemplateFromSelfService(page, uiHelper);
+  test.afterAll(async () => {
+    if (!page) return;
     try {
-      await clickCreateAndWaitForScaffolderTerminalState(
-        page,
-        terminalTimeoutsMs[attempt],
-      );
-      return;
-    } catch (error) {
-      lastError = error;
-      if (attempt === terminalTimeoutsMs.length - 1) {
-        throw error;
+      try {
+        await cleanupGreetingComponentEntity(apiToken);
+      } finally {
+        await deleteRoleAndPolicies(apiToken, roleName);
       }
-      await page.goto("/");
-      await page.waitForLoadState("domcontentloaded");
+    } finally {
+      await page.context().close();
     }
-  }
-  throw lastError;
+  });
+
+  return () => ({
+    page,
+    orchestratorPo: createOrchestratorPO(page, uiHelper),
+    apiToken,
+  });
 }
 
-async function assertTemplatePermissionScenarioOutcome(
+async function expectGreetingWorkflowDenied(
   page: Page,
-  orchestratorPo: OrchestratorPO,
-  scenario: TemplatePermissionScenario,
+  apiToken: string,
 ): Promise<void> {
-  if (!scenario.expectWorkflowVisible) {
-    await orchestratorPo.verifyWorkflowHidden("Greeting workflow");
-    return;
-  }
-
-  await orchestratorPo.openWorkflow(/Greeting workflow/i);
-  await orchestratorPo.verifyRunButtonState(scenario.expectRunState);
-  await expect(page).toHaveURL(/\/orchestrator/);
+  await page.waitForURL(/\/create\/tasks\/[a-f0-9-]+$/i, {
+    timeout: 30_000,
+  });
+  const taskId = new URL(page.url()).pathname.split("/").at(-1);
+  const eventsUrl = new URL(
+    `/api/scaffolder/v2/tasks/${taskId}/events`,
+    process.env.RHDH_BASE_URL,
+  );
+  let events: unknown;
+  await expect
+    .poll(
+      async () => {
+        const response = await page.request.get(eventsUrl.href, {
+          headers: { Authorization: `Bearer ${apiToken}` },
+        });
+        try {
+          if (!response.ok()) {
+            throw new Error(
+              `Scaffolder task events request failed: ${response.status()}`,
+            );
+          }
+          events = await response.json();
+          return events;
+        } finally {
+          await response.dispose();
+        }
+      },
+      { timeout: 120_000 },
+    )
+    .toEqual(
+      expect.arrayContaining([expect.objectContaining({ type: "completion" })]),
+    );
+  expect(events).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        type: "log",
+        body: expect.objectContaining({
+          stepId: "runWorkflow",
+          status: "failed",
+        }),
+      }),
+      expect.objectContaining({
+        type: "completion",
+        body: expect.objectContaining({
+          error: {
+            name: "NotAllowedError",
+            message: "Unauthorized",
+          },
+        }),
+      }),
+    ]),
+  );
 }
 
 export function registerOrchestratorRbacTests(): void {
@@ -298,34 +297,42 @@ export function registerOrchestratorRbacTests(): void {
     for (const scenario of RBAC_SCENARIOS) {
       test.describe(`RBAC: ${scenario.name}`, () => {
         let uiHelper: UIhelper;
+        let loginHelper: LoginHelper;
         let page: Page;
         let apiToken: string;
 
         test.beforeAll(async ({ browser }, testInfo) => {
-          ({ page, uiHelper, apiToken } = await setupAuthenticatedPage(
-            browser,
-            testInfo,
-          ));
+          ({ page, uiHelper, loginHelper, apiToken } =
+            await setupAuthenticatedPage(browser, testInfo));
           await createRoleWithPolicies(
             apiToken,
             scenario.roleName,
             [PRIMARY_USER],
             scenario.policies,
+            scenario.conditions,
           );
           await verifyRoleWithPolicies(
             apiToken,
             scenario.roleName,
             [PRIMARY_USER],
             scenario.policies,
+            scenario.conditions,
           );
         });
 
         test.afterAll(async () => {
-          await deleteRoleAndPolicies(apiToken, scenario.roleName);
+          if (!page) return;
+          try {
+            await deleteRoleAndPolicies(apiToken, scenario.roleName);
+          } finally {
+            await page.context().close();
+          }
         });
 
         test(`Validate ${scenario.name} workflow behavior`, async ({}) => {
-          await assertRbacScenario(page, uiHelper, scenario);
+          // openWorkflowsPage uses sidebar nav (avoids OIDC drop from URL goto).
+          test.setTimeout(180_000);
+          await assertRbacScenario(page, uiHelper, loginHelper, scenario);
           await expect(page).toHaveURL(/\/orchestrator/);
         });
       });
@@ -333,6 +340,7 @@ export function registerOrchestratorRbacTests(): void {
 
     test.describe
       .serial("RBAC: Workflow instance initiator and admin override", () => {
+      test.describe.configure({ timeout: 180_000 });
       let loginHelper: LoginHelper;
       let uiHelper: UIhelper;
       let page: Page;
@@ -347,34 +355,27 @@ export function registerOrchestratorRbacTests(): void {
         await deleteRoleAndPolicies(apiToken, workflowUserRoleName);
         await deleteRoleAndPolicies(apiToken, workflowAdminRoleName);
 
-        const rbacApi = await RbacApiHelper.build(apiToken);
-        await rbacApi.createRoles({
-          memberReferences: [PRIMARY_USER, SECONDARY_USER],
-          name: workflowUserRoleName,
-        });
-        await rbacApi.createPolicies(
-          buildPolicies(workflowUserRoleName, [
-            {
-              permission: "orchestrator.workflow.greeting",
-              policy: "read",
-              effect: "allow",
-            },
-            {
-              permission: "orchestrator.workflow.use.greeting",
-              policy: "update",
-              effect: "allow",
-            },
-          ]),
+        await createRoleWithPolicies(
+          apiToken,
+          workflowUserRoleName,
+          [PRIMARY_USER, SECONDARY_USER],
+          [],
+          greetingWorkflowConditions("allow", "allow"),
         );
       });
 
       test.afterAll(async () => {
-        await deleteRoleAndPolicies(apiToken, workflowAdminRoleName);
-        await deleteRoleAndPolicies(apiToken, workflowUserRoleName);
+        if (!page) return;
+        try {
+          await deleteRoleAndPolicies(apiToken, workflowAdminRoleName);
+          await deleteRoleAndPolicies(apiToken, workflowUserRoleName);
+        } finally {
+          await page.context().close();
+        }
       });
 
       test("Primary user runs greeting workflow and captures instance ID", async ({}) => {
-        const orchestratorPo = new OrchestratorPO(page, uiHelper);
+        const orchestratorPo = createOrchestratorPO(page, uiHelper);
         await orchestratorPo.openGreetingWorkflowFromSidebar();
         await orchestratorPo.verifyRunButtonState("enabled");
         workflowInstanceId =
@@ -383,15 +384,17 @@ export function registerOrchestratorRbacTests(): void {
       });
 
       test("Secondary user cannot access instance before admin grant", async ({}) => {
-        const orchestratorPo = new OrchestratorPO(page, uiHelper);
+        const secondaryUser = process.env.GH_USER2_ID || "test2";
+        const secondaryPass = process.env.GH_USER2_PASS || "test2@123";
+        const orchestratorPo = createOrchestratorPO(page, uiHelper);
         await page.context().clearCookies();
         await page.goto("/");
         await page.waitForLoadState("load");
         await loginAsKeycloakUserWithRetry(
           page,
           loginHelper,
-          process.env.GH_USER2_ID || "test2",
-          process.env.GH_USER2_PASS || "test2@123",
+          secondaryUser,
+          secondaryPass,
         );
         await orchestratorPo.openWorkflowInstance(workflowInstanceId);
         expect(
@@ -400,7 +403,6 @@ export function registerOrchestratorRbacTests(): void {
       });
 
       test("Grant admin role and verify secondary user access", async ({}) => {
-        const orchestratorPo = new OrchestratorPO(page, uiHelper);
         await page.context().clearCookies();
         await page.goto("/");
         await loginAsKeycloakUserWithRetry(page, loginHelper);
@@ -446,14 +448,17 @@ export function registerOrchestratorRbacTests(): void {
         );
         expect(roleUpdateResponse.ok()).toBeTruthy();
 
+        const secondaryUser = process.env.GH_USER2_ID || "test2";
+        const secondaryPass = process.env.GH_USER2_PASS || "test2@123";
         await page.context().clearCookies();
         await page.goto("/");
         await loginAsKeycloakUserWithRetry(
           page,
           loginHelper,
-          process.env.GH_USER2_ID || "test2",
-          process.env.GH_USER2_PASS || "test2@123",
+          secondaryUser,
+          secondaryPass,
         );
+        const orchestratorPo = createOrchestratorPO(page, uiHelper);
         await orchestratorPo.openWorkflowInstance(workflowInstanceId);
         await orchestratorPo.verifyWorkflowCompletedStatusVisible(
           WORKFLOW_INSTANCE_VISIBLE_TIMEOUT_MS,
@@ -461,49 +466,51 @@ export function registerOrchestratorRbacTests(): void {
       });
     });
 
-    for (const scenario of TEMPLATE_PERMISSION_SCENARIOS) {
-      test.describe(`${scenario.id}: ${scenario.name}`, () => {
-        let uiHelper: UIhelper;
-        let page: Page;
-        let apiToken: string;
+    test.describe("RHIDP-11839: Template run WITHOUT workflow permissions", () => {
+      const getSession = registerTemplatePermissionRole(
+        "role:default/catalogSuperuserNoWorkflowTest",
+        "deny",
+      );
 
-        test.beforeAll(async ({ browser }, testInfo) => {
-          ({ page, uiHelper, apiToken } = await setupAuthenticatedPage(
-            browser,
-            testInfo,
-          ));
-          await cleanupGreetingComponentEntity();
-          await createRoleWithPolicies(
-            apiToken,
-            scenario.roleName,
-            [PRIMARY_USER],
-            buildTemplatePermissionPolicies(scenario),
-          );
-        });
+      test("Validate RHIDP-11839 behavior", async ({}) => {
+        test.setTimeout(180_000);
+        const { page, orchestratorPo, apiToken } = getSession();
+        await orchestratorPo.openGreetingTemplateFromCatalog();
+        await page
+          .getByRole("link", { name: "Launch Template" })
+          .or(page.getByRole("button", { name: "Launch Template" }))
+          .click();
+        await page.waitForURL(/\/create\/templates\//, { timeout: 30_000 });
+        await orchestratorPo.fillGreetingTemplateFormAndSubmit();
+        await expectGreetingWorkflowDenied(page, apiToken);
 
-        test.afterAll(async () => {
-          await cleanupGreetingComponentEntity();
-          await deleteRoleAndPolicies(apiToken, scenario.roleName);
-        });
-
-        test(`Validate ${scenario.id} behavior`, async ({}) => {
-          test.setTimeout(scenario.testTimeoutMs);
-          const orchestratorPo = new OrchestratorPO(page, uiHelper);
-
-          await runGreetingTemplateAndWaitForScaffolderTerminal(
-            page,
-            uiHelper,
-            scenario.terminalTimeoutsMs,
-          );
-          await orchestratorPo.openOrchestratorFromSidebar();
-          await assertTemplatePermissionScenarioOutcome(
-            page,
-            orchestratorPo,
-            scenario,
-          );
-          await expect(page).toHaveURL(/\/orchestrator/);
-        });
+        await orchestratorPo.openOrchestratorFromSidebar();
+        await orchestratorPo.verifyWorkflowHidden("Greeting workflow");
+        await expect(page).toHaveURL(/\/orchestrator/);
       });
-    }
+    });
+
+    test.describe("RHIDP-11840: Template run WITH workflow permissions", () => {
+      const getSession = registerTemplatePermissionRole(
+        "role:default/catalogSuperuserWithWorkflowTest",
+        "allow",
+      );
+
+      test("Validate RHIDP-11840 behavior", async ({}) => {
+        test.setTimeout(240_000);
+        const { page, orchestratorPo } = getSession();
+        await orchestratorPo.openGreetingTemplateFromSelfService();
+        await orchestratorPo.fillGreetingTemplateFormAndSubmit();
+        await expect(
+          ORCHESTRATOR_COMPONENTS.openWorkflowRunLink(page),
+        ).toHaveAttribute("href", /\/greeting\/[a-f0-9-]+$/i, {
+          timeout: 120_000,
+        });
+
+        await orchestratorPo.openGreetingWorkflowFromSidebar();
+        await orchestratorPo.verifyRunButtonState("enabled");
+        await expect(page).toHaveURL(/\/orchestrator/);
+      });
+    });
   });
 }

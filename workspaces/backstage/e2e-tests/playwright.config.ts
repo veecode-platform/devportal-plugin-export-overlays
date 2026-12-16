@@ -7,7 +7,7 @@ import { defineConfig as playwrightDefineConfig } from "@playwright/test";
  */
 export default playwrightDefineConfig({
   ...baseConfig,
-  // Your complete custom configuration
+  workers: 4,
   timeout: 120000,
   projects: [
     {
@@ -17,10 +17,16 @@ export default playwrightDefineConfig({
     {
       name: "backstage-github-discovery",
       testMatch: /tests\/specs\/github-discovery\.spec\.ts/,
+      // GitHub discovery depends on a scheduled provider refresh and external API
+      // availability; allow one retry before failing the PR check.
+      retries: process.env.CI ? 1 : 0,
     },
     {
       name: "backstage-gitlab-discovery",
       testMatch: /tests\/specs\/gitlab-discovery\.spec\.ts/,
+      // Like github-discovery, depends on a scheduled provider refresh and an
+      // external GitLab instance; allow one retry before failing the PR check.
+      retries: process.env.CI ? 1 : 0,
     },
     {
       name: "backstage-gitlab-events-discovery",
@@ -43,12 +49,46 @@ export default playwrightDefineConfig({
       testMatch: /tests\/specs\/notifications\.spec\.ts/,
     },
     {
+      name: "backstage-notifications-email",
+      testMatch: /tests\/specs\/notifications-email\.spec\.ts/,
+    },
+    {
+      name: "backstage-signals",
+      testMatch: /tests\/specs\/signals\.spec\.ts/,
+    },
+    {
       name: "backstage-techdocs",
       testMatch: /tests\/specs\/techdocs\.spec\.ts/,
+      // ReportIssue depends on shadow-DOM text selection timing; allow one CI retry.
+      retries: process.env.CI ? 1 : 0,
+    },
+    {
+      name: "backstage-gitlab-scaffolder-actions",
+      testMatch: /tests\/specs\/gitlab-scaffolder-actions\.spec\.ts/,
+    },
+    {
+      name: "backstage-github-scaffolder-actions",
+      testMatch: /tests\/specs\/github-scaffolder-actions\.spec\.ts/,
     },
     {
       name: "backstage-auth",
       testMatch: /tests\/specs\/auth\.spec\.ts/,
+    },
+    {
+      name: "backstage-microsoft-auth",
+      testMatch: /tests\/specs\/microsoft-auth\.spec\.ts/,
+    },
+    {
+      name: "backstage-gitlab-auth",
+      testMatch: /tests\/specs\/gitlab-auth\.spec\.ts/,
+    },
+    {
+      name: "backstage-ldap-auth",
+      testMatch: /tests\/specs\/ldap-auth\.spec\.ts/,
+    },
+    {
+      name: "backstage-github-auth",
+      testMatch: /tests\/specs\/github-auth\.spec\.ts/,
     },
   ],
 });

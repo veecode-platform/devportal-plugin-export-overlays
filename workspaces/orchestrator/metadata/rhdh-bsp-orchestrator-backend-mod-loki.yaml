@@ -17,11 +17,11 @@ metadata:
     - automation
 spec:
   packageName: "@red-hat-developer-hub/backstage-plugin-orchestrator-backend-module-loki"
-  dynamicArtifact: "oci://quay.io/veecode/orchestrator:bs_1.49.4!red-hat-developer-hub-backstage-plugin-orchestrator-backend-module-loki"
-  version: 1.2.6
+  dynamicArtifact: oci://quay.io/veecode/orchestrator:bs_1.54.9!red-hat-developer-hub-backstage-plugin-orchestrator-backend-module-loki
+  version: 1.5.3
   backstage:
     role: backend-plugin-module
-    supportedVersions: 1.49.4
+    supportedVersions: 1.54.9
   author: Red Hat
   support: generally-available
   lifecycle: active

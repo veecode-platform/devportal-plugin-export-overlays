@@ -24,6 +24,9 @@ export interface ScorecardTestContext {
 export type ScorecardDeployOptions = {
   appConfig?: string;
   dynamicPlugins: string;
+  valueFile?: string;
+  subscription?: string;
+  beforeDeploy?: (rhdh: RHDHDeployment) => Promise<void>;
 };
 
 /** Configures and deploys RHDH with keycloak auth using the project-standard version. */
@@ -33,10 +36,13 @@ export async function deployRhdh(
 ): Promise<void> {
   await rhdh.configure({
     auth: "keycloak",
-    version: process.env.RHDH_VERSION ?? "1.10",
+    version: process.env.RHDH_VERSION,
     ...(options.appConfig ? { appConfig: options.appConfig } : {}),
+    ...(options.valueFile ? { valueFile: options.valueFile } : {}),
+    ...(options.subscription ? { subscription: options.subscription } : {}),
     dynamicPlugins: options.dynamicPlugins,
   });
+  await options.beforeDeploy?.(rhdh);
   await rhdh.deploy();
 }
 
@@ -55,6 +61,6 @@ export async function createScorecardContext(
   const scorecard = scorecardHelpers(page, uiHelper);
   const aggregated = aggregatedScorecardHelpers(page);
   await new LoginHelper(page).loginAsKeycloakUser();
-  await uiHelper.goToPageUrl("/", "Welcome back!");
+  await uiHelper.goToPageUrl("/catalog", "Catalog");
   return { context, page, catalog, scorecard, aggregated };
 }

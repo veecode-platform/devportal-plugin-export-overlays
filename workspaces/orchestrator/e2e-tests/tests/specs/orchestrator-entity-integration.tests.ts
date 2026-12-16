@@ -1,9 +1,11 @@
 import { test, expect } from "@red-hat-developer-hub/e2e-test-utils/test";
 import { OrchestratorPage } from "@red-hat-developer-hub/e2e-test-utils/pages";
-import { OrchestratorPO } from "../support/pages/orchestrator-po.js";
+import { AuthApiHelper } from "@red-hat-developer-hub/e2e-test-utils/helpers";
 import {
   cleanupGreetingComponentEntity,
   clickCreateAndWaitForScaffolderTerminalState,
+  createOrchestratorPO,
+  setupAuthenticatedPage,
 } from "../support/utils/test-helpers.js";
 
 type EnsureDataIndexOrSkip = (
@@ -43,15 +45,26 @@ export function registerEntityWorkflowIntegrationTests(
       await ensureDataIndexOrSkip(testInfo.project.name, test);
     });
 
-    test.afterAll(async () => {
-      await cleanupGreetingComponentEntity();
+    test.afterAll(async ({ browser }, testInfo) => {
+      const { page, apiToken } = await setupAuthenticatedPage(
+        browser,
+        testInfo,
+      );
+      try {
+        await cleanupGreetingComponentEntity(apiToken);
+      } finally {
+        await page.context().close();
+      }
     });
 
     test("RHIDP-11833: Run workflow using EntityPicker selection", async ({
       page,
       uiHelper,
     }) => {
-      const orchestratorPo = new OrchestratorPO(page, uiHelper);
+      const orchestratorPo = createOrchestratorPO(page, uiHelper);
+      await cleanupGreetingComponentEntity(
+        await new AuthApiHelper(page).getToken(),
+      );
       await orchestratorPo.openGreetingTemplateFromSelfService();
       await orchestratorPo.fillGreetingTemplateFormAndSubmit({
         selectLanguage: true,
@@ -66,13 +79,13 @@ export function registerEntityWorkflowIntegrationTests(
       page,
       uiHelper,
     }) => {
-      const orchestratorPo = new OrchestratorPO(page, uiHelper);
+      const orchestratorPo = createOrchestratorPO(page, uiHelper);
       await orchestratorPo.openGreetingTemplateFromCatalog("My Org Catalog");
       await expect(
         page.getByRole("heading", { name: /Greeting Test Picker/i }),
       ).toBeVisible();
 
-      await orchestrator.clickWorkflowsTab();
+      await orchestratorPo.clickWorkflowsCatalogControl();
       await orchestrator.verifyWorkflowInEntityTab("Greeting workflow");
       await expect(
         page.getByRole("link", { name: "Greeting workflow", exact: true }),
@@ -83,7 +96,7 @@ export function registerEntityWorkflowIntegrationTests(
       page,
       uiHelper,
     }) => {
-      const orchestratorPo = new OrchestratorPO(page, uiHelper);
+      const orchestratorPo = createOrchestratorPO(page, uiHelper);
       await orchestratorPo.openTemplateFromCatalogByName(
         /Greeting workflow/i,
         "My Org Catalog",
@@ -104,10 +117,10 @@ export function registerEntityWorkflowIntegrationTests(
       page,
       uiHelper,
     }) => {
-      const orchestratorPo = new OrchestratorPO(page, uiHelper);
+      const orchestratorPo = createOrchestratorPO(page, uiHelper);
       await orchestratorPo.openGreetingTemplateFromCatalog("My Org Catalog");
 
-      await orchestrator.clickWorkflowsTab();
+      await orchestratorPo.clickWorkflowsCatalogControl();
 
       await orchestratorPo.openWorkflow("Greeting workflow");
 
@@ -129,16 +142,19 @@ export function registerEntityWorkflowIntegrationTests(
       page,
       uiHelper,
     }) => {
-      const orchestratorPo = new OrchestratorPO(page, uiHelper);
+      const orchestratorPo = createOrchestratorPO(page, uiHelper);
+      await cleanupGreetingComponentEntity(
+        await new AuthApiHelper(page).getToken(),
+      );
       await orchestratorPo.openGreetingTemplateFromSelfService();
       await orchestratorPo.fillGreetingTemplateFormAndSubmit({
         submitCreate: false,
       });
       await clickCreateAndWaitForScaffolderTerminalState(page);
 
-      await uiHelper.openSidebar("Orchestrator");
+      await orchestratorPo.openOrchestratorFromSidebar();
       await expect(
-        page.getByRole("heading", { name: "Workflows" }),
+        page.getByRole("tab", { name: /Workflows \(\d+\)/ }),
       ).toBeVisible();
 
       const greetingWorkflow = page.getByRole("link", {
@@ -151,12 +167,12 @@ export function registerEntityWorkflowIntegrationTests(
       page,
       uiHelper,
     }) => {
-      const orchestratorPo = new OrchestratorPO(page, uiHelper);
+      const orchestratorPo = createOrchestratorPO(page, uiHelper);
       await orchestratorPo.openGreetingTemplateFromCatalog("My Org Catalog");
 
-      await orchestrator.verifyWorkflowsTabVisible();
+      await orchestratorPo.verifyWorkflowsCatalogControlVisible();
 
-      await orchestrator.clickWorkflowsTab();
+      await orchestratorPo.clickWorkflowsCatalogControl();
 
       const workflowsContent = page.locator("main").filter({
         has: page.getByText("Greeting workflow"),

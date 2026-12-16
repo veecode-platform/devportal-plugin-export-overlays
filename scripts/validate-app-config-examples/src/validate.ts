@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /*
  * Copyright (c) Red Hat, Inc.
  *
@@ -12,8 +13,7 @@
 //      appConfigExamples[].content, or opt out via spec.appConfigNotRequired.
 //      Ported unchanged from the previous Python script (RHIDP-12590).
 //   2. semantic — each example's content must satisfy the plugin's own config
-//      schema, read from the published package or OCI artifact (RHIDP-13509).
-//      Off by default;
+//      schema, read from the published package (RHIDP-13509). Off by default;
 //      enable with --check-schemas.
 //   3. undeclared keys — within the subtrees a plugin's schema owns, a key it
 //      does not declare is a typo (RHIDP-15902). Off by default; enable with
@@ -31,17 +31,16 @@ import {
   isMetadataPath,
   packageCoordinates,
   type Status,
-} from "./metadata.js";
-import { byCodepoint } from "./json.js";
+} from "./metadata.ts";
+import { byCodepoint } from "./json.ts";
 import {
   SchemaResolver,
   findUndeclaredKeys,
   validateExample,
-  type SchemaOrigin,
   type SchemaOutcome,
   type SchemaRequest,
   type SchemaSource,
-} from "./schema.js";
+} from "./schema.ts";
 
 export type Row = {
   status: Status;
@@ -65,15 +64,11 @@ export type Row = {
  * package has no schema added 1 to `noSchema`, printed side by side as if
  * comparable. Individual mismatches are already listed under their row.
  */
-export type SchemaOutcomeCounts = {
+export type SchemaTally = {
   validated: number;
   mismatched: number;
   noSchema: number;
   unavailable: number;
-};
-
-export type SchemaTally = SchemaOutcomeCounts & {
-  bySource: Record<SchemaOrigin | "unknown", SchemaOutcomeCounts>;
 };
 
 /**
@@ -93,45 +88,13 @@ export type UndeclaredTally = {
 
 /** Table rule width beyond the status column — inherited from the Python table. */
 const RULE_PADDING = 75;
-type SchemaCountKey = "validated" | "mismatched" | "noSchema" | "unavailable";
-
-function emptySchemaOutcomeCounts(): SchemaOutcomeCounts {
-  return { validated: 0, mismatched: 0, noSchema: 0, unavailable: 0 };
-}
-
-export function createSchemaTally(): SchemaTally {
-  return {
-    ...emptySchemaOutcomeCounts(),
-    bySource: {
-      oci: emptySchemaOutcomeCounts(),
-      npm: emptySchemaOutcomeCounts(),
-      unknown: emptySchemaOutcomeCounts(),
-    },
-  };
-}
-
-function incrementTally(
-  tally: SchemaTally,
-  key: SchemaCountKey,
-  source: SchemaOrigin | "unknown",
-): void {
-  tally[key] += 1;
-  tally.bySource[source][key] += 1;
-}
-
-function sourceBreakdown(tally: SchemaTally, key: SchemaCountKey): string {
-  const parts = (["oci", "npm", "unknown"] as const)
-    .filter((source) => tally.bySource[source][key] > 0)
-    .map((source) => `${source} ${tally.bySource[source][key]}`);
-  return parts.length > 0 ? ` (${parts.join(", ")})` : "";
-}
 
 const USAGE = `Usage: validate-app-config-examples [options]
 
   --since <SHA>      Only validate metadata YAML changed in SHA...HEAD.
                      Exits 0 when the range touches no metadata.
   --check-schemas    Also validate each example against the plugin's config
-                     schema, resolved from the published package or OCI artifact.
+                     schema, resolved from the published package.
   --check-undeclared-keys
                      Also report keys the plugin's schema does not declare,
                      within the subtrees it owns. Its own findings never fail
@@ -180,21 +143,23 @@ export async function main(
     : await collectAllMetadata(repoRoot);
 
   if (values.since && paths.length === 0) {
-    write(
-      "No workspaces/*/metadata/*.yaml changes in range; nothing to validate.\n",
-    );
+    write("No workspaces/*/metadata/*.yaml changes in range; nothing to validate.\n");
     return 0;
   }
 
   // Undeclared keys are found by comparing a strict schema against the lenient
   // one, so the schema layer has to be running for this to mean anything.
   const checkUndeclared = values["check-undeclared-keys"] ?? false;
-  const checkSchemasFlag =
-    (values["check-schemas"] ?? false) || checkUndeclared;
+  const checkSchemasFlag = (values["check-schemas"] ?? false) || checkUndeclared;
 
   const resolver = new SchemaResolver();
   const rows: Row[] = [];
-  const tally = createSchemaTally();
+  const tally: SchemaTally = {
+    validated: 0,
+    mismatched: 0,
+    noSchema: 0,
+    unavailable: 0,
+  };
   const undeclared: UndeclaredTally | undefined = checkUndeclared
     ? { withOwnedSubtree: 0, withFindings: 0 }
     : undefined;
@@ -228,13 +193,7 @@ export async function main(
     await resolver.cleanup();
   }
 
-  printReport(
-    rows,
-    tally,
-    { checked: checkSchemasFlag, undeclared },
-    write,
-    writeError,
-  );
+  printReport(rows, tally, { checked: checkSchemasFlag, undeclared }, write, writeError);
   return exitCodeFor(rows);
 }
 
@@ -242,7 +201,7 @@ export async function main(
 async function checkSchemas(
   row: Row,
   doc: Record<string, unknown> | undefined,
-  schemaSource: SchemaSource,
+  source: SchemaSource,
   warnOnly: boolean,
   tally: SchemaTally,
   patches: readonly string[],
@@ -256,27 +215,17 @@ async function checkSchemas(
   const coordinates = packageCoordinates(doc);
   if (!coordinates) {
     row.notes.push("no packageName/version — schema check skipped");
-    incrementTally(tally, "unavailable", "unknown");
+    tally.unavailable += 1;
     return;
   }
   const pkg = { ...coordinates, patches };
 
   let validatedAny = false;
   let mismatchedAny = false;
-  let source: SchemaOrigin | "unknown" = "unknown";
 
   for (const example of examples) {
     const label = `${row.path} (${example.title})`;
-    const outcome = await validateExample(
-      schemaSource,
-      pkg,
-      label,
-      example.content,
-    );
-
-    if (outcome.source !== undefined) {
-      source = outcome.source;
-    }
+    const outcome = await validateExample(source, pkg, label, example.content);
 
     // no-schema and unavailable are properties of the package, not the example,
     // so the first one settles the whole file — and leave before the undeclared
@@ -295,13 +244,13 @@ async function checkSchemas(
   }
 
   if (mismatchedAny) {
-    incrementTally(tally, "mismatched", source);
+    tally.mismatched += 1;
   } else if (validatedAny) {
-    incrementTally(tally, "validated", source);
+    tally.validated += 1;
   }
 
   if (undeclared) {
-    await checkUndeclaredKeys(row, schemaSource, pkg, examples, undeclared);
+    await checkUndeclaredKeys(row, source, pkg, examples, undeclared);
   }
 }
 
@@ -357,14 +306,12 @@ function recordPackageOutcome(
   tally: SchemaTally,
 ): void {
   if (outcome.kind === "no-schema") {
-    incrementTally(tally, "noSchema", outcome.source ?? "unknown");
-    row.notes.push(
-      `${packageName} declares no configSchema — nothing to validate against`,
-    );
+    tally.noSchema += 1;
+    row.notes.push(`${packageName} declares no configSchema — nothing to validate against`);
     return;
   }
 
-  incrementTally(tally, "unavailable", outcome.source ?? "unknown");
+  tally.unavailable += 1;
   row.notes.push(`schema unavailable: ${outcome.reason}`);
   // A patch that has stopped applying is a defect in this repo, not a fact
   // about the registry, and it silently removes a package from validation.
@@ -377,12 +324,7 @@ function recordPackageOutcome(
 }
 
 /** Annotates a row with one example's schema errors. */
-function recordMismatch(
-  row: Row,
-  title: string,
-  errors: string[],
-  warnOnly: boolean,
-): void {
+function recordMismatch(row: Row, title: string, errors: string[], warnOnly: boolean): void {
   if (!warnOnly) {
     row.status = "FAIL";
     // Without this the row keeps the structural verdict and prints
@@ -418,10 +360,7 @@ function isInvokedDirectly(): boolean {
  * which files does this run look at — rather than in metadata.ts, which is
  * about what a document means.
  */
-async function changedMetadataPaths(
-  since: string,
-  repoRoot: string,
-): Promise<string[]> {
+async function changedMetadataPaths(since: string, repoRoot: string): Promise<string[]> {
   const { stdout } = await execFileAsync(
     "git",
     ["diff", "--name-only", "--diff-filter=ACMR", `${since}...HEAD`],
@@ -431,7 +370,7 @@ async function changedMetadataPaths(
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line !== "" && isMetadataPath(line))
-    .sort(byCodepoint);
+    .toSorted(byCodepoint);
 }
 
 /**
@@ -444,10 +383,7 @@ async function changedMetadataPaths(
  */
 const patchesByWorkspace = new Map<string, Promise<string[]>>();
 
-async function workspacePatches(
-  repoRoot: string,
-  metadataPath: string,
-): Promise<string[]> {
+async function workspacePatches(repoRoot: string, metadataPath: string): Promise<string[]> {
   const workspace = metadataPath.split("/")[1];
   if (!workspace) {
     return [];
@@ -463,17 +399,14 @@ async function workspacePatches(
   return pending;
 }
 
-async function globPatches(
-  repoRoot: string,
-  workspace: string,
-): Promise<string[]> {
+async function globPatches(repoRoot: string, workspace: string): Promise<string[]> {
   const found: string[] = [];
   for await (const entry of glob(`workspaces/${workspace}/patches/*.patch`, {
     cwd: repoRoot,
   })) {
     found.push(join(repoRoot, entry));
   }
-  return found.sort(byCodepoint);
+  return found.toSorted(byCodepoint);
 }
 
 async function collectAllMetadata(repoRoot: string): Promise<string[]> {
@@ -483,7 +416,7 @@ async function collectAllMetadata(repoRoot: string): Promise<string[]> {
   })) {
     found.push(entry);
   }
-  return found.sort(byCodepoint);
+  return found.toSorted(byCodepoint);
 }
 
 /** The run's exit code: 1 when any row failed, 0 otherwise. */
@@ -499,10 +432,7 @@ export function printReport(
   writeError: (text: string) => void,
 ): void {
   const { checked: checkedSchemas, undeclared } = schemas;
-  const statusWidth = Math.max(
-    "STATUS".length,
-    ...rows.map((row) => row.status.length),
-  );
+  const statusWidth = Math.max("STATUS".length, ...rows.map((row) => row.status.length));
 
   write(`${"STATUS".padEnd(statusWidth)}  FILE\n`);
   write(`${"-".repeat(statusWidth + RULE_PADDING)}\n`);
@@ -524,10 +454,10 @@ export function printReport(
 
   if (checkedSchemas) {
     write(
-      `Schemas — validated: ${tally.validated}${sourceBreakdown(tally, "validated")}  ` +
-        `mismatched: ${tally.mismatched}${sourceBreakdown(tally, "mismatched")}  ` +
-        `no schema: ${tally.noSchema}${sourceBreakdown(tally, "noSchema")}  ` +
-        `unavailable: ${tally.unavailable}${sourceBreakdown(tally, "unavailable")}\n`,
+      `Schemas — validated: ${tally.validated}  ` +
+        `mismatched: ${tally.mismatched}  ` +
+        `no schema: ${tally.noSchema}  ` +
+        `unavailable: ${tally.unavailable}\n`,
     );
     if (tally.validated === 0) {
       write(

@@ -17,11 +17,11 @@ metadata:
     - software-catalog
 spec:
   packageName: "@backstage-community/plugin-kiali-backend"
-  dynamicArtifact: oci://quay.io/veecode/kiali:bs_1.49.4!backstage-community-plugin-kiali-backend
-  version: 1.29.1
+  dynamicArtifact: oci://quay.io/veecode/kiali:bs_1.54.9!backstage-community-plugin-kiali-backend
+  version: 1.29.3
   backstage:
     role: backend-plugin-module
-    supportedVersions: 1.49.4
+    supportedVersions: 1.54.9
   author: Red Hat
   support: community
   lifecycle: active

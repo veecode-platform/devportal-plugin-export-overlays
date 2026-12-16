@@ -10,11 +10,12 @@
   },
   "packageManager": "yarn@4.17.1",
   "scripts": {
-    "build": "esbuild src/native-smoke.ts src/sweep.ts src/aggregate.ts --bundle --platform=node --format=esm --packages=external --outdir=dist --out-extension:.js=.mjs",
+    "build": "esbuild src/native-smoke.ts src/sweep.ts src/aggregate.ts src/release-sanity.ts --bundle --platform=node --format=esm --packages=external --outdir=dist --out-extension:.js=.mjs",
     "smoke": "yarn build && node dist/native-smoke.mjs",
     "sweep": "yarn build && node dist/sweep.mjs",
     "aggregate": "yarn build && node dist/aggregate.mjs",
-    "test": "rm -rf dist-tests && esbuild src/*.test.ts --bundle --platform=node --format=esm --packages=external --outdir=dist-tests --out-extension:.js=.mjs && node --test \"dist-tests/*.test.mjs\"",
+    "release-sanity": "yarn build && node dist/release-sanity.mjs",
+    "test": "esbuild src/*.test.ts --bundle --platform=node --format=esm --packages=external --outdir=dist-tests --out-extension:.js=.mjs && node --test \"dist-tests/*.test.mjs\"",
     "tsc:check": "tsc --noEmit",
     "check": "yarn tsc:check && yarn lint:check && yarn prettier:check && yarn test",
     "lint:check": "eslint .",
@@ -23,12 +24,15 @@
     "prettier:fix": "prettier --write ."
   },
   "dependencies": {
-    "@backstage/backend-dynamic-feature-service": "0.8.6",
-    "@backstage/backend-plugin-api": "1.10.0",
-    "@backstage/backend-test-utils": "1.11.6",
-    "@backstage/plugin-catalog-backend": "3.9.1",
-    "@backstage/plugin-scaffolder-backend": "4.1.0",
-    "@backstage/plugin-search-backend": "2.1.6",
+    "@backstage/backend-dynamic-feature-service": "0.8.3",
+    "@backstage/backend-plugin-api": "1.9.2",
+    "@backstage/backend-test-utils": "1.11.4",
+    "@backstage/plugin-auth-backend": "0.29.1",
+    "@backstage/plugin-catalog-backend": "3.8.0",
+    "@backstage/plugin-events-backend": "0.6.3",
+    "@backstage/plugin-notifications-backend": "0.6.6",
+    "@backstage/plugin-scaffolder-backend": "3.3.0",
+    "@backstage/plugin-search-backend": "2.1.3",
     "yaml": "2.9.0"
   },
   "devDependencies": {

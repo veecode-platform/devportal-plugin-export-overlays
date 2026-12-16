@@ -1,6 +1,6 @@
 --- plugins/mcp-actions-backend/src/services/McpService.ts
 +++ plugins/mcp-actions-backend/src/services/McpService.ts
-@@ -34,7 +34,6 @@
+@@ -34,7 +34,6 @@ import {
    MetricsService,
    TracingService,
  } from '@backstage/backend-plugin-api/alpha';
@@ -8,11 +8,11 @@
  import { NotFoundError, toError } from '@backstage/errors';
  import { performance } from 'node:perf_hooks';
  
-@@ -81,6 +80,8 @@
+@@ -81,6 +80,8 @@ function baggageAttributes(
    return attrs;
  }
  
-+const version = '0.2.1'
++const version = '0.2.1';
 +
  export class McpService {
    private readonly actions: ActionsService;

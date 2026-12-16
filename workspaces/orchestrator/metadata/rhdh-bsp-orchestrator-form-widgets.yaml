@@ -17,11 +17,11 @@ metadata:
     - automation
 spec:
   packageName: "@red-hat-developer-hub/backstage-plugin-orchestrator-form-widgets"
-  dynamicArtifact: "oci://quay.io/veecode/orchestrator:bs_1.49.4!red-hat-developer-hub-backstage-plugin-orchestrator-form-widgets"
-  version: 1.10.8
+  dynamicArtifact: oci://quay.io/veecode/orchestrator:bs_1.54.9!red-hat-developer-hub-backstage-plugin-orchestrator-form-widgets
+  version: 2.2.3
   backstage:
     role: frontend-plugin
-    supportedVersions: 1.49.4
+    supportedVersions: 1.54.9
   author: Red Hat
   support: generally-available
   lifecycle: active
@@ -32,4 +32,6 @@ spec:
       content:
         dynamicPlugins:
           frontend:
-            red-hat-developer-hub.backstage-plugin-orchestrator-form-widgets: {}
+            # OFS loads BackstagePlugin from Legacy after NFS graduation (PluginRoot is NFS).
+            red-hat-developer-hub.backstage-plugin-orchestrator-form-widgets:
+              pluginModule: Legacy

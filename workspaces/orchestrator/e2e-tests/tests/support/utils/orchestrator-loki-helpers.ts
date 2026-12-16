@@ -45,8 +45,10 @@ async function fetchLokiApi(
     } as RequestInit & { dispatcher: Agent });
     return { status: response.status, body: await response.text() };
   } catch (error) {
+    const errorMessage =
+      error instanceof Error && error.message ? error.message : String(error);
     throw new Error(
-      `Loki API request failed for ${probeUrl}: ${error instanceof Error ? error.message : String(error)}`,
+      `Loki API request failed for ${probeUrl}: ${errorMessage}`,
       { cause: error },
     );
   }
@@ -218,32 +220,51 @@ async function verifyLokiApiReturnsJson(
   }
 }
 
+async function tryLokiUrlCandidate(
+  candidate: string,
+  token: string,
+): Promise<string | undefined> {
+  try {
+    await verifyLokiApiReturnsJson(candidate, token);
+    console.warn(
+      `[configureOrchestratorLoki] Using Loki baseUrl: ${candidate}`,
+    );
+    return candidate;
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error && error.message ? error.message : String(error);
+    console.warn(
+      `[configureOrchestratorLoki] Loki URL candidate rejected (${candidate}):`,
+      errorMessage,
+    );
+    return undefined;
+  }
+}
+
 async function selectLokiBaseUrlForRhdh(
   externalUrl: string,
   token: string,
+  timeoutMs = 600_000,
 ): Promise<string> {
   const preferExternal = process.env.LOKI_USE_EXTERNAL_ROUTE === "true";
-  const internalUrl = await resolveLokiInternalUrl();
-  const candidates = preferExternal
-    ? [externalUrl, internalUrl]
-    : [internalUrl, externalUrl];
+  const deadline = Date.now() + timeoutMs;
 
-  for (const candidate of candidates) {
-    if (!candidate) {
-      continue;
+  while (Date.now() < deadline) {
+    const internalUrl = await resolveLokiInternalUrl();
+    const candidates = preferExternal
+      ? [externalUrl, internalUrl]
+      : [internalUrl, externalUrl];
+
+    for (const candidate of candidates) {
+      if (!candidate) {
+        continue;
+      }
+      const accepted = await tryLokiUrlCandidate(candidate, token);
+      if (accepted) {
+        return accepted;
+      }
     }
-    try {
-      await verifyLokiApiReturnsJson(candidate, token);
-      console.warn(
-        `[configureOrchestratorLoki] Using Loki baseUrl: ${candidate}`,
-      );
-      return candidate;
-    } catch (error) {
-      console.warn(
-        `[configureOrchestratorLoki] Loki URL candidate rejected (${candidate}):`,
-        error instanceof Error ? error.message : error,
-      );
-    }
+    await sleep(15_000);
   }
 
   throw new Error(
@@ -290,8 +311,10 @@ async function countLokiLogLinesForInstance(
   try {
     ({ status, body } = await fetchLokiApi(probeUrl, token));
   } catch (error) {
+    const errorMessage =
+      error instanceof Error && error.message ? error.message : String(error);
     throw new Error(
-      `Loki instance log probe failed for ${instanceId}: ${error instanceof Error ? error.message : String(error)}`,
+      `Loki instance log probe failed for ${instanceId}: ${errorMessage}`,
       { cause: error },
     );
   }
@@ -348,9 +371,10 @@ export async function configureOrchestratorLoki(): Promise<void> {
         process.env.LOKI_BASE_URL?.trim() || LOKI_PLACEHOLDER_URL;
       return;
     }
-    const message = error instanceof Error ? error.message : String(error);
+    const errorMessage =
+      error instanceof Error && error.message ? error.message : String(error);
     throw new Error(
-      `[configureOrchestratorLoki] Loki is required for orchestrator log tests. ${message}`,
+      `[configureOrchestratorLoki] Loki is required for orchestrator log tests. ${errorMessage}`,
       { cause: error },
     );
   }
@@ -396,10 +420,12 @@ export async function waitForLokiWorkflowLogs(
     await sleep(5_000);
   }
 
-  const detail =
-    lastError instanceof Error ? lastError.message : String(lastError ?? "");
+  const errorMessage =
+    lastError instanceof Error && lastError.message
+      ? lastError.message
+      : String(lastError);
   throw new Error(
-    `Timed out after ${timeoutMs}ms waiting for Loki logs for workflow instance ${instanceId}.${detail ? ` Last probe error: ${detail}` : ""}`,
+    `Timed out after ${timeoutMs}ms waiting for Loki logs for workflow instance ${instanceId}. Last probe error: ${errorMessage}`,
   );
 }
 

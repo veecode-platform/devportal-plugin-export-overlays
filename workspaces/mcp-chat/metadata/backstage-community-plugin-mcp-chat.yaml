@@ -17,8 +17,8 @@ metadata:
     - mcp
 spec:
   packageName: '@backstage-community/plugin-mcp-chat'
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-mcp-chat:bs_1.54.9__0.6.0
-  version: 0.6.0
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-mcp-chat:bs_1.54.9__0.10.1
+  version: 0.10.1
   author: Backstage Community
   support: community
   lifecycle: experimental

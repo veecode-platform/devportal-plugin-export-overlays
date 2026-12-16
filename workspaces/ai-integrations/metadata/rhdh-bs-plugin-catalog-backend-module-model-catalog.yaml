@@ -16,16 +16,16 @@ metadata:
   tags: []
 spec:
   packageName: "@red-hat-developer-hub/backstage-plugin-catalog-backend-module-model-catalog"
-  dynamicArtifact: oci://quay.io/veecode/ai-integrations:bs_1.49.4!red-hat-developer-hub-backstage-plugin-catalog-backend-module-model-catalog
-  version: 0.9.0
+  dynamicArtifact: oci://quay.io/veecode/ai-integrations:bs_1.54.9!red-hat-developer-hub-backstage-plugin-catalog-backend-module-model-catalog
+  version: 1.1.0
   backstage:
     role: backend-plugin
-    supportedVersions: 1.49.4
+    supportedVersions: 1.54.6
   author: Backstage
   support: dev-preview
   lifecycle: active
   partOf:
-    - ai-integrations
+    - ai-model-catalog
   appConfigExamples:
     - title: Default configuration
       content:
@@ -33,4 +33,5 @@ spec:
           providers:
             modelCatalog:
               developement:
-                baseUrl: http://localhost:9090
+                my-cluster:
+                  kubeflow-model-catalog-url: http://localhost:9090

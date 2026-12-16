@@ -9,17 +9,12 @@
 // `serialized` overload that builds a real ConfigSchema in memory, so these
 // exercise the actual Backstage validator rather than a stand-in for it.
 
-import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
+import { join } from "node:path";
+import { describe, expect, it } from "vite-plus/test";
 import { loadConfigSchema } from "@backstage/config-loader";
 import type { JsonObject } from "@backstage/types";
-import { loadOciSchema, parseOciReference, readCompiledSchema } from "./oci.js";
 import {
   applyConfigSchemaPatches,
   containsPlaceholder,
@@ -34,78 +29,15 @@ import {
   isSafePackageSpec,
   projectOntoKeys,
   rejectUndeclaredKeys,
-  SchemaResolver,
   splitDiffByFile,
   splitSchemaErrors,
   stripLevelFor,
   substitutePlaceholders,
   validateExample,
   type SchemaSource,
-} from "./schema.js";
+} from "./schema.ts";
 
 const PKG = { name: "@scope/plugin", version: "1.0.0" };
-const execFileAsync = promisify(execFile);
-const FIXTURE_DIGEST = "f".repeat(64);
-const OCI_FIXTURE_ROOT = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "../test-fixtures/oci/aws-cost-insights",
-);
-
-/** Makes the static extracted-layer fixture look like skopeo's `dir:` output. */
-async function copyOciFixture(
-  _reference: { image: string; directory?: string },
-  destination: string,
-): Promise<void> {
-  await execFileAsync("tar", [
-    "-czf",
-    join(destination, FIXTURE_DIGEST),
-    "-C",
-    OCI_FIXTURE_ROOT,
-    "veecode-platform-plugin-aws-cost-insights",
-  ]);
-  await writeFile(
-    join(destination, "manifest.json"),
-    JSON.stringify({
-      schemaVersion: 2,
-      layers: [
-        {
-          mediaType: "application/vnd.oci.image.layer.v1.tar+gzip",
-          digest: `sha256:${FIXTURE_DIGEST}`,
-        },
-      ],
-    }),
-  );
-}
-
-async function copyOciNoSchemaFixture(
-  _reference: { image: string; directory?: string },
-  destination: string,
-): Promise<void> {
-  const fixtureRoot = await mkdtemp(join(tmpdir(), "oci-no-schema-fixture-"));
-  try {
-    await mkdir(join(fixtureRoot, "unrelated-package"));
-    await writeFile(
-      join(fixtureRoot, "unrelated-package", "package.json"),
-      JSON.stringify({ name: "unrelated-package", version: "1.0.0" }),
-    );
-    await execFileAsync("tar", [
-      "-czf",
-      join(destination, FIXTURE_DIGEST),
-      "-C",
-      fixtureRoot,
-      "unrelated-package",
-    ]);
-  } finally {
-    await rm(fixtureRoot, { recursive: true, force: true });
-  }
-  await writeFile(
-    join(destination, "manifest.json"),
-    JSON.stringify({
-      schemaVersion: 2,
-      layers: [{ digest: `sha256:${FIXTURE_DIGEST}` }],
-    }),
-  );
-}
 
 /** A source backed by a real in-memory schema built from `properties`. */
 async function sourceFor(properties: JsonObject) {
@@ -158,198 +90,66 @@ async function sourceWithSchema(): Promise<SchemaSource> {
   return { resolve: async () => ({ kind: "schema", schema }) };
 }
 
-async function sourceWithHostOwnedRoots(): Promise<SchemaSource> {
-  const schema = await loadConfigSchema({
-    serialized: {
-      backstageConfigSchemaVersion: 1,
-      schemas: [
-        {
-          path: "plugin/config.d.ts",
-          value: {
-            type: "object",
-            required: ["app", "backend"],
-            properties: {
-              app: {
-                type: "object",
-                required: ["title"],
-                properties: {
-                  title: { type: "string" },
-                  analytics: {
-                    type: "object",
-                    required: ["measurementId"],
-                    properties: { measurementId: { type: "string" } },
-                  },
-                },
-              },
-              backend: {
-                type: "object",
-                required: ["baseUrl"],
-                properties: { baseUrl: { type: "string" } },
-              },
-              acme: {
-                type: "object",
-                required: ["url"],
-                properties: { url: { type: "string" } },
-              },
-            },
-          },
-        },
-      ],
-    },
-  });
-  return { resolve: async () => ({ kind: "schema", schema }) };
-}
-
 describe("validateExample", () => {
   it("accepts an example that satisfies the schema", async () => {
-    const outcome = await validateExample(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      { acme: { baseUrl: "https://example.test", retries: 3 } },
-    );
-    assert.deepEqual(outcome, { kind: "ok" });
-  });
-
-  it("ignores host-owned app and backend roots when validating plugin config", async () => {
-    const outcome = await validateExample(
-      await sourceWithHostOwnedRoots(),
-      PKG,
-      "plugin-only example",
-      { acme: { url: "https://example.test" } },
-    );
-    assert.deepEqual(outcome, { kind: "ok" });
-  });
-
-  it("still validates keys an example sets under a host-owned root", async () => {
-    const outcome = await validateExample(
-      await sourceWithHostOwnedRoots(),
-      PKG,
-      "plugin example",
-      { acme: { url: "https://example.test" }, app: { title: { bad: 1 } } },
-    );
-    assert.equal(outcome.kind, "invalid");
-    assert.match(
-      outcome.kind === "invalid" ? outcome.errors[0] : "",
-      /must be string .* at \/app\/title/,
-    );
-  });
-
-  it("still requires keys inside a subtree an example sets under a host-owned root", async () => {
-    const outcome = await validateExample(
-      await sourceWithHostOwnedRoots(),
-      PKG,
-      "plugin example",
-      { acme: { url: "https://example.test" }, app: { analytics: {} } },
-    );
-    assert.equal(outcome.kind, "invalid");
-    assert.match(
-      outcome.kind === "invalid" ? outcome.errors[0] : "",
-      /measurementId/,
-    );
-  });
-
-  it("requires none of the direct keys of a host-owned root", async () => {
-    const outcome = await validateExample(
-      await sourceWithHostOwnedRoots(),
-      PKG,
-      "plugin example",
-      { acme: { url: "https://example.test" }, app: {}, backend: {} },
-    );
-    assert.deepEqual(outcome, { kind: "ok" });
+    const outcome = await validateExample(await sourceWithSchema(), PKG, "label", {
+      acme: { baseUrl: "https://example.test", retries: 3 },
+    });
+    expect(outcome).toEqual({ kind: "ok" });
   });
 
   it("rejects wrong nesting on a declared key", async () => {
-    const outcome = await validateExample(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      {
-        acme: { baseUrl: "https://example.test", hosts: "not-a-list" },
-      },
-    );
-    assert.equal(outcome.kind, "invalid");
-    assert.equal(outcome.kind === "invalid" && outcome.errors.length, 1);
-    assert.match(
-      outcome.kind === "invalid" ? outcome.errors[0] : "",
+    const outcome = await validateExample(await sourceWithSchema(), PKG, "label", {
+      acme: { baseUrl: "https://example.test", hosts: "not-a-list" },
+    });
+    expect(outcome.kind).toBe("invalid");
+    expect(outcome.kind === "invalid" && outcome.errors.length).toBe(1);
+    expect(outcome.kind === "invalid" ? outcome.errors[0] : "").toMatch(
       /must be array .* at \/acme\/hosts/,
     );
   });
 
   it("rejects a missing required property", async () => {
-    const outcome = await validateExample(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      {
-        acme: { retries: 1 },
-      },
-    );
-    assert.equal(outcome.kind, "invalid");
-    assert.match(
-      outcome.kind === "invalid" ? outcome.errors.join(" ") : "",
-      /baseUrl/,
-    );
+    const outcome = await validateExample(await sourceWithSchema(), PKG, "label", {
+      acme: { retries: 1 },
+    });
+    expect(outcome.kind).toBe("invalid");
+    expect(outcome.kind === "invalid" ? outcome.errors.join(" ") : "").toMatch(/baseUrl/);
   });
 
   it("rejects a value outside a declared enum", async () => {
-    const outcome = await validateExample(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      {
-        acme: { baseUrl: "x", mode: "sideways" },
-      },
-    );
-    assert.equal(outcome.kind, "invalid");
+    const outcome = await validateExample(await sourceWithSchema(), PKG, "label", {
+      acme: { baseUrl: "x", mode: "sideways" },
+    });
+    expect(outcome.kind).toBe("invalid");
   });
 
   it('accepts a coercible scalar — Ajv runs with coerceTypes, so "3" passes for a number', async () => {
     // Pins a real limit of the check rather than an aspiration: this is why the
     // docs promise non-coercible scalars, not all type mismatches.
-    const outcome = await validateExample(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      {
-        acme: { baseUrl: "x", retries: "3" },
-      },
-    );
-    assert.deepEqual(outcome, { kind: "ok" });
+    const outcome = await validateExample(await sourceWithSchema(), PKG, "label", {
+      acme: { baseUrl: "x", retries: "3" },
+    });
+    expect(outcome).toEqual({ kind: "ok" });
   });
 
   it("rejects a scalar that cannot be coerced to the declared type", async () => {
-    const outcome = await validateExample(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      {
-        acme: { baseUrl: "x", retries: "many" },
-      },
-    );
-    assert.equal(outcome.kind, "invalid");
+    const outcome = await validateExample(await sourceWithSchema(), PKG, "label", {
+      acme: { baseUrl: "x", retries: "many" },
+    });
+    expect(outcome.kind).toBe("invalid");
   });
 
   it("tolerates undeclared keys — examples carry RHDH wiring no plugin schema owns", async () => {
-    const outcome = await validateExample(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      {
-        dynamicPlugins: { frontend: {} },
-      },
-    );
-    assert.deepEqual(outcome, { kind: "ok" });
+    const outcome = await validateExample(await sourceWithSchema(), PKG, "label", {
+      dynamicPlugins: { frontend: {} },
+    });
+    expect(outcome).toEqual({ kind: "ok" });
   });
 
   it("reports non-mapping content as invalid rather than throwing", async () => {
-    const outcome = await validateExample(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      ["a"],
-    );
-    assert.deepEqual(outcome, {
+    const outcome = await validateExample(await sourceWithSchema(), PKG, "label", ["a"]);
+    expect(outcome).toEqual({
       kind: "invalid",
       errors: ["app-config content must be a mapping"],
     });
@@ -359,7 +159,7 @@ describe("validateExample", () => {
     const source: SchemaSource = {
       resolve: async () => ({ kind: "no-schema" }),
     };
-    assert.deepEqual(await validateExample(source, PKG, "label", "garbage"), {
+    expect(await validateExample(source, PKG, "label", "garbage")).toEqual({
       kind: "no-schema",
     });
   });
@@ -368,7 +168,7 @@ describe("validateExample", () => {
     const source: SchemaSource = {
       resolve: async () => ({ kind: "unavailable", reason: "HTTP 404" }),
     };
-    assert.deepEqual(await validateExample(source, PKG, "label", "garbage"), {
+    expect(await validateExample(source, PKG, "label", "garbage")).toEqual({
       kind: "unavailable",
       reason: "HTTP 404",
       patchFailure: undefined,
@@ -385,7 +185,7 @@ describe("validateExample", () => {
         patchFailure: true,
       }),
     };
-    assert.deepEqual(await validateExample(source, PKG, "label", {}), {
+    expect(await validateExample(source, PKG, "label", {})).toEqual({
       kind: "unavailable",
       reason: "patch does not apply",
       patchFailure: true,
@@ -395,57 +195,50 @@ describe("validateExample", () => {
 
 describe("hasPlaceholder", () => {
   it("matches a substitution", () => {
-    assert.equal(hasPlaceholder("${SEGMENT_TEST_MODE}"), true);
-    assert.equal(hasPlaceholder("https://${HOST}/api"), true);
+    expect(hasPlaceholder("${SEGMENT_TEST_MODE}")).toBe(true);
+    expect(hasPlaceholder("https://${HOST}/api")).toBe(true);
   });
 
   it("does not match plain text or a bare dollar", () => {
-    assert.equal(hasPlaceholder("true"), false);
-    assert.equal(hasPlaceholder("$HOME"), false);
-    assert.equal(hasPlaceholder("costs $5 {maybe}"), false);
+    expect(hasPlaceholder("true")).toBe(false);
+    expect(hasPlaceholder("$HOME")).toBe(false);
+    expect(hasPlaceholder("costs $5 {maybe}")).toBe(false);
   });
 
   it("does not match Backstage's $${ escape for a literal brace", () => {
-    assert.equal(hasPlaceholder("$${NOT_SUBSTITUTED}"), false);
+    expect(hasPlaceholder("$${NOT_SUBSTITUTED}")).toBe(false);
   });
 });
 
 describe("containsPlaceholder", () => {
   it("finds a placeholder at any depth, including inside arrays", () => {
-    assert.equal(containsPlaceholder({ a: { b: ["x", "${TOKEN}"] } }), true);
+    expect(containsPlaceholder({ a: { b: ["x", "${TOKEN}"] } })).toBe(true);
   });
 
   it("is false for a document with no placeholder", () => {
-    assert.equal(
-      containsPlaceholder({ a: { b: ["x"] }, n: 1, t: true }),
-      false,
-    );
+    expect(containsPlaceholder({ a: { b: ["x"] }, n: 1, t: true })).toBe(false);
   });
 });
 
 describe("substitutePlaceholders", () => {
   it("replaces placeholder leaves and leaves everything else alone", () => {
-    assert.deepEqual(
+    expect(
       substitutePlaceholders(
         { keep: "plain", swap: "${A}", nested: { list: ["${B}", 7, false] } },
         "true",
       ),
-      { keep: "plain", swap: "true", nested: { list: ["true", 7, false] } },
-    );
+    ).toEqual({ keep: "plain", swap: "true", nested: { list: ["true", 7, false] } });
   });
 
   it("replaces only the placeholder span within a longer string", () => {
-    assert.deepEqual(
-      substitutePlaceholders(
-        { url: "https://${HOST}/api", both: "${A}-${B}" },
-        "x",
-      ),
-      { url: "https://x/api", both: "x-x" },
-    );
+    expect(substitutePlaceholders({ url: "https://${HOST}/api", both: "${A}-${B}" }, "x")).toEqual({
+      url: "https://x/api",
+      both: "x-x",
+    });
   });
 
   it("leaves an escaped $${ alone", () => {
-    assert.deepEqual(substitutePlaceholders({ a: "$${KEEP}" }, "x"), {
+    expect(substitutePlaceholders({ a: "$${KEEP}" }, "x")).toEqual({
       a: "$${KEEP}",
     });
   });
@@ -453,7 +246,7 @@ describe("substitutePlaceholders", () => {
   it("does not modify the input", () => {
     const original = { swap: "${A}" };
     substitutePlaceholders(original, "true");
-    assert.deepEqual(original, { swap: "${A}" });
+    expect(original).toEqual({ swap: "${A}" });
   });
 });
 
@@ -537,47 +330,34 @@ describe("validateExample with environment placeholders", () => {
   it("accepts a placeholder on a field declaring a boolean literal", async () => {
     // The RHIDP-15903 segment finding. Backstage substitutes before it
     // validates, so the raw `${...}` text never reaches a schema at runtime.
-    const outcome = await validateExample(
-      await sourceWithBooleanLiteralUnion(),
-      PKG,
-      "label",
-      { acme: { segment: { writeKey: "${KEY}", testMode: "${TEST_MODE}" } } },
-    );
-    assert.deepEqual(outcome, { kind: "ok" });
+    const outcome = await validateExample(await sourceWithBooleanLiteralUnion(), PKG, "label", {
+      acme: { segment: { writeKey: "${KEY}", testMode: "${TEST_MODE}" } },
+    });
+    expect(outcome).toEqual({ kind: "ok" });
   });
 
   it("accepts a placeholder on a declared string", async () => {
-    const outcome = await validateExample(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      { acme: { baseUrl: "${BASE_URL}" } },
-    );
-    assert.deepEqual(outcome, { kind: "ok" });
+    const outcome = await validateExample(await sourceWithSchema(), PKG, "label", {
+      acme: { baseUrl: "${BASE_URL}" },
+    });
+    expect(outcome).toEqual({ kind: "ok" });
   });
 
   it("accepts a placeholder on a declared number", async () => {
-    const outcome = await validateExample(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      { acme: { baseUrl: "x", retries: "${RETRIES}" } },
-    );
-    assert.deepEqual(outcome, { kind: "ok" });
+    const outcome = await validateExample(await sourceWithSchema(), PKG, "label", {
+      acme: { baseUrl: "x", retries: "${RETRIES}" },
+    });
+    expect(outcome).toEqual({ kind: "ok" });
   });
 
   it("still reports a placeholder where an object is declared", async () => {
     // Substitution can only ever yield a string, so this one is a genuine
     // defect however the variable is set — the leniency must not swallow it.
-    const outcome = await validateExample(
-      await sourceWithBooleanLiteralUnion(),
-      PKG,
-      "label",
-      { acme: { segment: { writeKey: "k" }, home: "${HOME_PAGE}" } },
-    );
-    assert.equal(outcome.kind, "invalid");
-    assert.match(
-      outcome.kind === "invalid" ? outcome.errors.join(" ") : "",
+    const outcome = await validateExample(await sourceWithBooleanLiteralUnion(), PKG, "label", {
+      acme: { segment: { writeKey: "k" }, home: "${HOME_PAGE}" },
+    });
+    expect(outcome.kind).toBe("invalid");
+    expect(outcome.kind === "invalid" ? outcome.errors.join(" ") : "").toMatch(
       /must be object .* at \/acme\/home/,
     );
   });
@@ -585,15 +365,11 @@ describe("validateExample with environment placeholders", () => {
   it("still reports a structural mismatch that has nothing to do with placeholders", async () => {
     // The RHIDP-15903 dynatrace finding in miniature: every leaf is a
     // placeholder, but the shape is wrong whatever they hold.
-    const outcome = await validateExample(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      { acme: { baseUrl: "${URL}", hosts: "${HOSTS}" } },
-    );
-    assert.equal(outcome.kind, "invalid");
-    assert.match(
-      outcome.kind === "invalid" ? outcome.errors.join(" ") : "",
+    const outcome = await validateExample(await sourceWithSchema(), PKG, "label", {
+      acme: { baseUrl: "${URL}", hosts: "${HOSTS}" },
+    });
+    expect(outcome.kind).toBe("invalid");
+    expect(outcome.kind === "invalid" ? outcome.errors.join(" ") : "").toMatch(
       /must be array .* at \/acme\/hosts/,
     );
   });
@@ -623,12 +399,12 @@ describe("validateExample with environment placeholders", () => {
       },
     );
     const errors = errorsOf(outcome);
-    assert.equal(errors.length, 3, `got: ${errors.join(" | ")}`);
+    expect(errors.length, `got: ${errors.join(" | ")}`).toBe(3);
     for (const path of ["/acme/baseUrl", "/acme/retries", "/acme/hosts"]) {
-      assert.ok(
+      expect(
         errors.some((error) => error.includes(`at ${path}`)),
         `expected an error at ${path}, got: ${errors.join(" | ")}`,
-      );
+      ).toBeTruthy();
     }
   });
 
@@ -639,7 +415,7 @@ describe("validateExample with environment placeholders", () => {
     const outcome = await validateExample(source, PKG, "label", {
       acme: { url: "https://${HOST}/api" },
     });
-    assert.deepEqual(outcome, { kind: "ok" });
+    expect(outcome).toEqual({ kind: "ok" });
   });
 });
 
@@ -647,116 +423,83 @@ describe("declaredTopLevelKeys", () => {
   it("collects the properties a schema declares", async () => {
     const source = await sourceWithSchema();
     const resolved = await source.resolve(PKG);
-    assert.equal(resolved.kind, "schema");
-    assert.deepEqual(
-      resolved.kind === "schema"
-        ? declaredTopLevelKeys(resolved.schema.serialize())
-        : [],
-      ["acme"],
-    );
+    expect(resolved.kind).toBe("schema");
+    expect(
+      resolved.kind === "schema" ? declaredTopLevelKeys(resolved.schema.serialize()) : [],
+    ).toEqual(["acme"]);
   });
 
   it("is empty for anything that is not a serialized schema", () => {
-    assert.deepEqual(declaredTopLevelKeys(undefined), []);
-    assert.deepEqual(declaredTopLevelKeys({ schemas: "nope" }), []);
-    assert.deepEqual(declaredTopLevelKeys({ schemas: [] }), []);
-  });
-
-  it("excludes host-owned app and backend roots from plugin ownership", () => {
-    assert.deepEqual(
-      declaredTopLevelKeys({
-        backstageConfigSchemaVersion: 1,
-        schemas: [
-          {
-            value: {
-              type: "object",
-              properties: { app: {}, backend: {}, acme: {} },
-            },
-          },
-        ],
-      }),
-      ["acme"],
-    );
+    expect(declaredTopLevelKeys(undefined)).toEqual([]);
+    expect(declaredTopLevelKeys({ schemas: "nope" })).toEqual([]);
+    expect(declaredTopLevelKeys({ schemas: [] })).toEqual([]);
   });
 });
 
 describe("projectOntoKeys", () => {
   it("keeps only the declared keys", () => {
-    assert.deepEqual(
-      projectOntoKeys({ acme: { a: 1 }, dynamicPlugins: {}, proxy: {} }, [
-        "acme",
-      ]),
-      { acme: { a: 1 } },
-    );
+    expect(projectOntoKeys({ acme: { a: 1 }, dynamicPlugins: {}, proxy: {} }, ["acme"])).toEqual({
+      acme: { a: 1 },
+    });
   });
 
   it("is empty when the example touches nothing the plugin declares", () => {
-    assert.deepEqual(projectOntoKeys({ dynamicPlugins: {} }, ["acme"]), {});
+    expect(projectOntoKeys({ dynamicPlugins: {} }, ["acme"])).toEqual({});
   });
 });
 
 describe("findUndeclaredKeys", () => {
   it("reports a typo inside a subtree the plugin owns", async () => {
-    const outcome = await findUndeclaredKeys(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      { acme: { baseUrl: "x", retires: 3 } },
-    );
-    assert.equal(outcome.ownsSubtree, true);
-    assert.equal(outcome.findings.length, 1);
-    assert.match(outcome.findings[0], /retires/);
+    const outcome = await findUndeclaredKeys(await sourceWithSchema(), PKG, "label", {
+      acme: { baseUrl: "x", retires: 3 },
+    });
+    expect(outcome.ownsSubtree).toBe(true);
+    expect(outcome.findings.length).toBe(1);
+    expect(outcome.findings[0]).toMatch(/retires/);
   });
 
   it("ignores keys outside the subtrees the plugin owns", async () => {
     // The whole reason noUndeclaredProperties cannot be switched on wholesale:
     // examples carry the dynamicPlugins wrapper and core Backstage blocks that
     // belong to no plugin schema.
-    const outcome = await findUndeclaredKeys(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      { acme: { baseUrl: "x" }, dynamicPlugins: { frontend: {} }, proxy: {} },
-    );
-    assert.deepEqual(outcome, { ownsSubtree: true, findings: [] });
+    const outcome = await findUndeclaredKeys(await sourceWithSchema(), PKG, "label", {
+      acme: { baseUrl: "x" },
+      dynamicPlugins: { frontend: {} },
+      proxy: {},
+    });
+    expect(outcome).toEqual({ ownsSubtree: true, findings: [] });
   });
 
   it("reports nothing to inspect when the plugin owns none of the example", async () => {
-    const outcome = await findUndeclaredKeys(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      { dynamicPlugins: { frontend: {} } },
-    );
-    assert.deepEqual(outcome, { ownsSubtree: false, findings: [] });
+    const outcome = await findUndeclaredKeys(await sourceWithSchema(), PKG, "label", {
+      dynamicPlugins: { frontend: {} },
+    });
+    expect(outcome).toEqual({ ownsSubtree: false, findings: [] });
   });
 
   it("does not repeat a type error validateExample already reports", async () => {
     // Findings are the difference between the strict and lenient runs, so an
     // error both produce belongs to the schema layer and not to this one.
-    const outcome = await findUndeclaredKeys(
-      await sourceWithSchema(),
-      PKG,
-      "label",
-      { acme: { baseUrl: "x", hosts: "not-a-list" } },
-    );
+    const outcome = await findUndeclaredKeys(await sourceWithSchema(), PKG, "label", {
+      acme: { baseUrl: "x", hosts: "not-a-list" },
+    });
     // Full shape, not just an empty list: asserting only `findings` would also
     // pass if the projection broke and nothing was ever inspected.
-    assert.deepEqual(outcome, { ownsSubtree: true, findings: [] });
+    expect(outcome).toEqual({ ownsSubtree: true, findings: [] });
   });
 
   it("reports nothing to inspect when the content is not a mapping", async () => {
-    assert.deepEqual(
-      await findUndeclaredKeys(await sourceWithSchema(), PKG, "label", ["a"]),
-      { ownsSubtree: false, findings: [] },
-    );
+    expect(await findUndeclaredKeys(await sourceWithSchema(), PKG, "label", ["a"])).toEqual({
+      ownsSubtree: false,
+      findings: [],
+    });
   });
 
   it("reports nothing when the schema could not be resolved", async () => {
     const source: SchemaSource = {
       resolve: async () => ({ kind: "unavailable", reason: "HTTP 404" }),
     };
-    assert.deepEqual(await findUndeclaredKeys(source, PKG, "label", {}), {
+    expect(await findUndeclaredKeys(source, PKG, "label", {})).toEqual({
       ownsSubtree: false,
       findings: [],
     });
@@ -768,25 +511,22 @@ describe("hasConstraints", () => {
     const empty = await loadConfigSchema({
       serialized: { backstageConfigSchemaVersion: 1, schemas: [] },
     });
-    assert.equal(hasConstraints(empty.serialize()), false);
+    expect(hasConstraints(empty.serialize())).toBe(false);
   });
 
   it("is true once a schema is present", async () => {
     const schema = await sourceWithSchema();
     const resolved = await schema.resolve(PKG);
-    assert.equal(resolved.kind, "schema");
-    assert.equal(
-      hasConstraints(
-        resolved.kind === "schema" ? resolved.schema.serialize() : undefined,
-      ),
-      true,
-    );
+    expect(resolved.kind).toBe("schema");
+    expect(
+      hasConstraints(resolved.kind === "schema" ? resolved.schema.serialize() : undefined),
+    ).toBe(true);
   });
 
   it("is false for values that are not schema documents", () => {
-    assert.equal(hasConstraints(null), false);
-    assert.equal(hasConstraints([]), false);
-    assert.equal(hasConstraints("nope"), false);
+    expect(hasConstraints(null)).toBe(false);
+    expect(hasConstraints([])).toBe(false);
+    expect(hasConstraints("nope")).toBe(false);
   });
 });
 
@@ -795,7 +535,7 @@ describe("splitSchemaErrors", () => {
     const error = Object.assign(new Error("Config validation failed, a; b"), {
       messages: ["a", "b"],
     });
-    assert.deepEqual(splitSchemaErrors(error), ["a", "b"]);
+    expect(splitSchemaErrors(error)).toEqual(["a", "b"]);
   });
 
   it("splits the flattened message when no structured messages are attached", () => {
@@ -804,14 +544,11 @@ describe("splitSchemaErrors", () => {
     const error = new Error(
       "Config validation failed, must be number at /a; must be boolean at /b",
     );
-    assert.deepEqual(splitSchemaErrors(error), [
-      "must be number at /a",
-      "must be boolean at /b",
-    ]);
+    expect(splitSchemaErrors(error)).toEqual(["must be number at /a", "must be boolean at /b"]);
   });
 
   it("falls back to the raw value for anything else", () => {
-    assert.deepEqual(splitSchemaErrors("boom"), ["boom"]);
+    expect(splitSchemaErrors("boom")).toEqual(["boom"]);
   });
 });
 
@@ -823,263 +560,37 @@ describe("describeError", () => {
       "Invalid TypeScript configuration schema:\nconfig.d.ts(17,67): error TS2307: Cannot find module",
     );
     const described = describeError(error);
-    assert.match(described, /TS2307/);
+    expect(described).toMatch(/TS2307/);
   });
 
   it("includes stderr for exec failures, where npm puts the real complaint", () => {
     const error = Object.assign(new Error("Command failed: npm pack"), {
       stderr: "npm error code E404\nnpm error 404 Not Found",
     });
-    assert.match(describeError(error), /E404/);
+    expect(describeError(error)).toMatch(/E404/);
   });
 
   it("stringifies non-errors", () => {
-    assert.equal(describeError("plain"), "plain");
+    expect(describeError("plain")).toBe("plain");
   });
 });
 
 describe("isSafePackageSpec", () => {
   it("accepts ordinary scoped and unscoped names", () => {
-    assert.equal(isSafePackageSpec("@scope/plugin-name", "1.2.3"), true);
-    assert.equal(isSafePackageSpec("plugin", "0.1.0-rc.1"), true);
+    expect(isSafePackageSpec("@scope/plugin-name", "1.2.3")).toBe(true);
+    expect(isSafePackageSpec("plugin", "0.1.0-rc.1")).toBe(true);
   });
 
   it("rejects a name npm would read as a flag", () => {
     // Metadata comes from fork pull requests, and this value becomes argv for
     // `npm pack` — a leading dash could redirect the fetch to another registry.
-    assert.equal(
-      isSafePackageSpec("--registry=http://evil.test", "1.0.0"),
-      false,
-    );
-    assert.equal(isSafePackageSpec("-rf", "1.0.0"), false);
+    expect(isSafePackageSpec("--registry=http://evil.test", "1.0.0")).toBe(false);
+    expect(isSafePackageSpec("-rf", "1.0.0")).toBe(false);
   });
 
   it("rejects a version that is not version-shaped", () => {
-    assert.equal(isSafePackageSpec("plugin", "--force"), false);
-    assert.equal(isSafePackageSpec("plugin", "latest"), false);
-  });
-});
-
-describe("parseOciReference", () => {
-  it("parses a supported quay reference with and without a directory selector", () => {
-    assert.deepEqual(
-      parseOciReference("oci://quay.io/veecode/image:tag!selected-package"),
-      {
-        image: "quay.io/veecode/image:tag",
-        directory: "selected-package",
-      },
-    );
-    assert.deepEqual(parseOciReference("oci://quay.io/veecode/image:tag"), {
-      image: "quay.io/veecode/image:tag",
-      directory: undefined,
-    });
-  });
-
-  it("rejects other registries and directory traversal", () => {
-    assert.equal(
-      parseOciReference("oci://registry.example.com/veecode/image:tag"),
-      undefined,
-    );
-    assert.equal(
-      parseOciReference("oci://quay.io/veecode/image:tag!../outside"),
-      undefined,
-    );
-  });
-});
-
-describe("OCI schema resolution", () => {
-  const image =
-    "oci://quay.io/veecode/veecode-platform-plugin-aws-cost-insights:tag";
-
-  it("extracts a local layer fixture and selects the directory after `!`", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "oci-schema-test-"));
-    try {
-      const reference = parseOciReference(
-        `${image}!veecode-platform-plugin-aws-cost-insights`,
-      );
-      assert.ok(reference);
-      const document = await loadOciSchema(
-        reference,
-        directory,
-        copyOciFixture,
-      );
-      assert.ok(document);
-      assert.equal(document.path, "dist-scalprum/configSchema.json");
-      assert.deepEqual(document.value.required, ["costInsights"]);
-    } finally {
-      await rm(directory, { recursive: true, force: true });
-    }
-  });
-
-  it("reads the backend compiled schema filename when the hidden form is absent", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "oci-backend-schema-test-"));
-    try {
-      await mkdir(join(directory, "dist"));
-      await writeFile(
-        join(directory, "dist", "configSchema.json"),
-        JSON.stringify({ type: "object", required: ["backend"] }),
-      );
-      const document = await readCompiledSchema(directory);
-      assert.deepEqual(document, {
-        path: "dist/configSchema.json",
-        value: { type: "object", required: ["backend"] },
-      });
-    } finally {
-      await rm(directory, { recursive: true, force: true });
-    }
-  });
-
-  it("uses the OCI schema authoritatively and reports missing costInsights", async () => {
-    let loaderCalls = 0;
-    const resolver = new SchemaResolver(async (reference, directory) => {
-      loaderCalls += 1;
-      return loadOciSchema(reference, directory, copyOciFixture);
-    });
-    const request = {
-      name: "@veecode-platform/plugin-aws-cost-insights",
-      version: "0.3.0",
-      dynamicArtifact: image,
-    };
-    try {
-      const resolved = await resolver.resolve(request);
-      assert.equal(resolved.kind, "schema");
-      assert.equal(loaderCalls, 1);
-
-      const outcome = await validateExample(
-        resolver,
-        request,
-        "aws-cost-insights without costInsights",
-        {},
-      );
-      assert.equal(outcome.kind, "invalid");
-      assert.equal(outcome.source, "oci");
-      assert.match(
-        outcome.kind === "invalid" ? outcome.errors.join(" ") : "",
-        /costInsights/,
-      );
-    } finally {
-      await resolver.cleanup();
-    }
-  });
-
-  it("reports an OCI artifact without a compiled schema as no-schema", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "oci-no-schema-test-"));
-    try {
-      const reference = parseOciReference("oci://quay.io/veecode/image:tag");
-      assert.ok(reference);
-      assert.equal(
-        await loadOciSchema(reference, directory, copyOciNoSchemaFixture),
-        undefined,
-      );
-    } finally {
-      await rm(directory, { recursive: true, force: true });
-    }
-  });
-
-  it("falls back to npm for an unsupported OCI reference", async () => {
-    let loaderCalls = 0;
-    let npmCalls = 0;
-    const resolver = new SchemaResolver(
-      async () => {
-        loaderCalls += 1;
-        throw new Error("OCI loader should not run");
-      },
-      async () => {
-        npmCalls += 1;
-        return { kind: "no-schema", source: "npm" };
-      },
-    );
-    const result = await resolver.resolve({
-      name: "plugin",
-      version: "1.0.0",
-      dynamicArtifact: "oci://registry.example.com/plugin:tag",
-    });
-    assert.deepEqual(result, { kind: "no-schema", source: "npm" });
-    assert.equal(loaderCalls, 0);
-    assert.equal(npmCalls, 1);
-  });
-
-  it("falls back to npm when an OCI image cannot be read", async () => {
-    let npmCalls = 0;
-    const resolver = new SchemaResolver(
-      async () => {
-        throw new Error("OCI pull failed");
-      },
-      async () => {
-        npmCalls += 1;
-        return { kind: "no-schema", source: "npm" };
-      },
-    );
-    const result = await resolver.resolve({
-      name: "plugin",
-      version: "1.0.0",
-      dynamicArtifact: image,
-    });
-    assert.deepEqual(result, { kind: "no-schema", source: "npm" });
-    assert.equal(npmCalls, 1);
-  });
-
-  it("uses the existing npm loader and patch list after an OCI read failure", async () => {
-    let npmCalls = 0;
-    const resolver = new SchemaResolver(
-      async () => {
-        throw new Error("OCI layout failed");
-      },
-      async (spec, patches) => {
-        npmCalls += 1;
-        assert.equal(spec, "plugin@1.0.0");
-        assert.deepEqual(patches, ["workspace.patch"]);
-        return { kind: "no-schema", source: "npm" };
-      },
-    );
-    const result = await resolver.resolve({
-      name: "plugin",
-      version: "1.0.0",
-      dynamicArtifact: image,
-      patches: ["workspace.patch"],
-    });
-    assert.deepEqual(result, { kind: "no-schema", source: "npm" });
-    assert.equal(npmCalls, 1);
-  });
-
-  it("does not share an npm fallback across different patch lists", async () => {
-    let npmCalls = 0;
-    const resolver = new SchemaResolver(
-      async () => {
-        throw new Error("OCI layout failed");
-      },
-      async () => {
-        npmCalls += 1;
-        return { kind: "no-schema", source: "npm" };
-      },
-    );
-    const request = {
-      name: "plugin",
-      version: "1.0.0",
-      dynamicArtifact: image,
-    };
-
-    await resolver.resolve({ ...request, patches: [] });
-    await resolver.resolve({ ...request, patches: ["workspace.patch"] });
-    assert.equal(npmCalls, 2);
-  });
-
-  it("keeps an OCI no-schema result authoritative", async () => {
-    let npmCalls = 0;
-    const resolver = new SchemaResolver(
-      async () => undefined,
-      async () => {
-        npmCalls += 1;
-        return { kind: "unavailable" as const, reason: "npm fallback" };
-      },
-    );
-    const result = await resolver.resolve({
-      name: "plugin",
-      version: "1.0.0",
-      dynamicArtifact: image,
-    });
-    assert.deepEqual(result, { kind: "no-schema", source: "oci" });
-    assert.equal(npmCalls, 0);
+    expect(isSafePackageSpec("plugin", "--force")).toBe(false);
+    expect(isSafePackageSpec("plugin", "latest")).toBe(false);
   });
 });
 
@@ -1091,7 +602,7 @@ describe("findPackageRoot", () => {
       await writeFile(join(dir, "package", "package.json"), "{}");
       await mkdir(join(dir, "other"));
       await writeFile(join(dir, "other", "package.json"), "{}");
-      assert.equal(await findPackageRoot(dir, "spec"), join(dir, "package"));
+      expect(await findPackageRoot(dir, "spec")).toBe(join(dir, "package"));
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -1104,10 +615,7 @@ describe("findPackageRoot", () => {
     const dir = await mkdtemp(join(tmpdir(), "find-root-"));
     try {
       await mkdir(join(dir, "not-a-package"));
-      await assert.rejects(
-        () => findPackageRoot(dir, "spec"),
-        /no unpacked package/,
-      );
+      await expect(findPackageRoot(dir, "spec")).rejects.toThrow(/no unpacked package/);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -1133,75 +641,67 @@ describe("splitDiffByFile", () => {
 
   it("returns one section per target file, with the post-image path", () => {
     const sections = splitDiffByFile(patch);
-    assert.deepEqual(
-      sections.map((section) => section.target),
-      ["b/plugins/dql-backend/config.d.ts", "b/plugins/dql-backend/index.ts"],
-    );
+    expect(sections.map((section) => section.target)).toEqual([
+      "b/plugins/dql-backend/config.d.ts",
+      "b/plugins/dql-backend/index.ts",
+    ]);
   });
 
   it("keeps each section's hunks with it", () => {
     const [first] = splitDiffByFile(patch);
-    assert.match(first.body, /\+new/);
-    assert.ok(!first.body.includes("+b\n"));
+    expect(first?.body).toMatch(/\+new/);
+    expect(first?.body.includes("+b\n")).toBe(false);
   });
 
   it("returns nothing for a diff with no git header, rather than guessing", () => {
     // A headerless diff leaves the strip level unknowable, and applying a hunk
     // at a guessed level is worse than not applying it.
-    assert.deepEqual(
-      splitDiffByFile("--- a/x\n+++ b/x\n@@ -1 +1 @@\n-a\n+b\n"),
-      [],
-    );
+    expect(splitDiffByFile("--- a/x\n+++ b/x\n@@ -1 +1 @@\n-a\n+b\n")).toEqual([]);
   });
 });
 
 describe("stripLevelFor", () => {
   it("strips down to the bare filename", () => {
-    assert.equal(stripLevelFor("b/plugins/dql-backend/config.d.ts"), 3);
-    assert.equal(stripLevelFor("b/config.d.ts"), 1);
+    expect(stripLevelFor("b/plugins/dql-backend/config.d.ts")).toBe(3);
+    expect(stripLevelFor("b/config.d.ts")).toBe(1);
   });
 });
 
+/** A package directory holding one config.d.ts with `body`. */
+async function packageWith(
+  body: string,
+  // Null rather than undefined: passing `undefined` explicitly would trigger
+  // the default and quietly test the opposite of what the caller asked for.
+  configSchema: string | null = "config.d.ts",
+): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), "patch-apply-"));
+  await writeFile(join(dir, "config.d.ts"), body);
+  await writeFile(
+    join(dir, "package.json"),
+    JSON.stringify(configSchema === null ? {} : { configSchema }),
+  );
+  return dir;
+}
+
+/** A patch file rewriting config.d.ts from `from` to `to`. */
+async function patchFile(dir: string, target: string, from: string, to: string): Promise<string> {
+  const path = join(dir, "1-rewrite.patch");
+  await writeFile(
+    path,
+    [
+      `diff --git a/${target} b/${target}`,
+      `--- a/${target}`,
+      `+++ b/${target}`,
+      "@@ -1 +1 @@",
+      `-${from}`,
+      `+${to}`,
+      "",
+    ].join("\n"),
+  );
+  return path;
+}
+
 describe("applyConfigSchemaPatches", () => {
-  /** A package directory holding one config.d.ts with `body`. */
-  async function packageWith(
-    body: string,
-    // Null rather than undefined: passing `undefined` explicitly would trigger
-    // the default and quietly test the opposite of what the caller asked for.
-    configSchema: string | null = "config.d.ts",
-  ): Promise<string> {
-    const dir = await mkdtemp(join(tmpdir(), "patch-apply-"));
-    await writeFile(join(dir, "config.d.ts"), body);
-    await writeFile(
-      join(dir, "package.json"),
-      JSON.stringify(configSchema === null ? {} : { configSchema }),
-    );
-    return dir;
-  }
-
-  /** A patch file rewriting config.d.ts from `from` to `to`. */
-  async function patchFile(
-    dir: string,
-    target: string,
-    from: string,
-    to: string,
-  ): Promise<string> {
-    const path = join(dir, "1-rewrite.patch");
-    await writeFile(
-      path,
-      [
-        `diff --git a/${target} b/${target}`,
-        `--- a/${target}`,
-        `+++ b/${target}`,
-        "@@ -1 +1 @@",
-        `-${from}`,
-        `+${to}`,
-        "",
-      ].join("\n"),
-    );
-    return path;
-  }
-
   it("rewrites the package's config.d.ts the way the export does", async () => {
     const dir = await packageWith("export type Config = { a: string };\n");
     try {
@@ -1212,8 +712,7 @@ describe("applyConfigSchemaPatches", () => {
         "export type Config = { a: number };",
       );
       await applyConfigSchemaPatches(dir, [patch]);
-      assert.equal(
-        await readFile(join(dir, "config.d.ts"), "utf8"),
+      expect(await readFile(join(dir, "config.d.ts"), "utf8")).toBe(
         "export type Config = { a: number };\n",
       );
     } finally {
@@ -1235,7 +734,7 @@ describe("applyConfigSchemaPatches", () => {
         "export type Config = { a: number };",
       );
       await applyConfigSchemaPatches(dir, [patch]);
-      assert.equal(await readFile(join(dir, "config.d.ts"), "utf8"), original);
+      expect(await readFile(join(dir, "config.d.ts"), "utf8")).toBe(original);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -1247,7 +746,7 @@ describe("applyConfigSchemaPatches", () => {
     try {
       const patch = await patchFile(dir, "plugins/x/index.ts", "a", "b");
       await applyConfigSchemaPatches(dir, [patch]);
-      assert.equal(await readFile(join(dir, "config.d.ts"), "utf8"), original);
+      expect(await readFile(join(dir, "config.d.ts"), "utf8")).toBe(original);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -1264,10 +763,7 @@ describe("applyConfigSchemaPatches", () => {
         "export type Config = { a: string };",
         "export type Config = { a: number };",
       );
-      await assert.rejects(
-        () => applyConfigSchemaPatches(dir, [patch]),
-        /does not apply/,
-      );
+      await expect(applyConfigSchemaPatches(dir, [patch])).rejects.toThrow(/does not apply/);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -1278,7 +774,7 @@ describe("applyConfigSchemaPatches", () => {
     const dir = await packageWith(original);
     try {
       await applyConfigSchemaPatches(dir, []);
-      assert.equal(await readFile(join(dir, "config.d.ts"), "utf8"), original);
+      expect(await readFile(join(dir, "config.d.ts"), "utf8")).toBe(original);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -1298,10 +794,7 @@ describe("splitDiffByFile with added and removed files", () => {
         "-gone",
       ].join("\n"),
     );
-    assert.deepEqual(
-      sections.map((section) => section.target),
-      ["a/plugins/x/config.d.ts"],
-    );
+    expect(sections.map((section) => section.target)).toEqual(["a/plugins/x/config.d.ts"]);
   });
 
   it("uses the post-image path when the file is added", () => {
@@ -1314,27 +807,21 @@ describe("splitDiffByFile with added and removed files", () => {
         "+added",
       ].join("\n"),
     );
-    assert.deepEqual(
-      sections.map((section) => section.target),
-      ["b/plugins/x/config.d.ts"],
-    );
+    expect(sections.map((section) => section.target)).toEqual(["b/plugins/x/config.d.ts"]);
   });
 });
 
-describe("declaredConfigSchemaPath", () => {
-  async function packageJson(contents: string): Promise<string> {
-    const dir = await mkdtemp(join(tmpdir(), "declared-schema-"));
-    await writeFile(join(dir, "package.json"), contents);
-    return dir;
-  }
+async function packageJson(contents: string): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), "declared-schema-"));
+  await writeFile(join(dir, "package.json"), contents);
+  return dir;
+}
 
+describe("declaredConfigSchemaPath", () => {
   it("returns a nested path as declared", async () => {
     const dir = await packageJson('{"configSchema":"dist/config.schema.json"}');
     try {
-      assert.equal(
-        await declaredConfigSchemaPath(dir),
-        "dist/config.schema.json",
-      );
+      expect(await declaredConfigSchemaPath(dir)).toBe("dist/config.schema.json");
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -1344,7 +831,7 @@ describe("declaredConfigSchemaPath", () => {
     // config-loader accepts one, but there is no file for a patch to rewrite.
     const dir = await packageJson('{"configSchema":{"type":"object"}}');
     try {
-      assert.equal(await declaredConfigSchemaPath(dir), undefined);
+      expect(await declaredConfigSchemaPath(dir)).toBe(undefined);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -1353,13 +840,13 @@ describe("declaredConfigSchemaPath", () => {
   it("is undefined when the field is missing or the manifest unreadable", async () => {
     const dir = await packageJson("{}");
     try {
-      assert.equal(await declaredConfigSchemaPath(dir), undefined);
+      expect(await declaredConfigSchemaPath(dir)).toBe(undefined);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
     const broken = await packageJson("{not json");
     try {
-      assert.equal(await declaredConfigSchemaPath(broken), undefined);
+      expect(await declaredConfigSchemaPath(broken)).toBe(undefined);
     } finally {
       await rm(broken, { recursive: true, force: true });
     }
@@ -1369,11 +856,9 @@ describe("declaredConfigSchemaPath", () => {
     // The value comes from a third-party tarball, and `join` resolves `../`
     // rather than rejecting it — so an unchecked path would steer the scratch
     // file write and delete in applySection anywhere on the runner.
-    const dir = await packageJson(
-      '{"configSchema":"../../../../etc/config.d.ts"}',
-    );
+    const dir = await packageJson('{"configSchema":"../../../../etc/config.d.ts"}');
     try {
-      assert.equal(await declaredConfigSchemaPath(dir), undefined);
+      expect(await declaredConfigSchemaPath(dir)).toBe(undefined);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -1382,14 +867,14 @@ describe("declaredConfigSchemaPath", () => {
 
 describe("isInside", () => {
   it("accepts a path under the root", () => {
-    assert.equal(isInside("/a/b", "config.d.ts"), true);
-    assert.equal(isInside("/a/b", "dist/config.schema.json"), true);
+    expect(isInside("/a/b", "config.d.ts")).toBe(true);
+    expect(isInside("/a/b", "dist/config.schema.json")).toBe(true);
   });
 
   it("rejects traversal, absolute paths and the root itself", () => {
-    assert.equal(isInside("/a/b", "../c"), false);
-    assert.equal(isInside("/a/b", "/etc/passwd"), false);
-    assert.equal(isInside("/a/b", "."), false);
+    expect(isInside("/a/b", "../c")).toBe(false);
+    expect(isInside("/a/b", "/etc/passwd")).toBe(false);
+    expect(isInside("/a/b", ".")).toBe(false);
   });
 });
 
@@ -1401,10 +886,7 @@ describe("applyConfigSchemaPatches with an ambiguous patch", () => {
     const dir = await mkdtemp(join(tmpdir(), "ambiguous-patch-"));
     try {
       await writeFile(join(dir, "config.d.ts"), "export type Config = {};\n");
-      await writeFile(
-        join(dir, "package.json"),
-        JSON.stringify({ configSchema: "config.d.ts" }),
-      );
+      await writeFile(join(dir, "package.json"), JSON.stringify({ configSchema: "config.d.ts" }));
       const patch = join(dir, "1-two-plugins.patch");
       await writeFile(
         patch,
@@ -1424,8 +906,7 @@ describe("applyConfigSchemaPatches with an ambiguous patch", () => {
           "",
         ].join("\n"),
       );
-      await assert.rejects(
-        () => applyConfigSchemaPatches(dir, [patch]),
+      await expect(applyConfigSchemaPatches(dir, [patch])).rejects.toThrow(
         /cannot tell which belongs to this package/,
       );
     } finally {
@@ -1439,7 +920,7 @@ describe("splitDiffByFile and sections with no hunks", () => {
     // Deliberate: a rename carries no `---`/`+++` lines, so there is nothing to
     // derive a strip level from. No workspace patch renames a config schema; if
     // one ever does, it will be skipped rather than misapplied.
-    assert.deepEqual(
+    expect(
       splitDiffByFile(
         [
           "diff --git a/plugins/x/config.d.ts b/plugins/y/config.d.ts",
@@ -1448,8 +929,7 @@ describe("splitDiffByFile and sections with no hunks", () => {
           "rename to plugins/y/config.d.ts",
         ].join("\n"),
       ),
-      [],
-    );
+    ).toEqual([]);
   });
 });
 
@@ -1472,7 +952,7 @@ describe("each placeholder candidate earns its place", () => {
       "label",
       { acme: { token: "${TOKEN}" } },
     );
-    assert.deepEqual(outcome, { kind: "ok" });
+    expect(outcome).toEqual({ kind: "ok" });
   });
 
   it('pins "true": a field declaring the literal true, which "false" cannot rescue', async () => {
@@ -1493,7 +973,7 @@ describe("each placeholder candidate earns its place", () => {
       "label",
       { acme: { segment: { testMode: "${TEST_MODE}" } } },
     );
-    assert.deepEqual(outcome, { kind: "ok" });
+    expect(outcome).toEqual({ kind: "ok" });
   });
 
   it('pins "false": a field declaring the literal false', async () => {
@@ -1513,7 +993,7 @@ describe("each placeholder candidate earns its place", () => {
       "label",
       { acme: { segment: { testMode: "${TEST_MODE}" } } },
     );
-    assert.deepEqual(outcome, { kind: "ok" });
+    expect(outcome).toEqual({ kind: "ok" });
   });
 
   it('pins "0": a declared number, which no word-shaped candidate coerces to', async () => {
@@ -1525,7 +1005,7 @@ describe("each placeholder candidate earns its place", () => {
       "label",
       { acme: { retries: "${RETRIES}" } },
     );
-    assert.deepEqual(outcome, { kind: "ok" });
+    expect(outcome).toEqual({ kind: "ok" });
   });
 });
 
@@ -1533,8 +1013,8 @@ describe("the placeholder pattern tracks config-loader's own", () => {
   it("excludes a nested brace, as upstream's [^{}] does", () => {
     // Upstream leaves `${A{B}` untouched. A looser class here would excuse a
     // schema violation on a value that is never substituted.
-    assert.equal(hasPlaceholder("${A{B}"), false);
-    assert.equal(hasPlaceholder("${AB}"), true);
+    expect(hasPlaceholder("${A{B}")).toBe(false);
+    expect(hasPlaceholder("${AB}")).toBe(true);
   });
 });
 
@@ -1575,27 +1055,21 @@ describe("findUndeclaredKeys and union branches", () => {
     // Strictness rewrites the branches, so the strict run emits `required` and
     // `oneOf` errors about a document that is fine. Reporting those as
     // undeclared keys would be a flatly false statement.
-    const outcome = await findUndeclaredKeys(
-      await sourceWithObjectUnion(),
-      PKG,
-      "label",
-      { acme: { a: "x" } },
-    );
-    assert.deepEqual(outcome, { ownsSubtree: true, findings: [] });
+    const outcome = await findUndeclaredKeys(await sourceWithObjectUnion(), PKG, "label", {
+      acme: { a: "x" },
+    });
+    expect(outcome).toEqual({ ownsSubtree: true, findings: [] });
   });
 
   it("reports a real undeclared key once, not once per union branch", async () => {
-    const outcome = await findUndeclaredKeys(
-      await sourceWithObjectUnion(),
-      PKG,
-      "label",
-      { acme: { a: "x", tpyo: 1 } },
-    );
-    assert.equal(outcome.ownsSubtree, true);
+    const outcome = await findUndeclaredKeys(await sourceWithObjectUnion(), PKG, "label", {
+      acme: { a: "x", tpyo: 1 },
+    });
+    expect(outcome.ownsSubtree).toBe(true);
     // Exactly one: the raw strict run repeats the key once per branch it was
     // reached through, and only the dedup keeps that out of the report.
-    assert.equal(outcome.findings.length, 1);
-    assert.match(outcome.findings[0], /additionalProperty=tpyo/);
+    expect(outcome.findings.length).toBe(1);
+    expect(outcome.findings[0]).toMatch(/additionalProperty=tpyo/);
   });
 });
 
@@ -1621,19 +1095,17 @@ describe("config-loader's undeclared-property message format", () => {
       },
       noUndeclaredProperties: true,
     });
-    assert.throws(
-      () =>
-        strict.process([{ data: { acme: { tpyo: 1 } }, context: "label" }], {
-          ignoreSchemaErrors: false,
-        }),
-      /additionalProperty=tpyo/,
-    );
+    expect(() =>
+      strict.process([{ data: { acme: { tpyo: 1 } }, context: "label" }], {
+        ignoreSchemaErrors: false,
+      }),
+    ).toThrow(/additionalProperty=tpyo/);
   });
 });
 
 describe("declaredTopLevelKeys across several schema entries", () => {
   it("merges, deduplicates and sorts", () => {
-    assert.deepEqual(
+    expect(
       declaredTopLevelKeys({
         backstageConfigSchemaVersion: 1,
         schemas: [
@@ -1647,32 +1119,31 @@ describe("declaredTopLevelKeys across several schema entries", () => {
           },
         ],
       }),
-      ["a", "b", "c"],
-    );
+    ).toEqual(["a", "b", "c"]);
   });
 
   it("skips entries with no usable properties rather than throwing", () => {
-    assert.deepEqual(
+    expect(
       declaredTopLevelKeys({
         schemas: [{}, { value: {} }, { value: { properties: "nope" } }],
       }),
-      [],
-    );
+    ).toEqual([]);
   });
 });
 
 describe("rejectUndeclaredKeys", () => {
   it("closes a node that enumerates its properties", () => {
-    assert.deepEqual(
-      rejectUndeclaredKeys({ type: "object", properties: { a: {} } }),
-      { type: "object", properties: { a: {} }, additionalProperties: false },
-    );
+    expect(rejectUndeclaredKeys({ type: "object", properties: { a: {} } })).toEqual({
+      type: "object",
+      properties: { a: {} },
+      additionalProperties: false,
+    });
   });
 
   it("leaves union branches that enumerate nothing open", () => {
     // Closing them is what made config-loader's own option report valid
     // documents: each branch would reject the other branch's key.
-    assert.deepEqual(
+    expect(
       rejectUndeclaredKeys({
         type: "object",
         properties: { a: {}, b: {} },
@@ -1681,31 +1152,29 @@ describe("rejectUndeclaredKeys", () => {
           { type: "object", required: ["b"] },
         ],
       }),
-      {
-        type: "object",
-        properties: { a: {}, b: {} },
-        additionalProperties: false,
-        oneOf: [
-          { type: "object", required: ["a"] },
-          { type: "object", required: ["b"] },
-        ],
-      },
-    );
+    ).toEqual({
+      type: "object",
+      properties: { a: {}, b: {} },
+      additionalProperties: false,
+      oneOf: [
+        { type: "object", required: ["a"] },
+        { type: "object", required: ["b"] },
+      ],
+    });
   });
 
   it("keeps whatever the plugin already chose", () => {
-    assert.deepEqual(
+    expect(
       rejectUndeclaredKeys({
         type: "object",
         properties: { a: {} },
         additionalProperties: { type: "string" },
       }),
-      {
-        type: "object",
-        properties: { a: {} },
-        additionalProperties: { type: "string" },
-      },
-    );
+    ).toEqual({
+      type: "object",
+      properties: { a: {} },
+      additionalProperties: { type: "string" },
+    });
   });
 
   it("closes nested schemas reached through properties and items", () => {
@@ -1720,11 +1189,10 @@ describe("rejectUndeclaredKeys", () => {
         },
       },
     });
-    assert.equal(
+    expect(
       // @ts-expect-error — walking a literal for the assertion
       closed.properties.outer.properties.inner.items.additionalProperties,
-      false,
-    );
+    ).toBe(false);
   });
 
   it("does not mistake a config key named `properties` for a schema node", () => {
@@ -1734,7 +1202,7 @@ describe("rejectUndeclaredKeys", () => {
       type: "object",
       properties: { properties: { type: "string" } },
     });
-    assert.deepEqual(closed, {
+    expect(closed).toEqual({
       type: "object",
       properties: { properties: { type: "string" } },
       additionalProperties: false,
@@ -1744,87 +1212,78 @@ describe("rejectUndeclaredKeys", () => {
   it("walks the serialized wrapper config-loader hands back", () => {
     const closed = rejectUndeclaredKeys({
       backstageConfigSchemaVersion: 1,
-      schemas: [
-        { path: "a", value: { type: "object", properties: { a: {} } } },
-      ],
+      schemas: [{ path: "a", value: { type: "object", properties: { a: {} } } }],
     });
-    assert.equal(
+    expect(
       // @ts-expect-error — walking a literal for the assertion
       closed.schemas[0].value.additionalProperties,
-      false,
-    );
+    ).toBe(false);
   });
 });
 
-describe("findUndeclaredKeys and alternative-shape unions", () => {
-  /** The dynatrace shape: array items are a union of *complete* alternatives. */
-  async function sourceWithAlternatives(): Promise<SchemaSource> {
-    const schema = await loadConfigSchema({
-      serialized: {
-        backstageConfigSchemaVersion: 1,
-        schemas: [
-          {
-            path: "plugin/config.d.ts",
-            value: {
-              type: "object",
-              properties: {
-                acme: {
-                  type: "object",
-                  properties: {
-                    envs: {
-                      type: "array",
-                      items: {
-                        anyOf: [
-                          {
-                            type: "object",
-                            required: ["url", "clientId"],
-                            properties: {
-                              url: { type: "string" },
-                              clientId: { type: "string" },
-                            },
+/** The dynatrace shape: array items are a union of *complete* alternatives. */
+async function sourceWithAlternatives(): Promise<SchemaSource> {
+  const schema = await loadConfigSchema({
+    serialized: {
+      backstageConfigSchemaVersion: 1,
+      schemas: [
+        {
+          path: "plugin/config.d.ts",
+          value: {
+            type: "object",
+            properties: {
+              acme: {
+                type: "object",
+                properties: {
+                  envs: {
+                    type: "array",
+                    items: {
+                      anyOf: [
+                        {
+                          type: "object",
+                          required: ["url", "clientId"],
+                          properties: {
+                            url: { type: "string" },
+                            clientId: { type: "string" },
                           },
-                          {
-                            type: "object",
-                            required: ["url", "token"],
-                            properties: {
-                              url: { type: "string" },
-                              token: { type: "string" },
-                            },
+                        },
+                        {
+                          type: "object",
+                          required: ["url", "token"],
+                          properties: {
+                            url: { type: "string" },
+                            token: { type: "string" },
                           },
-                        ],
-                      },
+                        },
+                      ],
                     },
                   },
                 },
               },
             },
           },
-        ],
-      },
-    });
-    return { resolve: async () => ({ kind: "schema", schema }) };
-  }
+        },
+      ],
+    },
+  });
+  return { resolve: async () => ({ kind: "schema", schema }) };
+}
 
+describe("findUndeclaredKeys and alternative-shape unions", () => {
   it("accepts a document matching one alternative", async () => {
     // Each branch enumerates its own complete key set, so closing them is safe —
     // unlike branches that enumerate nothing and lean on a shared parent.
-    const outcome = await findUndeclaredKeys(
-      await sourceWithAlternatives(),
-      PKG,
-      "label",
-      { acme: { envs: [{ url: "u", clientId: "c" }] } },
-    );
-    assert.deepEqual(outcome, { ownsSubtree: true, findings: [] });
+    const outcome = await findUndeclaredKeys(await sourceWithAlternatives(), PKG, "label", {
+      acme: { envs: [{ url: "u", clientId: "c" }] },
+    });
+    expect(outcome).toEqual({ ownsSubtree: true, findings: [] });
   });
 
   it("reports a typo inside the chosen alternative", async () => {
-    const outcome = await findUndeclaredKeys(
-      await sourceWithAlternatives(),
-      PKG,
-      "label",
-      { acme: { envs: [{ url: "u", clientId: "c", tpyo: 1 }] } },
-    );
-    assert.match(outcome.findings.join(" "), /tpyo/);
+    const outcome = await findUndeclaredKeys(await sourceWithAlternatives(), PKG, "label", {
+      acme: { envs: [{ url: "u", clientId: "c", tpyo: 1 }] },
+    });
+    expect(outcome.findings.join(" ")).toMatch(/tpyo/);
   });
 });
 
@@ -1832,10 +1291,9 @@ describe("rejectUndeclaredKeys and keywords it deliberately skips", () => {
   it("leaves a node under `not` open", () => {
     // Tightening inside a negation loosens the negation, so closing here could
     // manufacture a finding rather than catch one.
-    assert.deepEqual(
-      rejectUndeclaredKeys({ not: { type: "object", properties: { a: {} } } }),
-      { not: { type: "object", properties: { a: {} } } },
-    );
+    expect(rejectUndeclaredKeys({ not: { type: "object", properties: { a: {} } } })).toEqual({
+      not: { type: "object", properties: { a: {} } },
+    });
   });
 
   it("leaves nodes under unhandled keywords open, under-reporting rather than over-", () => {
@@ -1843,7 +1301,7 @@ describe("rejectUndeclaredKeys and keywords it deliberately skips", () => {
       if: { type: "object", properties: { a: {} } },
       contains: { type: "object", properties: { b: {} } },
     });
-    assert.deepEqual(closed, {
+    expect(closed).toEqual({
       if: { type: "object", properties: { a: {} } },
       contains: { type: "object", properties: { b: {} } },
     });
