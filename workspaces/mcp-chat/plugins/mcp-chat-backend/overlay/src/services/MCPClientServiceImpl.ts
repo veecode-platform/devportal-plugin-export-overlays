@@ -28,7 +28,12 @@ import {
   getProviderConfig as getConfig,
   getProviderInfo,
 } from '../providers/provider-factory';
-import { executeToolCall, findNpxPath, loadServerConfigs } from '../utils';
+import {
+  executeToolCall,
+  findNpxPath,
+  loadServerConfigs,
+  DEFAULT_MCP_TOOL_CALL_TIMEOUT_MS,
+} from '../utils';
 import { LLMProvider } from '../providers/base-provider';
 import { OpenAIResponsesProvider } from '../providers/openai-responses-provider';
 import { MCPClientService } from './MCPClientService';
@@ -73,11 +78,16 @@ export class MCPClientServiceImpl implements MCPClientService {
   private mcpServers: Promise<MCPServer[]> | null = null;
   private readonly systemPrompt: string;
   private serverConfigs: MCPServerFullConfig[] = [];
+  private allowedToolsByServer: Map<string, string[]> = new Map();
+  private readonly toolCallTimeout: number;
 
   constructor(options: Options) {
     this.logger = options.logger;
     this.config = options.config;
     this.auth = options.auth;
+    this.toolCallTimeout =
+      this.config.getOptionalNumber('mcpChat.toolCallTimeout') ??
+      DEFAULT_MCP_TOOL_CALL_TIMEOUT_MS;
     this.llmProvider = this.initializeLLMProvider();
     this.mcpServers = this.initializeMCPServers();
     this.systemPrompt =
@@ -149,15 +159,16 @@ export class MCPClientServiceImpl implements MCPClientService {
           // List tools from this server
           const { tools } = await client.listTools();
 
-          const serverTools: ServerTool[] = tools.map(tool => ({
-            type: 'function',
-            function: {
-              name: tool.name,
-              description: tool.description || '',
-              parameters: tool.inputSchema,
-            },
-            serverId: serverConfig.id,
-          }));
+          const { serverTools, allowedTools } = this.filterDiscoveredTools(
+            tools,
+            serverConfig,
+          );
+
+          // Store the computed allowed tool names in a separate map
+          // for use by the Responses API provider
+          if (allowedTools) {
+            this.allowedToolsByServer.set(serverConfig.id, allowedTools);
+          }
 
           allTools.push(...serverTools);
 
@@ -318,17 +329,9 @@ export class MCPClientServiceImpl implements MCPClientService {
           await client.connect(transport);
         }
 
-        const toolsResult = await client.listTools();
+        const { tools } = await client.listTools();
 
-        const serverTools: ServerTool[] = toolsResult.tools.map(tool => ({
-          type: 'function',
-          function: {
-            name: tool.name,
-            description: tool.description ?? '', // Ensure string
-            parameters: tool.inputSchema,
-          },
-          serverId: serverConfig.id, // Track which server this tool belongs to
-        }));
+        const { serverTools } = this.filterDiscoveredTools(tools, serverConfig);
 
         allTools.push(...serverTools);
         this.mcpClients.set(serverConfig.id, client);
@@ -415,23 +418,22 @@ export class MCPClientServiceImpl implements MCPClientService {
       if (failedConfigs.length === 0) return;
 
       for (const serverConfig of failedConfigs) {
-        if (serverConfig.type !== MCPServerType.STREAMABLE_HTTP || !serverConfig.url) continue;
+        if (
+          serverConfig.type !== MCPServerType.STREAMABLE_HTTP ||
+          !serverConfig.url
+        )
+          continue;
         try {
           const headers = await this.getDiscoveryHeadersForServer(serverConfig);
           const client = await this.createStreamableHttpClient(
             serverConfig,
             headers,
           );
-          const toolsResult = await client.listTools();
-          const serverTools: ServerTool[] = toolsResult.tools.map(tool => ({
-            type: 'function',
-            function: {
-              name: tool.name,
-              description: tool.description ?? '',
-              parameters: tool.inputSchema,
-            },
-            serverId: serverConfig.id,
-          }));
+          const { tools } = await client.listTools();
+          const { serverTools } = this.filterDiscoveredTools(
+            tools,
+            serverConfig,
+          );
           this.tools.push(...serverTools);
           this.mcpClients.set(serverConfig.id, client);
           const result = serverResults.find(r => r.id === serverConfig.id);
@@ -459,6 +461,77 @@ export class MCPClientServiceImpl implements MCPClientService {
         );
       }
     }, delay);
+  }
+
+  /**
+   * Filters discovered tools based on the server's disabledTools config.
+   * Validates disabled tool names and logs warnings for invalid ones.
+   * Returns the filtered ServerTool[] and, if any tools were disabled,
+   * the list of allowed tool names (for use with the Responses API).
+   */
+  private filterDiscoveredTools(
+    tools: {
+      name: string;
+      description?: string;
+      inputSchema: Record<string, unknown>;
+    }[],
+    serverConfig: MCPServerFullConfig,
+  ): { serverTools: ServerTool[]; allowedTools?: string[] } {
+    const disabledToolsSet = new Set(serverConfig.disabledTools || []);
+    const allToolNames = tools.map(t => t.name);
+
+    // Validate disabled tool names and warn about invalid ones
+    if (disabledToolsSet.size > 0) {
+      const invalidDisabledTools = [...disabledToolsSet].filter(
+        t => !allToolNames.includes(t),
+      );
+      for (const invalidTool of invalidDisabledTools) {
+        const maxShown = 5;
+        const toolsSummary =
+          allToolNames.length <= maxShown
+            ? allToolNames.join(', ')
+            : `${allToolNames.slice(0, maxShown).join(', ')} and ${
+                allToolNames.length - maxShown
+              } others`;
+        this.logger.warn(
+          `Unable to exclude tool '${invalidTool}' from MCP Server '${serverConfig.name}': tool not found among discovered tools. Available tools are: ${toolsSummary}`,
+        );
+      }
+    }
+
+    // Filter out disabled tools
+    const enabledToolsList = tools.filter(
+      tool => !disabledToolsSet.has(tool.name),
+    );
+
+    const actuallyDisabled = [...disabledToolsSet].filter(t =>
+      allToolNames.includes(t),
+    );
+    if (actuallyDisabled.length > 0) {
+      this.logger.info(
+        `MCP Server '${
+          serverConfig.name
+        }': disabled tools: ${actuallyDisabled.join(', ')}`,
+      );
+    }
+
+    const serverTools: ServerTool[] = enabledToolsList.map(tool => ({
+      type: 'function',
+      function: {
+        name: tool.name,
+        description: tool.description || '',
+        parameters: tool.inputSchema,
+      },
+      serverId: serverConfig.id,
+    }));
+
+    return {
+      serverTools,
+      allowedTools:
+        actuallyDisabled.length > 0
+          ? enabledToolsList.map(t => t.name)
+          : undefined,
+    };
   }
 
   async processQuery(
@@ -528,9 +601,9 @@ export class MCPClientServiceImpl implements MCPClientService {
         const toolCalls = replyMessage.tool_calls || [];
 
         this.logger.info(
-          `LLM response received with ${toolCalls.length} tool calls (iteration ${
-            iteration + 1
-          })`,
+          `LLM response received with ${
+            toolCalls.length
+          } tool calls (iteration ${iteration + 1})`,
         );
 
         if (toolCalls.length === 0) {
@@ -587,6 +660,7 @@ export class MCPClientServiceImpl implements MCPClientService {
               toolCall,
               filteredTools,
               runtimeClients,
+              this.toolCallTimeout,
             );
             allToolResponses.push(toolResponse);
 
@@ -668,7 +742,10 @@ export class MCPClientServiceImpl implements MCPClientService {
 
     // Set the filtered configs on the provider
     if (this.llmProvider instanceof OpenAIResponsesProvider) {
-      this.llmProvider.setMcpServerConfigs(enabledServerConfigs);
+      this.llmProvider.setMcpServerConfigs(
+        enabledServerConfigs,
+        this.allowedToolsByServer,
+      );
     }
 
     // Send message - the provider handles MCP tool configuration internally
@@ -882,7 +959,9 @@ export class MCPClientServiceImpl implements MCPClientService {
   }
 
   private toBearerToken(token: string): string {
-    return token.toLowerCase().startsWith('bearer ') ? token : `Bearer ${token}`;
+    return token.toLowerCase().startsWith('bearer ')
+      ? token
+      : `Bearer ${token}`;
   }
 
   private async getRuntimeAuthorizationHeader(
@@ -906,7 +985,9 @@ export class MCPClientServiceImpl implements MCPClientService {
     }
 
     const userRef = this.getUserRef(credentials);
-    this.logger.info(`minting on-behalf-of for user=${userRef}, server=${serverId}`);
+    this.logger.info(
+      `minting on-behalf-of for user=${userRef}, server=${serverId}`,
+    );
 
     try {
       const authWithOptionalLimited = this.auth as AuthService & {
@@ -921,9 +1002,7 @@ export class MCPClientServiceImpl implements MCPClientService {
           credentials,
         );
         token =
-          typeof limitedToken === 'string'
-            ? limitedToken
-            : limitedToken?.token;
+          typeof limitedToken === 'string' ? limitedToken : limitedToken?.token;
       } else {
         const pluginToken = await this.auth.getPluginRequestToken({
           onBehalfOf: credentials,
@@ -942,7 +1021,9 @@ export class MCPClientServiceImpl implements MCPClientService {
       this.logger.error(
         `failed to mint user token for ${serverId}, hard-failing request: ${err}`,
       );
-      throw new Error(`Failed to mint per-user token for '${serverId}': ${err}`);
+      throw new Error(
+        `Failed to mint per-user token for '${serverId}': ${err}`,
+      );
     }
   }
 
@@ -957,7 +1038,9 @@ export class MCPClientServiceImpl implements MCPClientService {
     );
 
     for (const serverId of enabledServerIds) {
-      const serverConfig = this.serverConfigs.find(config => config.id === serverId);
+      const serverConfig = this.serverConfigs.find(
+        config => config.id === serverId,
+      );
       if (
         !serverConfig ||
         serverConfig.type !== MCPServerType.STREAMABLE_HTTP ||
@@ -967,7 +1050,9 @@ export class MCPClientServiceImpl implements MCPClientService {
       }
 
       if (!this.isInternalMcpServer(serverConfig)) {
-        this.logger.debug(`using static headers for external MCP server=${serverId}`);
+        this.logger.debug(
+          `using static headers for external MCP server=${serverId}`,
+        );
         continue;
       }
 
@@ -1001,9 +1086,11 @@ export class MCPClientServiceImpl implements MCPClientService {
       }
 
       try {
-        const maybeClose = (client as Client & {
-          close?: () => Promise<void> | void;
-        }).close;
+        const maybeClose = (
+          client as Client & {
+            close?: () => Promise<void> | void;
+          }
+        ).close;
         if (typeof maybeClose === 'function') {
           await maybeClose.call(client);
         }

@@ -137,8 +137,8 @@ export class ClaudeProvider extends LLMProvider {
 
     const request: any = {
       model: this.model,
-      max_tokens: this.getMaxOutputTokens(),
-      temperature: 0.2,
+      max_tokens: this.maxTokens ?? this.getMaxOutputTokens(),
+      temperature: this.temperature ?? 0.2,
       messages: claudeMessages,
     };
 
@@ -238,7 +238,10 @@ export class ClaudeProvider extends LLMProvider {
         }
 
         return {
-          role: msg.role === 'assistant' ? ('assistant' as const) : ('user' as const),
+          role:
+            msg.role === 'assistant'
+              ? ('assistant' as const)
+              : ('user' as const),
           content: msg.content || '',
         };
       });
