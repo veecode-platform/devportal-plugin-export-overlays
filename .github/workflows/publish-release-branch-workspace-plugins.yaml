@@ -593,6 +593,10 @@ jobs:
         # is an audit trail, not the artifact — the OCI image above is. A
         # git push failure here (races, protected-branch rules, token scope)
         # must never withhold an already-built, already-pushed image.
+        #
+        # Not on a suffixed pass: a 4.x publication writes only the fixed image tags, and
+        # the published index image already holds this same tree.
+        if: inputs.rc-tag-suffix == ''
         env:
           TARGET_BRANCH: ${{ steps.branch.outputs.target-branch }}
         run: |
