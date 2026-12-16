@@ -23,3 +23,21 @@ spec:
   lifecycle: active
   partOf:
     - ldap-auth
+  appConfigExamples:
+    - title: Default configuration
+      content:
+        auth:
+          environment: production
+          providers:
+            ldap:
+              production:
+                cookies:
+                  secure: true
+                  field: backstage-token
+                ldapAuthenticationOptions:
+                  userSearchBase: ${LDAP_USERS_BASE_DN}
+                  usernameAttribute: uid
+                  adminDn: ${LDAP_DN}
+                  adminPassword: ${LDAP_SECRET}
+                  ldapOpts:
+                    url: ${LDAP_URL}
