@@ -20,6 +20,9 @@
 # The 4.x portal only runs the new frontend system (NFS): a frontend without an NFS
 # entry leaves this list, and its workspace gets plugins-list.yaml.disabled. Out today:
 # global-floating-action-button, dynamic-home-page and veecode-theme.
+#
+# app-auth is the default sign-in page of 4.x. ldap-auth replaces that same page, so it
+# stays disabled: an installation that enables it must disable app-auth.
 packages:
   enabled:
     - package: "@backstage-community/plugin-rbac"
@@ -32,6 +35,7 @@ packages:
     - package: "@backstage/plugin-techdocs"
     - package: "@backstage/plugin-techdocs-backend"
     - package: "@backstage/plugin-techdocs-module-addons-contrib"
+    - package: "@red-hat-developer-hub/backstage-plugin-app-auth"
     - package: "@red-hat-developer-hub/backstage-plugin-catalog-backend-module-extensions"
     - package: "@red-hat-developer-hub/backstage-plugin-global-header"
     - package: "@veecode-platform/backstage-plugin-about"
@@ -130,7 +134,6 @@ packages:
     - package: "@red-hat-developer-hub/backstage-plugin-adoption-insights"
     - package: "@red-hat-developer-hub/backstage-plugin-adoption-insights-backend"
     - package: "@red-hat-developer-hub/backstage-plugin-analytics-module-adoption-insights"
-    - package: "@red-hat-developer-hub/backstage-plugin-app-auth"
     - package: "@red-hat-developer-hub/backstage-plugin-app-integrations"
     - package: "@red-hat-developer-hub/backstage-plugin-bulk-import"
     - package: "@red-hat-developer-hub/backstage-plugin-bulk-import-backend"
