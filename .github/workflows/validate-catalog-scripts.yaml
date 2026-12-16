@@ -5,8 +5,15 @@ on:
     branches:
       - main
       - 'release-*'
+      - 'veecode/release-*'
     paths:
       - 'scripts/*.py'
+      # tests/test_image_tag_suffix.py checks these against the tag convention.
+      - 'versions.json'
+      - 'default.packages.yaml'
+      - 'external-images.yaml'
+      - 'workspaces/*/metadata/**'
+      - 'workspaces/*/plugins-list.yaml*'
       # The suite also drives the coverage shell scripts as subprocesses
       # (tests/test_upload_coverage.py, tests/test_seed_main_coverage.py), so a
       # change to them has to run these tests too — otherwise the shell is

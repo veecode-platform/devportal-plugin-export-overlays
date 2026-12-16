@@ -7,6 +7,7 @@
 
 import atexit
 import json
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -32,6 +33,38 @@ def uses_ghcr_tag_scheme(registry_or_ref: str) -> bool:
     ``bs_X__Y`` tag (vs. the quay.io/rhdh-style ``X--Y`` tag).
     See GHCR_LIKE_REGISTRIES above."""
     return any(marker in registry_or_ref for marker in GHCR_LIKE_REGISTRIES)
+
+
+#: The image tag suffix in versions.json: empty, or a hyphen plus the product version.
+IMAGE_TAG_SUFFIX_RE = re.compile(r"^(-[0-9A-Za-z][0-9A-Za-z.-]*)?$")
+EXTERNAL_IMAGE_RE = re.compile(r"^[^@:\s]+/[^@:\s]+@sha256:[0-9a-f]{64}$")
+
+
+def read_image_tag_suffix(overlays_dir: Path) -> str:
+    """``imageTagSuffix`` of versions.json, the product version that every image tag carries.
+
+    With ``-4.0.0-rc.1`` the tags are ``bs_1.54.9-4.0.0-rc.1__<plugin version>``, so a
+    release never reuses a tag of another release or of the 3.x line.
+    """
+    versions_file = overlays_dir / "versions.json"
+    if not versions_file.exists():
+        return ""
+    suffix = json.loads(versions_file.read_text(encoding="utf-8")).get("imageTagSuffix", "")
+    if not isinstance(suffix, str) or not IMAGE_TAG_SUFFIX_RE.match(suffix):
+        raise ValueError(f"versions.json: invalid imageTagSuffix {suffix!r}")
+    return suffix
+
+
+def read_external_images(overlays_dir: Path) -> dict[str, str]:
+    """``external-images.yaml``: npm package name to an image pinned by digest."""
+    path = overlays_dir / "external-images.yaml"
+    if not path.exists():
+        return {}
+    images = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("images") or {}
+    for package, reference in images.items():
+        if not EXTERNAL_IMAGE_RE.match(str(reference)):
+            raise ValueError(f"external-images.yaml: {package} is not pinned by digest: {reference}")
+    return images
 
 
 class Colors:

@@ -16,7 +16,7 @@ metadata:
     - embed
 spec:
   packageName: "@roadiehq/backstage-plugin-iframe"
-  dynamicArtifact: oci://quay.io/veecode/roadiehq-backstage-plugin-iframe:bs_1.54.9__1.8.0
+  dynamicArtifact: oci://quay.io/veecode/roadiehq-backstage-plugin-iframe:bs_1.54.9-4.0.0-rc.1__1.8.0
   version: 1.8.0
   backstage:
     role: frontend-plugin

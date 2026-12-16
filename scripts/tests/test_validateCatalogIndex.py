@@ -1016,6 +1016,26 @@ class TestFaceContract:
         assert "face-ref-form" in rules_of(result)
         assert asked == []
 
+    def test_an_external_image_passes_only_at_its_declared_reference(self, tmp_path):
+        """external-images.yaml allows one reference, not the rest of that registry."""
+        declared = f"registry.example/product/plugin-x@{DIGEST}"
+        other = f"registry.example/product/plugin-y@{DIGEST}"
+        inspect, asked = fake_inspector(
+            {declared: {"io.backstage.dynamic-packages": annotation_of("plugin-x")}}
+        )
+        output_dir, plugin_builds_dir = write_index(
+            tmp_path, [enabled(f"oci://{declared}"), enabled(f"oci://{other}")]
+        )
+        result = validate(
+            output_dir, plugin_builds_dir, {"quay.io/veecode"}, [],
+            has_build_metadata=False, face_inspect=inspect,
+            external_images=frozenset({declared}),
+        )
+        assert sorted((f.rule, f.image) for f in result.findings) == [
+            ("face-ref-form", "plugin-y"), ("registry-not-allowed", "plugin-y"),
+        ]
+        assert asked == [declared]
+
     def test_a_digest_skopeo_cannot_read_is_unresolved(self, tmp_path):
         inspect, asked = fake_inspector({})
         result = run_face(tmp_path, [enabled(f"oci://{FACE_REFERENCE}")], inspect)

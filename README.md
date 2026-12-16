@@ -28,7 +28,7 @@ All published artifacts live under:
 ghcr.io/veecode-platform/devportal-plugin-export-overlays
 ```
 
-Image tags follow the pattern `bs_<backstage_version>__<plugin_version>` (e.g. `bs_1.48.4__2.4.3`).
+Image tags follow the pattern `bs_<backstage_version><product_suffix>__<plugin_version>` (e.g. `bs_1.54.9-4.0.0-rc.1__2.4.3`). The suffix is `imageTagSuffix` in `versions.json`; set it with `scripts/setImageTagSuffix.py`, once per release candidate and per release.
 
 ## Adding a new plugin workspace
 

@@ -135,18 +135,22 @@ The hook only triggers when `workspaces/*/e2e-tests/**` files are staged — zer
 - **Overlay** (`plugins/<plugin>/overlay/`): Replaces or adds entire files during packaging. Used for plugin-specific changes.
 - **Patch** (`patches/*.patch`): Applies line-by-line changes to workspace source before build. Used for workspace-wide fixes. Numbered prefix controls application order (e.g., `1-fix-something.patch`).
 
-### Frontends for the VeeCode 3.x portal
+### Frontends for the VeeCode 4.x portal
 
-The VeeCode 3.x portal runs Backstage 1.54.9 on the **old** frontend system and loads plugins through Scalprum. Many upstream packages now make `.` a new-frontend-system entry (`createFrontendPlugin`, `createFrontendModule`). Without an override, rhdh-cli 1.11.2 exposes `./src/index.ts` as `PluginRoot`, or fails when that file does not exist. None of the names in `appConfigExamples` are exported there, and the portal only logs `Plugin <scope> is not configured properly: <module>.<importName> not found, ignoring ...` in the browser console (`DynamicRoot.tsx` in devportal-core), so the plugin silently does not render.
+The 4.x portal only runs the **new** frontend system (NFS). A frontend belongs in the index when the exported image carries `backstage.features` with a `@backstage/FrontendPlugin`, `FrontendModule` or `FrontendFeatureLoader`, at `.` or `./alpha`. Without one the portal loads nothing from it and reports no error.
 
-A frontend that the 3.x portal loads must expose a legacy entry as `PluginRoot`:
+- **No NFS entry upstream**: add `./alpha` as an overlay plus a patch to `package.json` (`backstage-plugins-for-aws`, `roadie-backstage-plugins`), or turn the workspace off by renaming `plugins-list.yaml` to `plugins-list.yaml.disabled` and dropping its packages from `default.packages.yaml`. Metadata of a plugin that is commented out in an active workspace has to go too: the export fails on a Package without a plugin.
+- **Do not add `scalprum-config.json`**: rhdh-cli 2.x has no `--scalprum-config`, so the export fails. Those files belong to the 3.x line (branch `main`).
+- **Image built elsewhere**: `external-images.yaml`, by digest.
 
-- **Scalprum config** (`plugins/<plugin>/scalprum-config.json`): A third kind of override, next to overlay and patch. `export-dynamic.sh` passes it as `--scalprum-config`, and it replaces any inline `scalprum` key of the package. Set `name` to the Scalprum scope (the package name without `@` and with `/` replaced by `.`, which is the key under `dynamicPlugins.frontend` in the metadata) and `exposedModules.PluginRoot` to the legacy file (the `./legacy` export of the package). Add `Alpha` when the metadata names `module: Alpha` for translations.
-- **Check after the export**: Open `dist-dynamic/dist-scalprum/plugin-manifest.json`, then the container entry that `loadScripts` names. The entry maps each exposed module to a webpack module, and the chunk that defines it lists its exports in a `.d(exports, {...})` call. Every `module`, `importName`, `ref` and `config.if` name in `appConfigExamples` must be in that list.
-- **No legacy entry upstream**: Keep the workspace on the last ref that has one (`global-header` stays on 3.1.x), or on a version whose build does nothing in the portal (`app-defaults` stays on 0.0.2). Do not move it to an entry the portal cannot mount.
-- **Record each override** in `workspaces/<ws>/README.md`: the module and file it exposes, why, and what to check on the next source bump.
+### Image tags
 
-A published per-plugin tag (`bs_<backstage>__<version>`) is immutable (ADR-008): `export-dynamic.sh` skips the push with a notice when the tag exists, and the job still passes. A build that exposes the wrong entry needs a new plugin version, or the exception path in `.github/workflows/delete-plugin-tags.yaml`.
+Every image of this branch is `quay.io/veecode/<plugin>:bs_<backstage><suffix>__<plugin version>`, with the suffix from `imageTagSuffix` in `versions.json`: `bs_1.54.9-4.0.0-rc.1__1.4.0`. The bundle and the catalog index use `bs_<backstage><suffix>`; the index also gets the product version alone, `4.0.0-rc.1`.
+
+The 3.x line publishes `bs_<backstage>__<plugin version>` to the same repositories, on the same Backstage, with Scalprum builds of the same plugin versions. A per-plugin tag that exists is skipped without an error (ADR-008) and a bundle tag is overwritten, so the two lines must never share a tag.
+
+- New candidate or release: `python3 scripts/setImageTagSuffix.py -4.0.0-rc.2`, commit, dispatch `publish-workspace-plugins.yaml` on the branch. It refuses a suffix whose catalog index is already published.
+- New or updated Package metadata: the `dynamicArtifact` tag carries the suffix. `python3 scripts/setImageTagSuffix.py` without an argument rewrites them all to the current one, and `scripts/tests/test_image_tag_suffix.py` fails when one is missing.
 
 ## Working with Catalog Entities
 

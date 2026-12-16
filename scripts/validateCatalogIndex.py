@@ -42,6 +42,7 @@ from plugin_utils import (
     log_info,
     log_warn,
     parse_image_reference,
+    read_external_images,
     require_contained,
     set_debug,
 )
@@ -816,7 +817,11 @@ def skopeo_manifest_annotations(
     return None
 
 
-def check_face_contract(entries: list[DpdyEntry], inspect: FaceInspector) -> list[Finding]:
+def check_face_contract(
+    entries: list[DpdyEntry],
+    inspect: FaceInspector,
+    external_images: frozenset[str] = frozenset(),
+) -> list[Finding]:
     """ADR-015 C5 for every enabled entry: a pathless digest ref whose image lists one path.
 
     Disabled entries are not held to the contract, because they never reach path detection.
@@ -828,7 +833,8 @@ def check_face_contract(entries: list[DpdyEntry], inspect: FaceInspector) -> lis
         if not entry.enabled:
             continue
         image = _image_of(entry.package)
-        if not FACE_REF_RE.match(entry.package):
+        external = entry.package.removeprefix(OCI_PREFIX) in external_images
+        if not external and not FACE_REF_RE.match(entry.package):
             findings.append(
                 Finding(
                     rule="face-ref-form",
@@ -886,6 +892,7 @@ def validate(
     allowlist: list[AllowlistEntry],
     has_build_metadata: bool,
     face_inspect: FaceInspector | None = None,
+    external_images: frozenset[str] = frozenset(),
 ) -> ValidationResult:
     """Run every rule and return the surviving findings plus run statistics.
 
@@ -894,6 +901,9 @@ def validate(
 
     `face_inspect` switches on the ADR-015 C5 face contract for the enabled entries. Left as
     None, the run makes no registry call and the face rules do not fire.
+
+    `external_images` are the references of external-images.yaml. Each is accepted whole,
+    registry and digest, so it does not open the rest of that registry.
     """
     entries = load_dpdy_entries(output_dir / "dynamic-plugins.default.yaml")
     builds = load_plugin_builds(plugin_builds_dir) if has_build_metadata else {}
@@ -904,8 +914,17 @@ def validate(
     )
     findings.extend(check_index_json(index, by_image, builds, has_build_metadata))
     if face_inspect is not None:
-        findings.extend(check_face_contract(entries, face_inspect))
+        findings.extend(check_face_contract(entries, face_inspect, external_images))
 
+    external_names = {
+        ref.rpartition("/")[2].split("@")[0]
+        for ref in external_images
+        if any(e.package == f"{OCI_PREFIX}{ref}" for e in entries)
+    }
+    findings = [
+        f for f in findings
+        if not (f.rule == "registry-not-allowed" and f.image in external_names)
+    ]
     kept, suppressed = apply_allowlist(findings, allowlist)
 
     local_refs = sum(1 for e in entries if e.package.startswith(LOCAL_PREFIX))
@@ -1135,6 +1154,10 @@ Examples:
              "Repeatable.",
     )
     parser.add_argument(
+        "-d", "--overlays-dir", type=str, metavar="PATH", default=".",
+        help="Overlays directory, read for external-images.yaml (default: .)",
+    )
+    parser.add_argument(
         "-a", "--allowlist", type=str, metavar="FILE", default=None,
         help="Ticketed exceptions file (default: scripts/catalog-index-validation-allowlist.txt)",
     )
@@ -1209,6 +1232,7 @@ Examples:
             allowlist,
             has_build_metadata=not args.no_build_metadata,
             face_inspect=skopeo_manifest_annotations if args.face_contract else None,
+            external_images=frozenset(read_external_images(Path(args.overlays_dir)).values()),
         )
     except (ValueError, OSError, yaml.YAMLError) as exc:
         log_error(f"Catalog index validation could not run: {exc}")

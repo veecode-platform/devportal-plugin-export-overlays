@@ -1,0 +1,9 @@
+# Plugins of the index whose image this repository does not build.
+# scripts/bootstrapPluginBuilds.py points the index at the reference below instead of
+# quay.io/veecode, and scripts/validateCatalogIndex.py accepts exactly these references.
+# Always by digest: the tag of somebody else's registry can move.
+images:
+  # The product image carries four NFS modules. The community image of the same version
+  # also exposes ./alpha, a loader with the same modules, which would load them twice.
+  # registry.access.redhat.com/rhdh, 1.1.39, RHDH 2.1.
+  "@backstage/plugin-techdocs-module-addons-contrib": registry.access.redhat.com/rhdh/backstage-plugin-techdocs-module-addons-contrib@sha256:954fc4093136c31ff355b578498b8912334878d477b2ab998b6ce3e6b2cbf562

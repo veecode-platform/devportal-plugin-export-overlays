@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       rc-tag-suffix:
-        description: "RC suffix for the bundle tag, e.g. -rc.abc1234 (empty = publish the release tag, as the main path does)"
+        description: "Image tag suffix, only to confirm it: must equal imageTagSuffix in versions.json (empty = use that one)"
         type: string
         default: ''
         required: false
@@ -13,9 +13,9 @@ on:
         default: ''
         required: false
       also-publish-plugins:
-        description: "Phase 1 dual publish (ADR-008): also push each plugin as its own image (default = off). Manual dispatch only for now — see the export job for why push doesn't get this yet."
+        description: "Also push each plugin as its own image (ADR-008). The catalog index reads those images, so leave it on."
         type: boolean
-        default: false
+        default: true
         required: false
   push:
     branches:
@@ -30,11 +30,38 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       skip: ${{ steps.check.outputs.skip || 'false' }}
+      suffix: ${{ steps.suffix.outputs.suffix }}
     steps:
       - uses: actions/checkout@v4
-        if: github.event_name == 'push'
         with:
           fetch-depth: 0
+      # The 3.x line owns the bare bs_<backstage> tags of the same repositories, and the
+      # bundle push overwrites. So 4.x always publishes under the suffix of versions.json,
+      # and a suffix is closed once its catalog index exists: the next publication needs
+      # scripts/setImageTagSuffix.py with a new one.
+      - name: Check the image tag suffix
+        id: suffix
+        env:
+          ASKED: ${{ inputs.rc-tag-suffix }}
+        run: |
+          SUFFIX=$(jq -r '.imageTagSuffix // ""' versions.json)
+          if [[ ! "$SUFFIX" =~ ^-4\.[0-9A-Za-z.-]+$ ]]; then
+            echo "::error::imageTagSuffix in versions.json is '$SUFFIX'; a 4.x publication needs -4.x.y or -4.x.y-rc.N"
+            exit 1
+          fi
+          if [[ -n "$ASKED" && "$ASKED" != "$SUFFIX" ]]; then
+            echo "::error::asked for '$ASKED' but versions.json has '$SUFFIX'; run scripts/setImageTagSuffix.py and commit"
+            exit 1
+          fi
+          INDEX="quay.io/veecode/plugin-catalog-index"
+          TAG="bs_$(jq -r '.backstage' versions.json)${SUFFIX}"
+          command -v skopeo >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q skopeo; }
+          TAGS=$(skopeo list-tags --no-creds "docker://$INDEX")
+          if jq -e --arg t "$TAG" '.Tags | index($t)' <<< "$TAGS" >/dev/null; then
+            echo "::error::$INDEX:$TAG is already published; set a new suffix with scripts/setImageTagSuffix.py"
+            exit 1
+          fi
+          echo "suffix=$SUFFIX" >> "$GITHUB_OUTPUT"
       - id: check
         if: github.event_name == 'push'
         run: |
@@ -48,12 +75,10 @@ jobs:
   export:
     needs: [guard]
     if: needs.guard.outputs.skip != 'true'
-    uses: veecode-platform/devportal-plugin-export-overlays/.github/workflows/publish-release-branch-workspace-plugins.yaml@main
-    # Dispatching this workflow against a bump branch with an rc-tag-suffix is how
-    # a release candidate reaches Quay without merging first. `inputs` is null on
-    # the push path, so the fallback keeps the main publish byte-identical.
+    # Local path: the publication runs the workflow of the branch it publishes, not main's.
+    uses: ./.github/workflows/publish-release-branch-workspace-plugins.yaml
     with:
-      rc-tag-suffix: ${{ inputs.rc-tag-suffix || '' }}
+      rc-tag-suffix: ${{ needs.guard.outputs.suffix }}
       workspace-path: ${{ inputs.workspace-path || '' }}
       # Phase 1 dual publish is ON for real releases (ADR-008; validated 2026-08-24 via
       # single-workspace RC -rc.adr008-dual1 and full-fleet RC -rc.adr008-dual2: per-plugin
@@ -75,9 +100,9 @@ jobs:
     # Factory's gate; telling the docs repo its plugin catalog changed is an
     # outward announcement about a release that has not happened. The first RC
     # dispatch (2026-07-27) fired this from a throwaway branch.
-    needs: export
+    needs: [guard, export]
     runs-on: ubuntu-latest
-    if: success() && (inputs.rc-tag-suffix || '') == ''
+    if: success() && !contains(needs.guard.outputs.suffix, '-rc.')
     steps:
       - name: Trigger plugin catalog update in docs
         uses: peter-evans/repository-dispatch@v3

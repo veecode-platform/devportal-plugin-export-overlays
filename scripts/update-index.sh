@@ -381,6 +381,7 @@ if [[ "$VALIDATE_MODE" == "off" ]]; then
 else
     echo -e "\n${green}=== Step 5: Validate the generated catalog index ===${norm}"
     VALIDATE_ARGS=(
+        --overlays-dir "$OVERLAYS_DIR"
         --output-dir "$OUTPUT_DIR"
         --plugin-builds-dir "$PLUGIN_BUILDS_DIR"
         --registry "$REGISTRY"

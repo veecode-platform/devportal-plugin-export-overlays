@@ -2,5 +2,6 @@
     "backstage": "1.54.9",
     "node": "24.22.3",
     "cli": "2.2.2",
-    "cliPackage": "@red-hat-developer-hub/cli"
+    "cliPackage": "@red-hat-developer-hub/cli",
+    "imageTagSuffix": "-4.0.0-rc.1"
 }

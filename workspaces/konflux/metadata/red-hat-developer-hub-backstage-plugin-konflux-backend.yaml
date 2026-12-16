@@ -15,7 +15,7 @@ metadata:
     - cicd
 spec:
   packageName: "@red-hat-developer-hub/backstage-plugin-konflux-backend"
-  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-konflux-backend:bs_1.54.9__0.2.1
+  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-konflux-backend:bs_1.54.9-4.0.0-rc.1__0.2.1
   version: 0.2.1
   backstage:
     role: backend-plugin

@@ -454,13 +454,16 @@ jobs:
           import yaml
 
           dpdy_path, packages_path = sys.argv[1], sys.argv[2]
-          repo_re = re.compile(r"^oci://quay\.io/veecode/([^:!@]+)")
+          # external-images.yaml points at the product registry; everything else is ours.
+          repo_re = re.compile(
+              r"^oci://(?:quay\.io/veecode|registry\.access\.redhat\.com/rhdh)/([^:!@]+)"
+          )
 
 
           def repo_of(ref):
               match = repo_re.match(ref or "")
               if not match:
-                  sys.exit(f"ERROR: not a quay.io/veecode reference: {ref!r}")
+                  sys.exit(f"ERROR: not a quay.io/veecode or product reference: {ref!r}")
               return match.group(1)
 
 
@@ -544,7 +547,8 @@ jobs:
           podman login -u veecode+ci -p "$QUAY_TOKEN" quay.io
           IMAGE="quay.io/veecode/plugin-catalog-index"
 
-          # A candidate pass publishes ONE tag: bs_<version>-rc.<sha>.
+          # A suffixed pass publishes two fixed names of one image: bs_<version><suffix>,
+          # the name the platform image derives, and the product version, e.g. 4.0.0-rc.1.
           #
           # It must never write `bs_<version>` — that is the tag the Factory's final
           # gate checks for coherence, and moving it before anything is accepted is the
@@ -558,7 +562,9 @@ jobs:
             RC_TAG="bs_${BS_VERSION}${RC_TAG_SUFFIX}"
             podman tag plugin-catalog-index "$IMAGE:${RC_TAG}"
             podman push "$IMAGE:${RC_TAG}"
-            echo "Published $IMAGE:${RC_TAG} (candidate — bs_${BS_VERSION} untouched)"
+            podman tag plugin-catalog-index "$IMAGE:${RC_TAG_SUFFIX#-}"
+            podman push "$IMAGE:${RC_TAG_SUFFIX#-}"
+            echo "Published $IMAGE:${RC_TAG} and $IMAGE:${RC_TAG_SUFFIX#-} (bs_${BS_VERSION} untouched)"
             exit 0
           fi
 

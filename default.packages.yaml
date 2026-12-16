@@ -16,6 +16,10 @@
 # today (values-fork.yaml.tpl, helm rev 26, live) -- excluding it would break
 # theme version resolution in prod. Confirmed with the repo owner; this is
 # not an oversight, don't "fix" it later without checking that dependency.
+#
+# The 4.x portal only runs the new frontend system (NFS): a frontend without an NFS
+# entry leaves this list, and its workspace gets plugins-list.yaml.disabled. Out today:
+# global-floating-action-button and dynamic-home-page.
 packages:
   enabled:
     - package: "@backstage-community/plugin-rbac"

@@ -26,6 +26,8 @@ from plugin_utils import (
     set_debug,
     build_workspace_mappings,
     load_and_resolve_to_npm_names,
+    read_external_images,
+    read_image_tag_suffix,
     uses_ghcr_tag_scheme,
 )
 
@@ -145,12 +147,13 @@ def construct_registry_reference(
     backstage_version: str,
     rhdh_version: str,
     dynamic_artifact: str,
+    image_tag_suffix: str = "",
 ) -> str:
     """
     Construct a registryReference for a plugin from version fields.
     Always constructs a tag-based ref from spec.version + rhdh_version/backstage_version:
       - ghcr.io, quay.io/veecode (FORK PATCH, see plugin_utils.GHCR_LIKE_REGISTRIES):
-        bs_{backstage_version}__{version}
+        bs_{backstage_version}{image_tag_suffix}__{version}
       - quay.io/rhdh: {rhdh_version}--{version}
     """
     existing_ref = parse_dynamic_artifact(dynamic_artifact)
@@ -158,7 +161,7 @@ def construct_registry_reference(
         log_warn(f"metadata's dynamicArtifact contains digest instead of tag: {dynamic_artifact}")
 
     if uses_ghcr_tag_scheme(registry_base):
-        tag = f"bs_{backstage_version}__{version}"
+        tag = f"bs_{backstage_version}{image_tag_suffix}__{version}"
     else:
         tag = f"{rhdh_version}--{version}"
 
@@ -318,6 +321,8 @@ Examples:
             backstage_version = versions.get("backstage", "")
     if not backstage_version:
         log_warn("Could not read backstage version from versions.json")
+    image_tag_suffix = read_image_tag_suffix(overlays_dir)
+    external_images = read_external_images(overlays_dir)
 
     # Load packages filter
     packages_set = None
@@ -412,7 +417,10 @@ Examples:
                     effective_registry = community_registry
                 registry_reference = construct_registry_reference(
                     effective_registry, image_name, version, tag_backstage_version, rhdh_version, dynamic_artifact,
+                    image_tag_suffix,
                 )
+                if package_name in external_images:
+                    registry_reference = external_images[package_name]
 
                 if not registry_reference:
                     no_ref_count += 1
