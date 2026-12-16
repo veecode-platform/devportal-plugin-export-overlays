@@ -40,3 +40,12 @@ repo at an older ref by narrowing the glob to `plugins/*/*` instead of adding a
 negation. Verified equivalent against `b492f565` — both forms yield the same 31
 workspaces, and upstream has no package under `plugins/` above or below depth 2.
 Either form is fine; don't add both.
+
+## 0002-m4-nfs-alpha-ecs-codebuild-codepipeline.patch
+
+Os frontends ECS, CodeBuild e
+CodePipeline não têm entrada do front-end novo (NFS) na fonte da AWS. O patch
+acrescenta ao `package.json` de cada um o export `./alpha` (raiz intacta) e as
+dependências `@backstage/frontend-plugin-api` e `@backstage/core-compat-api`, e
+atualiza as entradas desses três workspaces no `yarn.lock`. O código da entrada
+fica em `plugins/<p>/frontend/overlay/src/alpha.tsx` (copiado na exportação).
