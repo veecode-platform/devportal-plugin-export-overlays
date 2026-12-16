@@ -22,7 +22,7 @@ on:
 jobs:
   dry-run-export:
     name: Export workspaces (no publish)
-    uses: veecode-platform/devportal-plugin-export-utils/.github/workflows/export-workspaces-as-dynamic.yaml@main
+    uses: veecode-platform/devportal-plugin-export-utils/.github/workflows/export-workspaces-as-dynamic.yaml@veecode/release-2.1
     with:
       overlay-branch: ${{ github.ref_name }}
       overlay-repo: ${{ github.repository }}

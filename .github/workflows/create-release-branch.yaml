@@ -38,7 +38,7 @@ jobs:
     needs:
       - prepare-required-plugins
 
-    uses: veecode-platform/devportal-plugin-export-utils/.github/workflows/check-backstage-compatibility.yaml@main
+    uses: veecode-platform/devportal-plugin-export-utils/.github/workflows/check-backstage-compatibility.yaml@veecode/release-2.1
     with:
       overlay-branch: main
       debug: ${{ inputs.debug || false }}
@@ -120,7 +120,7 @@ jobs:
       contents: write
 
   export:
-    uses: veecode-platform/devportal-plugin-export-utils/.github/workflows/export-workspaces-as-dynamic.yaml@main
+    uses: veecode-platform/devportal-plugin-export-utils/.github/workflows/export-workspaces-as-dynamic.yaml@veecode/release-2.1
     needs:
       - create
 
