@@ -11,9 +11,15 @@ const rootIgnore = [
   "!/vite.config.ts",
   "!/AGENTS.md",
   "tests/**",
+  // VeeCode: validate-app-config-examples fica fora do workspace (ferramenta própria, com leitura OCI)
+  "validate-app-config-examples/**",
+  "schemas/**",
 ];
 
 export default defineConfig({
+  test: {
+    exclude: ["**/node_modules/**", "validate-app-config-examples/**"],
+  },
   fmt: {
     ignorePatterns: rootIgnore,
   },

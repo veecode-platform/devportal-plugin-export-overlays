@@ -13,7 +13,7 @@
 
 import { readFile } from "node:fs/promises";
 import { parse as parseYaml } from "yaml";
-import { errorProperty, isPlainObject } from "./json.ts";
+import { errorProperty, isPlainObject } from "./json.js";
 
 export type Status = "PASS" | "FAIL" | "SKIP";
 
@@ -22,6 +22,12 @@ export type StructuralResult = {
   detail: string;
   /** Parsed document, present only for a mapping root. */
   doc?: Record<string, unknown>;
+};
+
+export type PackageCoordinates = {
+  name: string;
+  version: string;
+  dynamicArtifact?: string;
 };
 
 /**
@@ -53,7 +59,7 @@ export function evaluateDocument(text: string): StructuralResult {
   } catch (error) {
     // Parse errors carry a multi-line caret frame; the table has one line per
     // file, so keep the headline only.
-    const headline = String(error).split("\n").at(0)?.trim();
+    const headline = String(error).split("\n")[0].trim();
     return { status: "FAIL", detail: `YAML error: ${headline}` };
   }
 
@@ -82,7 +88,8 @@ export function evaluateDocument(text: string): StructuralResult {
       ? { status: "PASS", detail: "opt-out (appConfigNotRequired)", doc }
       : {
           status: "FAIL",
-          detail: "empty appConfigExamples without spec.appConfigNotRequired: true",
+          detail:
+            "empty appConfigExamples without spec.appConfigNotRequired: true",
           doc,
         };
   }
@@ -118,7 +125,7 @@ export async function evaluateFile(path: string): Promise<StructuralResult> {
     if (errorProperty(error, "code") === "ENOENT") {
       return { status: "SKIP", detail: "file not present in the working tree" };
     }
-    return { status: "FAIL", detail: `YAML error: ${String(error)}` };
+    return { status: "FAIL", detail: `YAML error: ${error}` };
   }
   return evaluateDocument(text);
 }
@@ -135,25 +142,29 @@ export function isMetadataPath(path: string): boolean {
 }
 
 /**
- * The npm coordinates a Package metadata document points at, when it has them.
+ * The package coordinates a Package metadata document points at, when it has them.
  * Both halves are required: the name alone leaves the version floating, and
  * validating against a different version than the one shipped is worse than
  * not validating at all.
  */
 export function packageCoordinates(
   doc: Record<string, unknown> | undefined,
-): { name: string; version: string } | undefined {
+): PackageCoordinates | undefined {
   if (!doc || !isPlainObject(doc.spec)) {
     return undefined;
   }
-  const { packageName, version } = doc.spec;
+  const { packageName, version, dynamicArtifact } = doc.spec;
   if (typeof packageName !== "string" || typeof version !== "string") {
     return undefined;
   }
   if (packageName === "" || version === "") {
     return undefined;
   }
-  return { name: packageName, version };
+  const coordinates: PackageCoordinates = { name: packageName, version };
+  if (typeof dynamicArtifact === "string" && dynamicArtifact !== "") {
+    coordinates.dynamicArtifact = dynamicArtifact;
+  }
+  return coordinates;
 }
 
 /**
