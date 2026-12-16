@@ -17,8 +17,8 @@ metadata:
     - observability
 spec:
   packageName: "@backstage-community/plugin-grafana"
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-grafana:bs_1.54.9__0.17.0
-  version: 0.17.0
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-grafana:bs_1.54.9__1.0.0
+  version: 1.0.0
   backstage:
     role: frontend-plugin
     supportedVersions: 1.54.9
