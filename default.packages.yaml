@@ -131,7 +131,6 @@ packages:
     - package: "@red-hat-developer-hub/backstage-plugin-bulk-import"
     - package: "@red-hat-developer-hub/backstage-plugin-bulk-import-backend"
     - package: "@red-hat-developer-hub/backstage-plugin-extensions"
-    - package: "@red-hat-developer-hub/backstage-plugin-global-floating-action-button"
     - package: "@red-hat-developer-hub/backstage-plugin-homepage-backend"
     - package: "@red-hat-developer-hub/backstage-plugin-konflux"
     - package: "@red-hat-developer-hub/backstage-plugin-konflux-backend"
