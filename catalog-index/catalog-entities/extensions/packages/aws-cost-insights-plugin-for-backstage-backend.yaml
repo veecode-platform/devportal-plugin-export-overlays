@@ -16,9 +16,9 @@ metadata:
   tags: []
 spec:
   packageName: "@aws/cost-insights-plugin-for-backstage-backend"
-  # Tag: bs_1.54.9__0.11.0
-  dynamicArtifact: "oci://quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend@sha256:0efe7a7b1337ac08e453daf355d088483ca0fc5ac65cce29765a658ad2684ffe"
-  version: 0.11.0
+  # Tag: bs_1.54.9__0.12.0
+  dynamicArtifact: "oci://quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend@sha256:a5af944ef44d9a569356b6c02d0e6e532b8efaef1be8c113eaee903649dd0384"
+  version: 0.12.0
   backstage:
     role: backend-plugin
     supportedVersions: 1.54.9
