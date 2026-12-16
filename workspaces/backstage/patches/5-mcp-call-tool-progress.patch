@@ -18,7 +18,7 @@
    return attrs;
  }
  
--const version = '0.2.1'
+-const version = '0.2.1';
 +const version = '0.2.1-veecode.1';
  
  export class McpService {

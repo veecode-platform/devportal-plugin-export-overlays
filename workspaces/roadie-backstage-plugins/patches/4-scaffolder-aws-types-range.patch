@@ -1,0 +1,18 @@
+# scaffolder-backend-module-aws declares @aws-sdk/types twice: ^3.53.0 in dependencies and
+# ^3.76.0 in devDependencies. Yarn locks the devDependencies range, and the exported bundle keeps
+# only dependencies, so the offline prune of its lockfile (rhdh-cli 2.x) does not find ^3.53.0.
+# Use the locked range: it resolves to the same version.
+# Remove when the source declares one range.
+diff --git a/plugins/scaffolder-actions/scaffolder-backend-module-aws/package.json b/plugins/scaffolder-actions/scaffolder-backend-module-aws/package.json
+index db69fed..7cad543 100644
+--- a/plugins/scaffolder-actions/scaffolder-backend-module-aws/package.json
++++ b/plugins/scaffolder-actions/scaffolder-backend-module-aws/package.json
+@@ -34,7 +34,7 @@
+     "@aws-sdk/client-ecr": "^3.169.0",
+     "@aws-sdk/client-s3": "^3.76.0",
+     "@aws-sdk/client-secrets-manager": "^3.241.0",
+-    "@aws-sdk/types": "^3.53.0",
++    "@aws-sdk/types": "^3.76.0",
+     "@backstage/backend-plugin-api": "backstage:^",
+     "@backstage/config": "backstage:^",
+     "@backstage/errors": "backstage:^",
