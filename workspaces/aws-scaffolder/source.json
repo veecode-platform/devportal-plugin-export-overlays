@@ -1,1 +1,6 @@
-{"repo": "https://github.com/veecode-platform/devportal-plugins", "repo-ref": "cdce596ad4e14f2d5c80e4034e6d41257956a617", "repo-flat": false, "repo-backstage-version": "1.52.0"}
+{
+  "repo": "https://github.com/veecode-platform/devportal-plugins",
+  "repo-ref": "af8a9e411067380b1eddf2e87787abd4ea2646d1",
+  "repo-flat": false,
+  "repo-backstage-version": "1.54.9"
+}

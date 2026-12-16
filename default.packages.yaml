@@ -19,7 +19,7 @@
 #
 # The 4.x portal only runs the new frontend system (NFS): a frontend without an NFS
 # entry leaves this list, and its workspace gets plugins-list.yaml.disabled. Out today:
-# global-floating-action-button and dynamic-home-page.
+# global-floating-action-button, dynamic-home-page and veecode-theme.
 packages:
   enabled:
     - package: "@backstage-community/plugin-rbac"
@@ -162,6 +162,12 @@ packages:
     - package: "@veecode-platform/backstage-plugin-gitlab-pipelines-backend"
     - package: "@veecode-platform/backstage-plugin-kong-service-manager"
     - package: "@veecode-platform/backstage-plugin-kong-service-manager-backend"
+    - package: "@veecode-platform/backstage-plugin-ldap-auth"
+    - package: "@veecode-platform/backstage-plugin-ldap-auth-backend"
+    - package: "@veecode-platform/backstage-plugin-platform-value"
+    - package: "@veecode-platform/backstage-plugin-platform-value-backend"
     - package: "@veecode-platform/backstage-plugin-scaffolder-field-catalog-prefill"
+    - package: "@veecode-platform/backstage-plugin-scaffolder-field-extensions-kong"
     - package: "@veecode-platform/plugin-aws-cost-insights"
+    - package: "@veecode-platform/plugin-veecode-global-header"
     - package: "vertigo-platform-plugin-vertigo-theme"

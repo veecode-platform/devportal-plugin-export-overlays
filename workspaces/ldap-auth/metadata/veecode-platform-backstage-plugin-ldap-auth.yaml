@@ -1,0 +1,25 @@
+apiVersion: extensions.backstage.io/v1alpha1
+kind: Package
+metadata:
+  # Package only: no Plugin catalog entity yet, so it is not listed in the marketplace. Never together with app-auth: both replace the sign-in page.
+  name: veecode-platform-backstage-plugin-ldap-auth
+  namespace: veecode
+  title: "LDAP Sign-in"
+  links:
+    - url: https://github.com/veecode-platform/devportal-plugins
+      title: Source Repository
+  annotations:
+    backstage.io/source-location: url:https://github.com/veecode-platform/devportal-plugins/tree/veecode/release-2.1/workspaces/ldap-auth/plugins/ldap-auth
+  tags: []
+spec:
+  packageName: "@veecode-platform/backstage-plugin-ldap-auth"
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-ldap-auth:bs_1.54.9-4.0.0-rc.1__1.1.1
+  version: 1.1.1
+  backstage:
+    role: frontend-plugin
+    supportedVersions: 1.54.9
+  author: VeeCode
+  support: community
+  lifecycle: active
+  partOf:
+    - ldap-auth

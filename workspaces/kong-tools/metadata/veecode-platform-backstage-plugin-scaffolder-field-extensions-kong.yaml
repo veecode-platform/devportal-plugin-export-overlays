@@ -1,0 +1,25 @@
+apiVersion: extensions.backstage.io/v1alpha1
+kind: Package
+metadata:
+  # Package only: no Plugin catalog entity yet, so it is not listed in the marketplace.
+  name: veecode-platform-bsp-scaffolder-field-extensions-kong
+  namespace: veecode
+  title: "Kong Instance Picker (scaffolder field)"
+  links:
+    - url: https://github.com/veecode-platform/devportal-plugins
+      title: Source Repository
+  annotations:
+    backstage.io/source-location: url:https://github.com/veecode-platform/devportal-plugins/tree/veecode/release-2.1/workspaces/kong-tools/plugins/scaffolder-field-extensions-kong
+  tags: []
+spec:
+  packageName: "@veecode-platform/backstage-plugin-scaffolder-field-extensions-kong"
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-scaffolder-field-extensions-kong:bs_1.54.9-4.0.0-rc.1__1.0.2
+  version: 1.0.2
+  backstage:
+    role: frontend-plugin
+    supportedVersions: 1.54.9
+  author: VeeCode
+  support: community
+  lifecycle: active
+  partOf:
+    - kong-tools
