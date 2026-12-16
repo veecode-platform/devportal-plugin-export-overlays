@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: '@red-hat-developer-hub/backstage-plugin-homepage'
-  dynamicArtifact: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/red-hat-developer-hub-backstage-plugin-homepage:bs_1.54.9__3.1.0
+  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-homepage:bs_1.54.9__3.1.0
   version: 3.1.0
   backstage:
     role: frontend-plugin
