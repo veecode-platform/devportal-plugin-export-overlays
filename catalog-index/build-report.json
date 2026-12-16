@@ -2095,11 +2095,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/veecode-platform-plugin-aws-cost-insights:bs_1.54.9__0.5.0"
+          "oci_ref": "quay.io/veecode/veecode-platform-plugin-aws-cost-insights:bs_1.54.9__0.6.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:06fb509e5a020bd25bc278af3d1592bca8159efcded9a971f85d77d60a6a3d0b"
+          "digest": "sha256:a12b7e7e465eee3fd15883a0838ffedb992aaa14eb22680a6370fb0b4c9981fc"
         },
         "dpdy": {
           "status": "pass"
@@ -2109,7 +2109,7 @@
         }
       },
       "package": "@veecode-platform/plugin-aws-cost-insights",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "workspace": "aws-cost-insights",
       "overall": "pass"
     },
@@ -2117,11 +2117,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend:bs_1.54.9__0.12.0"
+          "oci_ref": "quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend:bs_1.54.9__0.14.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:a5af944ef44d9a569356b6c02d0e6e532b8efaef1be8c113eaee903649dd0384"
+          "digest": "sha256:0e52800fd36fd2279f905ecb3432bc3dc11ec1ae455bd3dc80db6148e2887e27"
         },
         "dpdy": {
           "status": "pass"
@@ -2131,7 +2131,7 @@
         }
       },
       "package": "@aws/cost-insights-plugin-for-backstage-backend",
-      "version": "0.12.0",
+      "version": "0.14.0",
       "workspace": "aws-cost-insights",
       "overall": "pass"
     },
