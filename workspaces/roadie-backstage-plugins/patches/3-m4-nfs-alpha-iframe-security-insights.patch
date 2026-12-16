@@ -1,0 +1,97 @@
+--- a/plugins/frontend/backstage-plugin-iframe/package.json
++++ b/plugins/frontend/backstage-plugin-iframe/package.json
+@@ -3,6 +3,21 @@
+   "version": "1.8.0",
+   "main": "src/index.ts",
+   "types": "src/index.ts",
++  "exports": {
++    ".": "./src/index.ts",
++    "./alpha": "./src/alpha.tsx",
++    "./package.json": "./package.json"
++  },
++  "typesVersions": {
++    "*": {
++      "alpha": [
++        "src/alpha.tsx"
++      ],
++      "package.json": [
++        "package.json"
++      ]
++    }
++  },
+   "license": "Apache-2.0",
+   "keywords": [
+     "backstage",
+@@ -48,9 +63,11 @@
+   },
+   "dependencies": {
+     "@backstage/config": "backstage:^",
++    "@backstage/core-compat-api": "backstage:^",
+     "@backstage/core-components": "backstage:^",
+     "@backstage/core-plugin-api": "backstage:^",
+     "@backstage/dev-utils": "backstage:^",
++    "@backstage/frontend-plugin-api": "backstage:^",
+     "@backstage/plugin-catalog-react": "backstage:^",
+     "@backstage/plugin-home": "backstage:^",
+     "@backstage/test-utils": "backstage:^",
+--- a/plugins/frontend/backstage-plugin-security-insights/package.json
++++ b/plugins/frontend/backstage-plugin-security-insights/package.json
+@@ -3,6 +3,21 @@
+   "version": "3.4.0",
+   "main": "src/index.ts",
+   "types": "src/index.ts",
++  "exports": {
++    ".": "./src/index.ts",
++    "./alpha": "./src/alpha.tsx",
++    "./package.json": "./package.json"
++  },
++  "typesVersions": {
++    "*": {
++      "alpha": [
++        "src/alpha.tsx"
++      ],
++      "package.json": [
++        "package.json"
++      ]
++    }
++  },
+   "license": "Apache-2.0",
+   "keywords": [
+     "backstage",
+@@ -45,8 +60,10 @@
+   },
+   "dependencies": {
+     "@backstage/catalog-model": "backstage:^",
++    "@backstage/core-compat-api": "backstage:^",
+     "@backstage/core-components": "backstage:^",
+     "@backstage/core-plugin-api": "backstage:^",
++    "@backstage/frontend-plugin-api": "backstage:^",
+     "@backstage/integration-react": "backstage:^",
+     "@backstage/plugin-catalog-react": "backstage:^",
+     "@material-ui/core": "^4.12.2",
+--- a/yarn.lock
++++ b/yarn.lock
+@@ -11985,9 +11985,11 @@
+     "@backstage/catalog-model": "backstage:^"
+     "@backstage/cli": "backstage:^"
+     "@backstage/config": "backstage:^"
++    "@backstage/core-compat-api": "backstage:^"
+     "@backstage/core-components": "backstage:^"
+     "@backstage/core-plugin-api": "backstage:^"
+     "@backstage/dev-utils": "backstage:^"
++    "@backstage/frontend-plugin-api": "backstage:^"
+     "@backstage/plugin-catalog-react": "backstage:^"
+     "@backstage/plugin-home": "backstage:^"
+     "@backstage/test-utils": "backstage:^"
+@@ -12110,9 +12112,11 @@
+   dependencies:
+     "@backstage/catalog-model": "backstage:^"
+     "@backstage/cli": "backstage:^"
++    "@backstage/core-compat-api": "backstage:^"
+     "@backstage/core-components": "backstage:^"
+     "@backstage/core-plugin-api": "backstage:^"
+     "@backstage/dev-utils": "backstage:^"
++    "@backstage/frontend-plugin-api": "backstage:^"
+     "@backstage/integration-react": "backstage:^"
+     "@backstage/plugin-catalog-react": "backstage:^"
+     "@backstage/test-utils": "backstage:^"
