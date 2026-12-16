@@ -1,6 +1,0 @@
-{
-  "name": "red-hat-developer-hub.backstage-plugin-global-header",
-  "exposedModules": {
-    "PluginRoot": "./src/legacy.ts"
-  }
-}
