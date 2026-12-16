@@ -24,6 +24,7 @@ FACE_ENABLED = (
     "devportal-marketplace-backend",
     "devportal-marketplace-frontend-dynamic",
     "devportal-pending-changes-dynamic",
+    "red-hat-developer-hub-backstage-plugin-app-auth",
     "red-hat-developer-hub-backstage-plugin-catalog-backend-module-extensions",
     "red-hat-developer-hub-backstage-plugin-global-header",
     "veecode-platform-backstage-plugin-about",
@@ -92,6 +93,15 @@ def test_generated_default_list_enables_exactly_the_face_packages(generated_defa
         if entry.get("disabled") is False
     )
     assert enabled == sorted(FACE_ENABLED)
+
+
+def test_generated_default_list_has_the_other_sign_in_page_disabled(generated_default_list):
+    # ldap-auth and app-auth replace the same page: only one can be enabled.
+    for repository in (
+        "veecode-platform-backstage-plugin-ldap-auth",
+        "veecode-platform-backstage-plugin-ldap-auth-backend",
+    ):
+        assert generated_default_list[repository].get("disabled") is True
 
 
 def test_generated_default_list_has_no_dynamic_home_page(generated_default_list):
