@@ -94,8 +94,8 @@ def test_generated_default_list_enables_exactly_the_face_packages(generated_defa
     assert enabled == sorted(FACE_ENABLED)
 
 
-def test_generated_default_list_keeps_the_dynamic_home_page_disabled(generated_default_list):
-    assert generated_default_list[HOME_PAGE].get("disabled") is True
+def test_generated_default_list_has_no_dynamic_home_page(generated_default_list):
+    assert HOME_PAGE not in generated_default_list
 
 
 def test_generated_default_list_has_the_image_shipped_plugins_disabled(generated_default_list):

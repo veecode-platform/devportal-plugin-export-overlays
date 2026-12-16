@@ -130,7 +130,6 @@ packages:
     - package: "@red-hat-developer-hub/backstage-plugin-app-integrations"
     - package: "@red-hat-developer-hub/backstage-plugin-bulk-import"
     - package: "@red-hat-developer-hub/backstage-plugin-bulk-import-backend"
-    - package: "@red-hat-developer-hub/backstage-plugin-dynamic-home-page"
     - package: "@red-hat-developer-hub/backstage-plugin-extensions"
     - package: "@red-hat-developer-hub/backstage-plugin-global-floating-action-button"
     - package: "@red-hat-developer-hub/backstage-plugin-homepage-backend"
