@@ -1,0 +1,36 @@
+apiVersion: extensions.backstage.io/v1alpha1
+kind: Package
+metadata:
+  name: veecode-platform-backstage-plugin-platform-value-backend
+  namespace: veecode
+  title: "Platform Value (backend)"
+  links:
+    - url: https://github.com/veecode-platform/devportal-plugins
+      title: Source Repository
+  annotations:
+    backstage.io/source-location: url:https://github.com/veecode-platform/devportal-plugins/tree/main/workspaces/platform-value/plugins/platform-value-backend
+  tags: []
+spec:
+  packageName: "@veecode-platform/backstage-plugin-platform-value-backend"
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-platform-value-backend:bs_1.54.9__0.1.0
+  version: 0.1.0
+  appConfigExamples:
+    - title: Default configuration
+      content:
+        # Serves /api/platform-value (pluginId platform-value), consumed by
+        # @veecode-platform/backstage-plugin-platform-value. Every key is
+        # optional: collection runs hourly and reads scaffolder runs by default.
+        platformValue:
+          timeZone: America/Sao_Paulo
+          timeSaved:
+            # Runs by these groups do not count as time saved or queue avoided.
+            excludedGroups:
+              - group:default/platform-team
+  backstage:
+    role: backend-plugin
+    supportedVersions: 1.54.9
+  author: VeeCode
+  support: community
+  lifecycle: active
+  partOf:
+    - platform-value

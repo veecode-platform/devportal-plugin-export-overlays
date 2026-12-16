@@ -1,0 +1,2 @@
+plugins/platform-value: --embed-package @veecode-platform/backstage-plugin-platform-value-common
+plugins/platform-value-backend: --embed-package @veecode-platform/backstage-plugin-platform-value-common
