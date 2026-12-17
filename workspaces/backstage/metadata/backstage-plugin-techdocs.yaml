@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage/plugin-techdocs"
-  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-techdocs:bs_1.54.9-4.0.0-rc.3__1.18.0!backstage-plugin-techdocs
+  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-techdocs:bs_1.54.9-4.0.0__1.18.0!backstage-plugin-techdocs
   version: 1.18.0
   backstage:
     role: frontend-plugin

@@ -17,7 +17,7 @@ metadata:
     - software-catalog
 spec:
   packageName: "@backstage/plugin-catalog-backend-module-github-org"
-  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-catalog-backend-module-github-org:bs_1.54.9-4.0.0-rc.3__0.3.25!backstage-plugin-catalog-backend-module-github-org
+  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-catalog-backend-module-github-org:bs_1.54.9-4.0.0__0.3.25!backstage-plugin-catalog-backend-module-github-org
   version: 0.3.25
   backstage:
     role: backend-plugin-module

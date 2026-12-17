@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage/plugin-signals-backend"
-  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-signals-backend:bs_1.54.9-4.0.0-rc.3__0.3.18!backstage-plugin-signals-backend
+  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-signals-backend:bs_1.54.9-4.0.0__0.3.18!backstage-plugin-signals-backend
   version: 0.3.18
   backstage:
     role: backend-plugin

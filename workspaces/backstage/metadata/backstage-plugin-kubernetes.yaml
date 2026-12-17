@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage/plugin-kubernetes"
-  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-kubernetes:bs_1.54.9-4.0.0-rc.3__0.12.22!backstage-plugin-kubernetes
+  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-kubernetes:bs_1.54.9-4.0.0__0.12.22!backstage-plugin-kubernetes
   version: 0.12.22
   backstage:
     role: frontend-plugin

@@ -15,7 +15,7 @@ metadata:
     backstage.io/source-location: url:https://github.com/redhat-developer/rhdh-plugins/tree/main/workspaces/quickstart
 spec:
   packageName: '@red-hat-developer-hub/backstage-plugin-quickstart'
-  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-quickstart:bs_1.54.9-4.0.0-rc.3__2.2.0
+  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-quickstart:bs_1.54.9-4.0.0__2.2.0
   version: 2.2.0
   backstage:
     role: frontend-plugin

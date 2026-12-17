@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage-community/plugin-jfrog-artifactory"
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-jfrog-artifactory:bs_1.54.9-4.0.0-rc.3__2.0.3
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-jfrog-artifactory:bs_1.54.9-4.0.0__2.0.3
   version: 2.0.3
   backstage:
     role: frontend-plugin

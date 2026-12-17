@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@red-hat-developer-hub/backstage-plugin-analytics-module-adoption-insights"
-  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-analytics-module-adoption-insights:bs_1.54.9-4.0.0-rc.3__1.0.4
+  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-analytics-module-adoption-insights:bs_1.54.9-4.0.0__1.0.4
   version: 1.0.4
   backstage:
     role: frontend-plugin-module

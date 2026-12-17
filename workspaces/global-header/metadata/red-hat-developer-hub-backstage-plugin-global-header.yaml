@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: '@red-hat-developer-hub/backstage-plugin-global-header'
-  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-global-header:bs_1.54.9-4.0.0-rc.3__3.2.1!red-hat-developer-hub-backstage-plugin-global-header
+  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-global-header:bs_1.54.9-4.0.0__3.2.1!red-hat-developer-hub-backstage-plugin-global-header
   version: 3.2.1
   backstage:
     role: frontend-plugin
