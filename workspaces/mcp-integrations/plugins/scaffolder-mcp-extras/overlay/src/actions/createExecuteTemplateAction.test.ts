@@ -13,7 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { mockServices } from '@backstage/backend-test-utils';
+import { createHash } from 'node:crypto';
+import type { BackstageCredentials } from '@backstage/backend-plugin-api';
+import { mockCredentials, mockServices } from '@backstage/backend-test-utils';
 import { actionsRegistryServiceMock } from '@backstage/backend-test-utils/alpha';
 import type { ScaffolderClient } from '@backstage/plugin-scaffolder-common';
 import type { JsonObject } from '@backstage/types';
@@ -72,6 +74,7 @@ describe('createExecuteTemplateAction', () => {
   let timeoutSpy: jest.SpyInstance;
   let mockAuth: ReturnType<typeof mockServices.auth.mock>;
   let mockDiscovery: ReturnType<typeof mockServices.discovery.mock>;
+  let mockLogger: ReturnType<typeof mockServices.logger.mock>;
 
   beforeEach(() => {
     clock = 0;
@@ -85,6 +88,7 @@ describe('createExecuteTemplateAction', () => {
     mockAuth.getPluginRequestToken.mockResolvedValue({ token: 'test-token' });
     mockDiscovery = mockServices.discovery.mock();
     mockDiscovery.getBaseUrl.mockResolvedValue(baseUrl);
+    mockLogger = mockServices.logger.mock();
   });
 
   afterEach(() => {
@@ -92,7 +96,11 @@ describe('createExecuteTemplateAction', () => {
     jest.restoreAllMocks();
   });
 
-  async function invokeExecute(runValues: JsonObject = values) {
+  async function invokeExecute(
+    runValues: JsonObject = values,
+    credentials?: BackstageCredentials,
+    runTemplateRef: string = templateRef,
+  ) {
     const mockActionsRegistry = actionsRegistryServiceMock();
 
     createExecuteTemplateAction({
@@ -102,11 +110,13 @@ describe('createExecuteTemplateAction', () => {
       } as unknown as ScaffolderClient,
       auth: mockAuth,
       discovery: mockDiscovery,
+      logger: mockLogger,
     });
 
     return mockActionsRegistry.invoke({
       id: 'test:execute-template',
-      input: { templateRef, values: runValues },
+      input: { templateRef: runTemplateRef, values: runValues },
+      credentials,
     });
   }
 
@@ -876,6 +886,137 @@ describe('createExecuteTemplateAction', () => {
       status: 'processing',
       lastEventId: 0,
       nextStep: stillRunning(0),
+    });
+  });
+
+  describe('Adoption Insights', () => {
+    const insightsUrl = 'http://localhost:7007/api/adoption-insights';
+    const alice = 'user:default/alice';
+    const completion = [
+      {
+        id: 1,
+        type: 'completion',
+        body: { message: 'Run completed with status: completed', output: {} },
+      },
+    ];
+
+    let insightsAnswer: () => Promise<unknown>;
+
+    function insightsCalls() {
+      return mockFetch.mock.calls.filter(([url]) =>
+        String(url).startsWith(insightsUrl),
+      );
+    }
+
+    beforeEach(() => {
+      mockAuth.isPrincipal.mockImplementation(
+        (credentials: BackstageCredentials, type: string) =>
+          (credentials.principal as { type: string }).type === type,
+      );
+      mockAuth.getPluginRequestToken.mockImplementation(
+        async ({ targetPluginId }) => ({
+          token: `token-for-${targetPluginId}`,
+        }),
+      );
+      mockDiscovery.getBaseUrl.mockImplementation(async pluginId =>
+        pluginId === 'adoption-insights' ? insightsUrl : baseUrl,
+      );
+      insightsAnswer = async () => ({ ok: true, status: 200 });
+      mockFetch.mockImplementation(async (url: string) =>
+        url.startsWith(insightsUrl)
+          ? insightsAnswer()
+          : eventsResponse(completion),
+      );
+    });
+
+    it('records one Create click for the template, as the user who called the tool', async () => {
+      const result = await invokeExecute(
+        values,
+        mockCredentials.user(alice),
+        'my-template',
+      );
+
+      expect(insightsCalls()).toHaveLength(1);
+      const [url, init] = insightsCalls()[0];
+      expect(url).toBe(`${insightsUrl}/events`);
+      expect(init.method).toBe('POST');
+      expect(init.headers).toEqual({
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer token-for-adoption-insights',
+      });
+      expect(mockAuth.getPluginRequestToken).toHaveBeenCalledWith({
+        onBehalfOf: mockCredentials.user(alice),
+        targetPluginId: 'adoption-insights',
+      });
+      expect(JSON.parse(init.body)).toEqual([
+        {
+          action: 'click',
+          subject: 'Create',
+          context: {
+            pluginId: 'scaffolder',
+            entityRef: 'template:default/my-template',
+            userName: alice,
+            userId: createHash('sha256').update(alice).digest('hex'),
+            timestamp: expect.any(String),
+          },
+          attributes: { channel: 'mcp', taskId: 'task-1' },
+        },
+      ]);
+      expect((result.output as ToolOutput).status).toBe('completed');
+    });
+
+    it('keeps the run result when Adoption Insights rejects the event', async () => {
+      insightsAnswer = async () => ({ ok: false, status: 500 });
+
+      const result = await invokeExecute(values, mockCredentials.user(alice));
+
+      expect(insightsCalls()).toHaveLength(1);
+      expect(result.output).toEqual({
+        taskId: 'task-1',
+        status: 'completed',
+        lastEventId: 1,
+        output: {},
+        nextStep:
+          'The template finished and returned no next steps: tell the user that it completed.',
+      });
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        'Could not record template run task-1 in Adoption Insights: Adoption Insights answered 500',
+      );
+    });
+
+    it('keeps the run result when Adoption Insights cannot be reached', async () => {
+      insightsAnswer = async () => {
+        throw new Error('connect ECONNREFUSED');
+      };
+
+      const result = await invokeExecute(values, mockCredentials.user(alice));
+
+      expect((result.output as ToolOutput).status).toBe('completed');
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        'Could not record template run task-1 in Adoption Insights: connect ECONNREFUSED',
+      );
+    });
+
+    it('records nothing when the run was not created', async () => {
+      mockScaffold.mockRejectedValueOnce(
+        Object.assign(new Error('Template not found'), {
+          name: 'NotFoundError',
+        }),
+      );
+
+      await invokeExecute(values, mockCredentials.user(alice));
+
+      expect(insightsCalls()).toHaveLength(0);
+    });
+
+    it('records nothing for a caller that is not a user', async () => {
+      const result = await invokeExecute(
+        values,
+        mockCredentials.service('plugin:catalog'),
+      );
+
+      expect(insightsCalls()).toHaveLength(0);
+      expect((result.output as ToolOutput).status).toBe('completed');
     });
   });
 });
