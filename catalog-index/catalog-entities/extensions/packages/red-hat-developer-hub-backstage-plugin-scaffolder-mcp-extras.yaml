@@ -16,9 +16,9 @@ metadata:
   tags: []
 spec:
   packageName: "@red-hat-developer-hub/backstage-plugin-scaffolder-mcp-extras"
-  # Tag: bs_1.54.9__0.4.5-veecode.4
-  dynamicArtifact: "oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-scaffolder-mcp-extras@sha256:64f33c1718567c1b77d5e41e5cc14328f02bfbfa049a4e2bb3a931206e04cab9"
-  version: 0.4.5-veecode.4
+  # Tag: bs_1.54.9__0.4.5-veecode.5
+  dynamicArtifact: "oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-scaffolder-mcp-extras@sha256:ce4bfa99da0b6fd058c6040b0ad42287cb92f2b74ce2064abbfaf62d2b94d7d0"
+  version: 0.4.5-veecode.5
   backstage:
     role: backend-plugin
     supportedVersions: 1.54.9
