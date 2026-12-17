@@ -130,6 +130,8 @@ ADR-015, "Factory plugins ship enabled in the plugin catalog index", is a propos
 
 **Disabled workspaces** (no `plugins-list.yaml`, or `.disabled`): never fleet-published, so their packages don't appear in `default.packages.yaml` and get no `plugin_builds/` entry. Their Package *entities* are still copied into `catalog-entities/extensions/packages/` (step 4.2 above is unfiltered), same as before this change.
 
+**app-publication and aws-app-secrets** (workspaces `app-publication` and `aws-scaffolder`) are out of 4.0.0. They were never in `default.packages.yaml`, but until 4.0.0-rc.2 their workspaces were active, so the Marketplace offered both. Since 4.0.0-rc.3 both have `plugins-list.yaml.disabled`: no image is published and `scripts/filterCatalogByAllowlist.py` removes their Packages from the index. To bring one back in a later 4.0.x, rename the file again, run `scripts/setImageTagSuffix.py` and add the package to `default.packages.yaml`.
+
 **veecode-theme** (workspace `veecode-theme`) was out until 4.0.0-rc.1 (ADR-015, D5). From 4.0.0-rc.2 on, with its port to the new frontend system, it is listed under `packages.disabled`: offered, not enabled. The RHDH dynamic home page is listed under `packages.disabled`, so it is offered but not enabled.
 
 **`vertigo-theme` stays in, on purpose**: it looks structurally identical to `veecode-theme` (a tenant-specific baked theme plugin), but the vertigo tenant's production stack resolves `vertigo-platform-plugin-vertigo-theme` via `{{inherit}}` against this DPDY today (`values-fork.yaml.tpl`, helm rev 26, live) — excluding it would break theme version resolution in that tenant's production. Confirmed with the repo owner; not an oversight.
