@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@roadiehq/backstage-plugin-argo-cd"
-  dynamicArtifact: oci://quay.io/veecode/roadiehq-backstage-plugin-argo-cd:bs_1.54.9-4.0.0-rc.2__2.13.0
+  dynamicArtifact: oci://quay.io/veecode/roadiehq-backstage-plugin-argo-cd:bs_1.54.9-4.0.0-rc.3__2.13.0
   version: 2.13.0
   backstage:
     role: frontend-plugin

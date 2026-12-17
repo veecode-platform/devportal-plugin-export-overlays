@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: '@backstage-community/plugin-topology'
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-topology:bs_1.54.9-4.0.0-rc.2__3.0.7!backstage-community-plugin-topology
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-topology:bs_1.54.9-4.0.0-rc.3__3.0.7!backstage-community-plugin-topology
   version: 3.0.7
   backstage:
     role: frontend-plugin

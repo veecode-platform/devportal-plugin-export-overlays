@@ -17,7 +17,7 @@ metadata:
     - software-templates
 spec:
   packageName: "@roadiehq/scaffolder-backend-module-http-request"
-  dynamicArtifact: oci://quay.io/veecode/roadiehq-scaffolder-backend-module-http-request:bs_1.54.9-4.0.0-rc.2__5.9.0
+  dynamicArtifact: oci://quay.io/veecode/roadiehq-scaffolder-backend-module-http-request:bs_1.54.9-4.0.0-rc.3__5.9.0
   version: 5.9.0
   backstage:
     role: backend-plugin-module

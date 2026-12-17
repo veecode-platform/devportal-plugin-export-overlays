@@ -13,7 +13,7 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/plugin-veecode-global-header"
-  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-veecode-global-header:bs_1.54.9-4.0.0-rc.2__1.0.3
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-veecode-global-header:bs_1.54.9-4.0.0-rc.3__1.0.3
   version: 1.0.3
   backstage:
     role: frontend-plugin

@@ -12,7 +12,7 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/backstage-plugin-platform-value-backend"
-  dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-platform-value-backend:bs_1.54.9-4.0.0-rc.2__0.2.0
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-platform-value-backend:bs_1.54.9-4.0.0-rc.3__0.2.0
   version: 0.2.0
   appConfigExamples:
     - title: Default configuration

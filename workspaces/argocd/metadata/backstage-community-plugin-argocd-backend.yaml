@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage-community/plugin-argocd-backend"
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-argocd-backend:bs_1.54.9-4.0.0-rc.2__1.7.2
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-argocd-backend:bs_1.54.9-4.0.0-rc.3__1.7.2
   version: 1.7.2
   backstage:
     role: backend-plugin

@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage/plugin-events-backend-module-gitlab"
-  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-events-backend-module-gitlab:bs_1.54.9-4.0.0-rc.2__0.3.15
+  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-events-backend-module-gitlab:bs_1.54.9-4.0.0-rc.3__0.3.15
   version: 0.3.15
   backstage:
     role: backend-plugin-module

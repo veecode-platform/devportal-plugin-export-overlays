@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage-community/plugin-azure-devops"
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-azure-devops:bs_1.54.9-4.0.0-rc.2__0.34.0
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-azure-devops:bs_1.54.9-4.0.0-rc.3__0.34.0
   version: 0.34.0
   backstage:
     role: frontend-plugin
