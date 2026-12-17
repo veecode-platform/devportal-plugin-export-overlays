@@ -11,6 +11,7 @@ import yaml
 import checkCatalogPackages as check
 
 REFERENCE = "quay.io/veecode/plugin-a:bs_1.52.0__1.0.0"
+PR_REFERENCE = "quay.io/veecode/plugin-a:pr_332__1.0.0"
 
 
 def package(name="plugin-a", artifact=f"oci://{REFERENCE}", **spec):
@@ -33,12 +34,26 @@ def resolves_everything(reference):
     return check.Resolution(True, "resolved")
 
 
-def run(path, resolver=resolves_everything):
-    return check.check_files(check.collect_files([str(path)]), resolver, jobs=2)
+def run(path, resolver=resolves_everything, **options):
+    return check.check_files(check.collect_files([str(path)]), resolver, jobs=2, **options)
 
 
 def reasons(report):
     return sorted((f["check"], f["reason"]) for f in report["findings"])
+
+
+class Registry:
+    """Resolver stand-in that publishes only the given references and records every lookup."""
+
+    def __init__(self, *published):
+        self.published = set(published)
+        self.lookups = []
+
+    def __call__(self, reference):
+        self.lookups.append(reference)
+        if reference in self.published:
+            return check.Resolution(True, "resolved")
+        return check.Resolution(False, "manifest-unknown", f"{reference}: manifest unknown")
 
 
 @pytest.fixture
@@ -53,6 +68,7 @@ def fake_skopeo(tmp_path, monkeypatch):
         'echo "$@" >> "$SKOPEO_LOG"\n'
         'case "$*" in\n'
         '  *missing-tag*) echo \'level=fatal msg="reading manifest: manifest unknown"\' >&2; exit 1;;\n'
+        '  *:bs_*) echo \'level=fatal msg="reading manifest: manifest unknown"\' >&2; exit 1;;\n'
         '  *no-repo*) echo \'level=fatal msg="reading manifest: unauthorized: access denied"\' >&2; exit 1;;\n'
         '  *flaky*) [ -e "$SKOPEO_LOG.flaky" ] && { echo "{}"; exit 0; }; touch "$SKOPEO_LOG.flaky";'
         ' echo "connection reset by peer" >&2; exit 1;;\n'
@@ -215,3 +231,74 @@ class TestCommandLine:
         assert check.main([str(tmp_path / "missing")]) == 2
         assert check.main([str(tmp_path)]) == 2
         assert "error:" in capsys.readouterr().err
+
+
+class TestPrArtifactFallback:
+    def test_unpublished_bs_tag_passes_with_a_note_when_the_pr_artifact_resolves(self, tmp_path):
+        registry = Registry(PR_REFERENCE)
+        report = run(write(tmp_path, "a.yaml", package()), registry, pr_number=332)
+        assert report["findings"] == []
+        (note,) = report["notes"]
+        assert (note["entity"], note["reference"]) == ("plugin-a", REFERENCE)
+        assert PR_REFERENCE in note["message"] and "the merge publishes the bs_ tag" in note["message"]
+        assert (report["references"]["resolved"], report["references"]["unresolved"]) == (1, 0)
+
+    def test_unpublished_bs_tag_keeps_its_failure_when_the_pr_artifact_is_missing_too(self, tmp_path):
+        registry = Registry()
+        report = run(write(tmp_path, "a.yaml", package()), registry, pr_number=332)
+        (finding,) = report["findings"]
+        assert (finding["reason"], finding["reference"]) == ("manifest-unknown", REFERENCE)
+        assert finding["message"] == f"{REFERENCE}: manifest unknown"
+        assert report["notes"] == []
+        assert registry.lookups == [REFERENCE, PR_REFERENCE]
+
+    def test_unpublished_bs_tag_fails_without_a_pr_number(self, tmp_path):
+        registry = Registry(PR_REFERENCE)
+        report = run(write(tmp_path, "a.yaml", package()), registry)
+        (finding,) = report["findings"]
+        assert finding["reference"] == REFERENCE
+        assert registry.lookups == [REFERENCE]
+
+    def test_published_bs_tag_passes_without_looking_at_the_pr_artifact(self, tmp_path):
+        registry = Registry(REFERENCE)
+        report = run(write(tmp_path, "a.yaml", package()), registry, pr_number=332)
+        assert (report["findings"], report["notes"]) == ([], [])
+        assert registry.lookups == [REFERENCE]
+
+    def test_a_repository_that_refuses_access_is_not_taken_for_an_unpublished_tag(self, tmp_path):
+        lookups = []
+
+        def resolver(reference):
+            lookups.append(reference)
+            if reference == PR_REFERENCE:
+                return check.Resolution(True, "resolved")
+            return check.Resolution(False, "unauthorized", "access denied")
+
+        report = run(write(tmp_path, "a.yaml", package()), resolver, pr_number=332)
+        assert reasons(report) == [("reference", "unauthorized")]
+        assert lookups == [REFERENCE]
+
+    @pytest.mark.parametrize("tag", ["1.0.0", "next__1.0.0"])
+    def test_the_fallback_applies_only_to_bs_tags(self, tmp_path, tag):
+        artifact = f"oci://quay.io/veecode/plugin-a:{tag}"
+        registry = Registry(PR_REFERENCE)
+        report = run(write(tmp_path, "a.yaml", package(artifact=artifact)), registry, pr_number=332)
+        assert reasons(report) == [("reference", "manifest-unknown")]
+        assert registry.lookups == [f"quay.io/veecode/plugin-a:{tag}"]
+
+    def test_command_line_passes_an_unpublished_bs_tag_only_with_pr_number(self, tmp_path, fake_skopeo, capsys):
+        write(tmp_path / "in", "a.yaml", package())
+        assert check.main([str(tmp_path / "in"), "--pr-number", "332"]) == 0
+        output = capsys.readouterr().out
+        assert "[NOTE]" in output and "pr_332__1.0.0" in output and "[FAIL]" not in output
+
+        assert check.main([str(tmp_path / "in")]) == 1
+        assert "[FAIL]" in capsys.readouterr().out
+
+    @pytest.mark.parametrize("value", ["0", "-3"])
+    def test_non_positive_pr_number_is_a_usage_error(self, tmp_path, value, capsys):
+        write(tmp_path / "in", "a.yaml", package())
+        with pytest.raises(SystemExit) as exit_info:
+            check.main([str(tmp_path / "in"), "--pr-number", value])
+        assert exit_info.value.code == 2
+        assert "--pr-number must be a positive integer" in capsys.readouterr().err

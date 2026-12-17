@@ -5,9 +5,11 @@
 #   (scripts/schemas/packages.json) and Backstage's metadata.name rule;
 # - each spec.dynamicArtifact resolves anonymously with skopeo.
 #
-# Usage: checkCatalogPackages.py PATH... [--json FILE]
+# Usage: checkCatalogPackages.py PATH... [--json FILE] [--pr-number N]
 # PATH is a metadata file or a directory of them, such as a generated
-# catalog-entities/extensions/packages. Exit codes: 0 clean, 1 findings, 2 usage.
+# catalog-entities/extensions/packages. With --pr-number N, a bs_ reference that is
+# not published yet passes when the pull request's own pr_N__<version> artifact resolves.
+# Exit codes: 0 clean, 1 findings, 2 usage.
 
 import argparse
 import json
@@ -66,6 +68,7 @@ class Resolution:
     ok: bool
     reason: str
     message: str = ""
+    note: str = ""
 
 
 Resolver = Callable[[str], Resolution]
@@ -150,6 +153,41 @@ def skopeo_resolver(timeout: int = 60, retries: int = 2, backoff: float = 2.0) -
     return resolve
 
 
+# A bs_<backstage>__<version> tag is published on merge. A pull request's own publish pushes
+# pr_<number>__<version> instead: export-dynamic.sh composes the tag as prefix + package version.
+BACKSTAGE_TAG = re.compile(r"bs_.+?__(?P<version>.+)")
+
+
+def pr_artifact_reference(reference: str, pr_number: int) -> str | None:
+    """Returns the pr_<pr_number>__<version> twin of a bs_ reference, or None for any other tag."""
+    repository, _, tag = reference.rpartition(":")
+    match = BACKSTAGE_TAG.fullmatch(tag)
+    if match is None:
+        return None
+    return f"{repository}:pr_{pr_number}__{match['version']}"
+
+
+def with_pr_artifact_fallback(resolver: Resolver, pr_number: int) -> Resolver:
+    """Passes a bs_ reference that is not published yet when the pull request's pr_ artifact resolves.
+
+    Only a missing tag falls back. Access and transient failures keep their own reason, so the
+    note never says "not published" about a tag that was not checked.
+    """
+
+    def resolve(reference: str) -> Resolution:
+        resolution = resolver(reference)
+        if resolution.ok or resolution.reason != "manifest-unknown":
+            return resolution
+        fallback = pr_artifact_reference(reference, pr_number)
+        if fallback is None or not resolver(fallback).ok:
+            return resolution
+        return Resolution(True, "pr-artifact", note=(
+            f"bs_ tag not published yet ({reference}); PR artifact {fallback} resolves; "
+            "the merge publishes the bs_ tag"))
+
+    return resolve
+
+
 def load_entities(path: Path) -> tuple[list[dict], list[Finding]]:
     workspace = workspace_of(path)
     try:
@@ -168,8 +206,10 @@ def load_entities(path: Path) -> tuple[list[dict], list[Finding]]:
     return entities, findings
 
 
-def check_files(files: list[Path], resolver: Resolver, jobs: int = 8) -> dict:
+def check_files(files: list[Path], resolver: Resolver, jobs: int = 8, pr_number: int | None = None) -> dict:
     started = time.monotonic()
+    if pr_number is not None:
+        resolver = with_pr_artifact_fallback(resolver, pr_number)
     validator = Draft7Validator(json.loads(SCHEMA_FILE.read_text(encoding="utf-8")))
     findings: list[Finding] = []
     skipped: list[dict] = []
@@ -224,12 +264,15 @@ def check_files(files: list[Path], resolver: Resolver, jobs: int = 8) -> dict:
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         resolutions = dict(zip(unique, pool.map(resolver, unique)))
     unresolved = 0
+    notes: list[dict] = []
     for path, workspace, name, reference in to_resolve:
         resolution = resolutions[reference]
         if not resolution.ok:
             unresolved += 1
             findings.append(Finding(str(path), workspace, name, "reference", resolution.reason,
                                     resolution.message, reference))
+        elif resolution.note:
+            notes.append({"path": str(path), "entity": name, "reference": reference, "message": resolution.note})
 
     findings.sort(key=lambda f: (f.path, f.check, f.message))
     return {
@@ -242,6 +285,7 @@ def check_files(files: list[Path], resolver: Resolver, jobs: int = 8) -> dict:
             "skipped": len(skipped),
         },
         "findings": [asdict(f) for f in findings],
+        "notes": notes,
         "skipped": skipped,
     }
 
@@ -253,7 +297,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("paths", nargs="+", metavar="PATH", help="metadata files or directories of Package YAML files")
     parser.add_argument("--json", metavar="FILE", help="write the findings to FILE as JSON")
     parser.add_argument("--jobs", type=int, default=8, help="parallel skopeo calls (default: 8)")
+    parser.add_argument("--pr-number", type=int, metavar="N",
+                        help="pull request number: its pr_N__<version> artifact stands in for an unpublished bs_ tag")
     args = parser.parse_args(argv)
+    if args.pr_number is not None and args.pr_number < 1:
+        parser.error("--pr-number must be a positive integer")
 
     try:
         files = collect_files(args.paths)
@@ -264,10 +312,13 @@ def main(argv: list[str] | None = None) -> int:
         print("error: skopeo is not installed", file=sys.stderr)
         return 2
 
-    report = check_files(files, skopeo_resolver(), args.jobs)
+    report = check_files(files, skopeo_resolver(), args.jobs, pr_number=args.pr_number)
     for finding in report["findings"]:
         subject = f" ({finding['entity']})" if finding["entity"] else ""
         print(f"[FAIL] {finding['path']}{subject}: {finding['check']}/{finding['reason']}: {finding['message']}")
+    for note in report["notes"]:
+        subject = f" ({note['entity']})" if note["entity"] else ""
+        print(f"[NOTE] {note['path']}{subject}: {note['message']}")
     refs = report["references"]
     print(
         f"Checked {report['packages']} Package entities in {report['files']} files: "
