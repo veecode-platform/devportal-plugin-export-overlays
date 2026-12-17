@@ -15,8 +15,8 @@ metadata:
   tags: []
 spec:
   packageName: "vertigo-platform-plugin-vertigo-theme"
-  dynamicArtifact: oci://quay.io/veecode/vertigo-platform-plugin-vertigo-theme:bs_1.54.9__0.1.0
-  version: 0.1.0
+  dynamicArtifact: oci://quay.io/veecode/vertigo-platform-plugin-vertigo-theme:bs_1.54.9__0.1.1
+  version: 0.1.1
   # A theme carries no app-config; it is driven entirely by the dynamic-plugins
   # `themes:` / `mountPoints:` config. Opt out of the appConfigExamples check.
   appConfigNotRequired: true
