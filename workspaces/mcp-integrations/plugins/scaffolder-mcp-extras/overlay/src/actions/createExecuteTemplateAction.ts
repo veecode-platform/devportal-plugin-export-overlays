@@ -16,6 +16,7 @@
 import type {
   AuthService,
   DiscoveryService,
+  LoggerService,
 } from '@backstage/backend-plugin-api';
 import type { ActionsRegistryService } from '@backstage/backend-plugin-api/alpha';
 import type { ScaffolderClient } from '@backstage/plugin-scaffolder-common';
@@ -28,6 +29,7 @@ import {
 } from './waitForScaffolderTask';
 import type { Failure, TaskOutcome } from './waitForScaffolderTask';
 import { CHECK_EARLIER_STEPS } from './taskGuidance';
+import { reportTemplateRun } from './reportTemplateRun';
 
 const WAIT_CAP_MS = 20_000;
 
@@ -92,6 +94,7 @@ type ExecuteOutput = {
  * - Explicit "Never call with only templateRef" instruction
  * - Waits up to 20 seconds for the run and returns its outcome with a nextStep,
  *   instead of a bare taskId (see waitForScaffolderTask.ts)
+ * - Records each created run in Adoption Insights (see reportTemplateRun.ts)
  *
  * @public
  */
@@ -100,11 +103,13 @@ export const createExecuteTemplateAction = ({
   scaffolderClient,
   auth,
   discovery,
+  logger,
 }: {
   actionsRegistry: ActionsRegistryService;
   scaffolderClient: ScaffolderClient;
   auth: AuthService;
   discovery: DiscoveryService;
+  logger: LoggerService;
 }) => {
   actionsRegistry.register({
     name: 'execute-template',
@@ -234,6 +239,17 @@ Running a template is not idempotent. Each call starts a new run. Call this tool
       } catch (error) {
         return { output: createFailedOutput(startSignal, error) };
       }
+
+      // Not awaited: the report must never delay the run's outcome.
+      // reportTemplateRun catches every failure, so this cannot reject.
+      void reportTemplateRun({
+        auth,
+        discovery,
+        logger,
+        credentials,
+        templateRef: input.templateRef,
+        taskId,
+      });
 
       const outcome = await waitForScaffolderTask({
         baseUrl,
