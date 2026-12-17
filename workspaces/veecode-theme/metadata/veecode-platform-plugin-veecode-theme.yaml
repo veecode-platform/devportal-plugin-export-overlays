@@ -12,8 +12,12 @@ metadata:
   tags: []
 spec:
   packageName: "veecode-platform-plugin-veecode-theme"
-  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-veecode-theme:bs_1.54.9-4.0.0-rc.1__0.1.0
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-veecode-theme:bs_1.54.9-4.0.0-rc.2__0.1.0
   version: 0.1.0
+  # The theme takes no config of its own. The installation turns the built-in themes off in
+  # app.extensions: `theme:app/light: false` and `theme:app/dark: false`.
+  appConfigNotRequired: true
+  appConfigExamples: []
   backstage:
     role: frontend-plugin
     supportedVersions: 1.54.9
@@ -22,18 +26,3 @@ spec:
   lifecycle: active
   partOf:
     - veecode-theme
-  appConfigExamples:
-    - title: Default configuration
-      content:
-        dynamicPlugins:
-          frontend:
-            veecode-platform.plugin-veecode-theme:
-              themes:
-                - id: light
-                  title: VeeCode Light
-                  variant: light
-                  importName: VeecodeLightThemeProvider
-                - id: dark
-                  title: VeeCode Dark
-                  variant: dark
-                  importName: VeecodeDarkThemeProvider

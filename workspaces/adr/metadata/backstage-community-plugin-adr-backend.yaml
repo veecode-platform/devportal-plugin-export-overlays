@@ -14,7 +14,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage-community/plugin-adr-backend"
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-adr-backend:bs_1.54.9-4.0.0-rc.1__0.25.1
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-adr-backend:bs_1.54.9-4.0.0-rc.2__0.25.1
   version: 0.25.1
   backstage:
     role: backend-plugin

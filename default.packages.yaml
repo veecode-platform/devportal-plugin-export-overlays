@@ -19,7 +19,10 @@
 #
 # The 4.x portal only runs the new frontend system (NFS): a frontend without an NFS
 # entry leaves this list, and its workspace gets plugins-list.yaml.disabled. Out today:
-# global-floating-action-button, dynamic-home-page and veecode-theme.
+# global-floating-action-button and dynamic-home-page.
+#
+# veecode-theme is listed and disabled, like vertigo-theme. Both use the theme ids `light`
+# and `dark`: an installation enables one of them at most.
 #
 # app-auth is the default sign-in page of 4.x. ldap-auth replaces that same page, so it
 # stays disabled: an installation that enables it must disable app-auth.
@@ -173,4 +176,5 @@ packages:
     - package: "@veecode-platform/backstage-plugin-scaffolder-field-extensions-kong"
     - package: "@veecode-platform/plugin-aws-cost-insights"
     - package: "@veecode-platform/plugin-veecode-global-header"
+    - package: "veecode-platform-plugin-veecode-theme"
     - package: "vertigo-platform-plugin-vertigo-theme"

@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage/plugin-techdocs-backend"
-  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-techdocs-backend:bs_1.54.9-4.0.0-rc.1__2.2.5!backstage-plugin-techdocs-backend
+  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-techdocs-backend:bs_1.54.9-4.0.0-rc.2__2.2.5!backstage-plugin-techdocs-backend
   version: 2.2.5
   backstage:
     role: backend-plugin

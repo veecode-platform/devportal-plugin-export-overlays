@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@aws/aws-s3-catalog-module-for-backstage"
-  dynamicArtifact: oci://quay.io/veecode/aws-aws-s3-catalog-module-for-backstage:bs_1.54.9-4.0.0-rc.1__0.3.0
+  dynamicArtifact: oci://quay.io/veecode/aws-aws-s3-catalog-module-for-backstage:bs_1.54.9-4.0.0-rc.2__0.3.0
   version: 0.3.0
   backstage:
     role: backend-plugin-module
