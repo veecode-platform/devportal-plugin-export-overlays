@@ -2,7 +2,9 @@ name: Check catalog packages
 
 # Resolves the spec.dynamicArtifact of every package in an enabled workspace and validates
 # each Package entity against the portal's schema. A workspace is enabled when it has a
-# plugins-list.yaml (parked workspaces keep plugins-list.yaml.disabled).
+# plugins-list.yaml (parked workspaces keep plugins-list.yaml.disabled). On pull requests, a
+# bs_ tag that is not published yet passes when the PR's own pr_<number>__<version> artifact
+# resolves; the bs_ tag is published on merge.
 #
 # Keep the pull_request trigger unfiltered so this required check always reports. The
 # first job filters package-check paths inside the run and skips the check for other PRs.
@@ -111,6 +113,8 @@ jobs:
         shell: bash
         env:
           PACKAGES_ROOT: ${{ inputs.ref != '' && 'target' || '.' }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           shopt -s nullglob
           files=()
@@ -119,5 +123,10 @@ jobs:
               files+=("${dir}"metadata/*.yaml)
             fi
           done
+          # A pull request's own publish pushes pr_<number>__<version>; its bs_ tag only exists after merge.
+          pr_args=()
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            pr_args=(--pr-number "${PR_NUMBER}")
+          fi
           echo "Checking ${#files[@]} package files of enabled workspaces"
-          python3 scripts/checkCatalogPackages.py "${files[@]}"
+          python3 scripts/checkCatalogPackages.py "${files[@]}" "${pr_args[@]}"
