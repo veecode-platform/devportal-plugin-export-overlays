@@ -21,6 +21,7 @@ import type {
   LoggerService,
 } from '@backstage/backend-plugin-api';
 import { parseEntityRef, stringifyEntityRef } from '@backstage/catalog-model';
+import { abortable } from './waitForScaffolderTask';
 
 const REPORT_TIMEOUT_MS = 2_000;
 
@@ -41,10 +42,10 @@ export async function reportTemplateRun(options: {
   taskId: string;
 }): Promise<void> {
   const { auth, discovery, logger, credentials, templateRef, taskId } = options;
-  if (!auth.isPrincipal(credentials, 'user')) {
-    return;
-  }
   try {
+    if (!auth.isPrincipal(credentials, 'user')) {
+      return;
+    }
     const userName = credentials.principal.userEntityRef;
     const event = {
       action: 'click',
@@ -63,13 +64,17 @@ export async function reportTemplateRun(options: {
       },
       attributes: { channel: 'mcp', taskId },
     };
-    const [{ token }, baseUrl] = await Promise.all([
-      auth.getPluginRequestToken({
-        onBehalfOf: credentials,
-        targetPluginId: 'adoption-insights',
-      }),
-      discovery.getBaseUrl('adoption-insights'),
-    ]);
+    const signal = AbortSignal.timeout(REPORT_TIMEOUT_MS);
+    const [{ token }, baseUrl] = await abortable(
+      Promise.all([
+        auth.getPluginRequestToken({
+          onBehalfOf: credentials,
+          targetPluginId: 'adoption-insights',
+        }),
+        discovery.getBaseUrl('adoption-insights'),
+      ]),
+      signal,
+    );
     const response = await fetch(`${baseUrl}/events`, {
       method: 'POST',
       headers: {
@@ -77,7 +82,7 @@ export async function reportTemplateRun(options: {
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify([event]),
-      signal: AbortSignal.timeout(REPORT_TIMEOUT_MS),
+      signal,
     });
     if (!response.ok) {
       throw new Error(`Adoption Insights answered ${response.status}`);

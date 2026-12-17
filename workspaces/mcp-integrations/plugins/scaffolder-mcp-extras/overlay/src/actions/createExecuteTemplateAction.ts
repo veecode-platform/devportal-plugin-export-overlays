@@ -240,7 +240,9 @@ Running a template is not idempotent. Each call starts a new run. Call this tool
         return { output: createFailedOutput(startSignal, error) };
       }
 
-      const reported = reportTemplateRun({
+      // Not awaited: the report must never delay the run's outcome.
+      // reportTemplateRun catches every failure, so this cannot reject.
+      void reportTemplateRun({
         auth,
         discovery,
         logger,
@@ -255,7 +257,6 @@ Running a template is not idempotent. Each call starts a new run. Call this tool
         deadline,
         getToken: issueToken,
       });
-      await reported;
 
       return { output: afterTaskOutput(taskId, outcome) };
     },

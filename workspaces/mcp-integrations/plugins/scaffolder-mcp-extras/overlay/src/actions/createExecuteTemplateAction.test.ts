@@ -20,6 +20,7 @@ import { actionsRegistryServiceMock } from '@backstage/backend-test-utils/alpha'
 import type { ScaffolderClient } from '@backstage/plugin-scaffolder-common';
 import type { JsonObject } from '@backstage/types';
 import { createExecuteTemplateAction } from './createExecuteTemplateAction';
+import { reportTemplateRun } from './reportTemplateRun';
 
 const baseUrl = 'http://localhost:7007/api/scaffolder';
 const templateRef = 'template:default/my-template';
@@ -995,6 +996,76 @@ describe('createExecuteTemplateAction', () => {
       expect(mockLogger.warn).toHaveBeenCalledWith(
         'Could not record template run task-1 in Adoption Insights: connect ECONNREFUSED',
       );
+    });
+
+    it('stops waiting for a token that never arrives after 2 seconds, with one warning', async () => {
+      jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask'] });
+      timeoutSpy.mockImplementation((ms: number) => {
+        const deadline = new AbortController();
+        setTimeout(
+          () =>
+            deadline.abort(
+              new DOMException(
+                'The operation was aborted due to timeout',
+                'TimeoutError',
+              ),
+            ),
+          ms,
+        );
+        return deadline.signal;
+      });
+      mockAuth.getPluginRequestToken.mockImplementation(
+        async ({ targetPluginId }) =>
+          targetPluginId === 'adoption-insights'
+            ? new Promise<never>(() => undefined)
+            : { token: `token-for-${targetPluginId}` },
+      );
+
+      let finished = false;
+      const report = reportTemplateRun({
+        auth: mockAuth,
+        discovery: mockDiscovery,
+        logger: mockLogger,
+        credentials: mockCredentials.user(alice),
+        templateRef: 'template:default/my-template',
+        taskId: 'task-1',
+      }).then(() => {
+        finished = true;
+      });
+
+      await jest.advanceTimersByTimeAsync(1_999);
+      expect(finished).toBe(false);
+
+      await jest.advanceTimersByTimeAsync(1);
+      await report;
+      expect(mockLogger.warn).toHaveBeenCalledTimes(1);
+      // Jest's sandbox realm prints the DOMException with its name, so the prefix may vary.
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        expect.stringMatching(
+          /^Could not record template run task-1 in Adoption Insights: (TimeoutError: )?The operation was aborted due to timeout$/,
+        ),
+      );
+    });
+
+    it('returns the run outcome while the Adoption Insights post is still pending', async () => {
+      let answerPost: (answer: unknown) => void = () => undefined;
+      let postStarted: () => void = () => undefined;
+      const started = new Promise<void>(resolve => {
+        postStarted = resolve;
+      });
+      insightsAnswer = () => {
+        postStarted();
+        return new Promise(resolve => {
+          answerPost = resolve;
+        });
+      };
+
+      const result = await invokeExecute(values, mockCredentials.user(alice));
+
+      expect((result.output as ToolOutput).status).toBe('completed');
+      await started;
+      expect(insightsCalls()).toHaveLength(1);
+      answerPost({ ok: true, status: 200 });
     });
 
     it('records nothing when the run was not created', async () => {
