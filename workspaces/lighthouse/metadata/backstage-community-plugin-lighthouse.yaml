@@ -56,5 +56,10 @@ spec:
         # The frontend's configSchema requires lighthouse.baseUrl (verified
         # against the bs_1.53.0 bundle's dist-scalprum/configSchema.json);
         # without it the whole 'app' plugin fails startup schema validation.
+        # Same value as the backend's example (lighthouse-backend metadata): the
+        # 4.x installer merges the pluginConfig of every enabled plugin and stops
+        # the whole portal when two declare the same key with different values
+        # ("Config key 'lighthouse.baseUrl' defined differently for 2 dynamic
+        # plugins"), and the Marketplace installs front and backend together.
         lighthouse:
-          baseUrl: ${LIGHTHOUSE_URL}
+          baseUrl: "http://localhost:4008"

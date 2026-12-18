@@ -22,15 +22,18 @@ spec:
   lifecycle: active
   partOf:
     - github-workflows
-  appConfigExamples:
-    - title: GitHub integration (GitHub App)
-      content:
-        integrations:
-          github:
-            - host: github.com
-              apps:
-                - appId: ${GITHUB_APP_ID}
-                  clientId: ${GITHUB_CLIENT_ID}
-                  clientSecret: ${GITHUB_CLIENT_SECRET}
-                  privateKey: |
-                    ${GITHUB_PRIVATE_KEY}
+  # Sem appConfigExamples de propósito: a integração é configuração do portal (app-config), não do plugin. O instalador
+  # da 4.x funde o pluginConfig de todos os plugins ligados e para o portal inteiro quando dois declaram a mesma chave com
+  # valores diferentes ("Config key 'integrations.github' defined differently for 2 dynamic plugins"), e o módulo de busca
+  # do GitHub Discussions também a declara. Este backend lê a integração por ScmIntegrations, que já cria a de github.com
+  # sozinho: sem ela o plugin sobe, e o portal declara o GitHub App no app-config:
+  #   integrations:
+  #     github:
+  #       - host: github.com
+  #         apps:
+  #           - appId: ${GITHUB_APP_ID}
+  #             clientId: ${GITHUB_CLIENT_ID}
+  #             clientSecret: ${GITHUB_CLIENT_SECRET}
+  #             privateKey: |
+  #               ${GITHUB_PRIVATE_KEY}
+  appConfigNotRequired: true

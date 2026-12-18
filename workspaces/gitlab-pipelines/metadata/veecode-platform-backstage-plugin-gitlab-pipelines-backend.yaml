@@ -23,10 +23,18 @@ spec:
   partOf:
     - gitlab-pipelines
   appConfigExamples:
-    - title: GitLab integration (server-held token)
+    # Sem integrations.gitlab de propósito: a integração é configuração do portal (app-config), não do plugin. O
+    # instalador da 4.x funde o pluginConfig de todos os plugins ligados e para o portal inteiro quando dois declaram a
+    # mesma chave com valores diferentes ("Config key 'integrations.gitlab' defined differently for 2 dynamic plugins"),
+    # e o backend do GitLab da ImmobiliareLabs também a declara. Este backend lê a integração por ScmIntegrations, que já
+    # cria a de gitlab.com sozinho: sem ela o plugin sobe, e para outro host (ou com token) o portal declara no app-config:
+    #   integrations:
+    #     gitlab:
+    #       - host: ${GITLAB_HOST}
+    #         token: ${GITLAB_TOKEN}
+    #         apiBaseUrl: https://${GITLAB_HOST}/api/v4
+    - title: Lifecycle reconciler (off by default; GitLab integration comes from the portal app-config)
       content:
-        integrations:
-          gitlab:
-            - host: ${GITLAB_HOST}
-              token: ${GITLAB_TOKEN}
-              apiBaseUrl: https://${GITLAB_HOST}/api/v4
+        gitlabPipelines:
+          lifecycle:
+            enabled: false
