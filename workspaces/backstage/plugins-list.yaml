@@ -60,7 +60,11 @@ plugins/mcp-actions-backend:
 plugins/auth:
 
 # Catalogued: each has a metadata/*.yaml and a published Plugin entity.
-plugins/events-backend-module-gitlab:
+# Fora do índice da 4.x: a imagem do portal já registra este módulo de forma estática (devportal-core
+# packages/backend/src/index.ts, desde 55e96440), e a cópia dinâmica faz o backend parar na partida com
+# "Module 'gitlab-event-router' for plugin 'events' is already registered". O webhook do GitLab continua
+# funcionando pelo módulo da imagem; o segredo vai no app-config (events.modules.gitlab.webhookSecret).
+#plugins/events-backend-module-gitlab:
 plugins/scaffolder-backend-module-gerrit:
 plugins/scaffolder-backend-module-azure:
 plugins/catalog-backend-module-bitbucket-cloud: --embed-package @backstage/plugin-bitbucket-cloud-common

@@ -27,12 +27,14 @@ spec:
   lifecycle: active
   partOf:
     - gerrit-scaffolder-actions
-  appConfigExamples:
-    - title: Default configuration
-      content:
-        integrations:
-          gerrit:
-            - host: ${GERRIT_HOST}
-              gitilesBaseUrl: ${GERRIT_GITILES_BASE_URL}
-              username: ${GERRIT_USERNAME}
-              password: ${GERRIT_PASSWORD}
+  # Sem appConfigExamples de propósito: a integração é configuração do portal (app-config), não do plugin. Com
+  # integrations.gerrit no pluginConfig e as variáveis sem valor, o host fica vazio e o leitor de URLs (core.urlReader)
+  # de todo o portal não sobe ("Missing required config value at 'integrations.gerrit[0].host'"): caem o catálogo, o
+  # Self-service, a busca, o TechDocs e todos os plugins que leem URL. O portal declara no app-config:
+  #   integrations:
+  #     gerrit:
+  #       - host: ${GERRIT_HOST}
+  #         gitilesBaseUrl: ${GERRIT_GITILES_BASE_URL}
+  #         username: ${GERRIT_USERNAME}
+  #         password: ${GERRIT_PASSWORD}
+  appConfigNotRequired: true

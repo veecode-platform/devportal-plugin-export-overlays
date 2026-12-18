@@ -27,18 +27,21 @@ spec:
   lifecycle: active
   partOf:
     - bitbucket-server-catalog-integration
-  appConfigExamples:
-    - title: Default configuration
-      content:
-        catalog:
-          providers:
-            bitbucketServer:
-              default:
-                host: ${BITBUCKET_HOST}
-                schedule:
-                  frequency:
-                    minutes: 30
-                  initialDelay:
-                    minutes: 1
-                  timeout:
-                    minutes: 3
+  # Sem appConfigExamples de propósito: o provedor só sobe com uma integrations.bitbucketServer do mesmo host ("No
+  # BitbucketServer integration found that matches host"), e sem BITBUCKET_HOST não sobe ("Missing required config value
+  # at 'catalog.providers.bitbucketServer.default.host'"); nos dois casos o backend do portal inteiro para. A integração
+  # é configuração do portal e não entra no pluginConfig (uma integração com variável sem valor derruba o leitor de URLs
+  # de todo o portal). Sem catalog.providers.bitbucketServer o módulo carrega e não faz nada. O portal declara no
+  # app-config, os dois com o mesmo host:
+  #   integrations:
+  #     bitbucketServer:
+  #       - host: ${BITBUCKET_HOST}
+  #         apiBaseUrl: https://${BITBUCKET_HOST}/rest/api/1.0
+  #         token: ${BITBUCKET_TOKEN}
+  #   catalog:
+  #     providers:
+  #       bitbucketServer:
+  #         default:
+  #           host: ${BITBUCKET_HOST}
+  #           schedule: {frequency: {minutes: 30}, initialDelay: {minutes: 1}, timeout: {minutes: 3}}
+  appConfigNotRequired: true
