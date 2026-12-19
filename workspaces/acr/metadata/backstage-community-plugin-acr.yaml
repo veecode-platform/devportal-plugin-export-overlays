@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage-community/plugin-acr"
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-acr:bs_1.54.9-4.0.0__1.28.1
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-acr:bs_1.54.9-4.0.0-rc.4__1.28.1
   version: 1.28.1
   backstage:
     role: frontend-plugin

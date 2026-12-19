@@ -14,7 +14,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage-community/plugin-npm-backend"
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-npm-backend:bs_1.54.9-4.0.0__1.25.3
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-npm-backend:bs_1.54.9-4.0.0-rc.4__1.25.3
   version: 1.25.3
   backstage:
     role: backend-plugin

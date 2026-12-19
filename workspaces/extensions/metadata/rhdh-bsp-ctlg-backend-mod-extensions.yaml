@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@red-hat-developer-hub/backstage-plugin-catalog-backend-module-extensions"
-  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-catalog-backend-module-extensions:bs_1.54.9-4.0.0__1.0.4
+  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-catalog-backend-module-extensions:bs_1.54.9-4.0.0-rc.4__1.0.4
   version: 1.0.4
   backstage:
     role: backend-plugin-module

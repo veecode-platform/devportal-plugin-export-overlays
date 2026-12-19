@@ -12,7 +12,7 @@ metadata:
   tags: []
 spec:
   packageName: "devportal-marketplace-frontend-dynamic"
-  dynamicArtifact: oci://quay.io/veecode/devportal-marketplace-frontend-dynamic:bs_1.54.9-4.0.0__0.3.2
+  dynamicArtifact: oci://quay.io/veecode/devportal-marketplace-frontend-dynamic:bs_1.54.9-4.0.0-rc.4__0.3.2
   version: 0.3.2
   backstage:
     role: frontend-plugin

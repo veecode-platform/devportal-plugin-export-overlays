@@ -3,5 +3,5 @@
     "node": "24.22.3",
     "cli": "2.2.2",
     "cliPackage": "@red-hat-developer-hub/cli",
-    "imageTagSuffix": "-4.0.0"
+    "imageTagSuffix": "-4.0.0-rc.4"
 }

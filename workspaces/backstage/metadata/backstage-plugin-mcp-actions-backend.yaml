@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage/plugin-mcp-actions-backend"
-  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-mcp-actions-backend:bs_1.54.9-4.0.0__0.2.1-veecode.1!backstage-plugin-mcp-actions-backend
+  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-mcp-actions-backend:bs_1.54.9-4.0.0-rc.4__0.2.1-veecode.1!backstage-plugin-mcp-actions-backend
   version: 0.2.1-veecode.1
   backstage:
     role: backend-plugin

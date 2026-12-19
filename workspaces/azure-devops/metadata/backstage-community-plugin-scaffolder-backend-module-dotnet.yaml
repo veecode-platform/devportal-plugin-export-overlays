@@ -17,7 +17,7 @@ metadata:
     - software-templates
 spec:
   packageName: "@backstage-community/plugin-scaffolder-backend-module-dotnet"
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-scaffolder-backend-module-dotnet:bs_1.54.9-4.0.0__0.17.1
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-scaffolder-backend-module-dotnet:bs_1.54.9-4.0.0-rc.4__0.17.1
   version: 0.17.1
   backstage:
     role: backend-plugin-module

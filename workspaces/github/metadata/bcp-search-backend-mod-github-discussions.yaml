@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage-community/plugin-search-backend-module-github-discussions"
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-search-backend-module-github-discussions:bs_1.54.9-4.0.0__0.16.0
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-search-backend-module-github-discussions:bs_1.54.9-4.0.0-rc.4__0.16.0
   version: 0.16.0
   backstage:
     role: backend-plugin
