@@ -1,0 +1,4 @@
+# The getsecret module carries its own copy of the kubernetes backend libraries (backend, -node, -common):
+# the portal ships the kubernetes backend as a dynamic plugin, so they are not in the image's tree.
+plugins/kubernetes-backend-module-getsecret: --embed-package @backstage/plugin-kubernetes-backend
+plugins/kubernetes-module-veecode-auth:
