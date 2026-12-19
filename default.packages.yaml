@@ -173,6 +173,7 @@ packages:
     - package: "@veecode-platform/backstage-plugin-platform-value-backend"
     - package: "@veecode-platform/backstage-plugin-scaffolder-field-catalog-prefill"
     - package: "@veecode-platform/backstage-plugin-scaffolder-field-extensions-kong"
+    - package: "@veecode-platform/plugin-scaffolder-backend-module-kong"
     - package: "@veecode-platform/plugin-aws-cost-insights"
     - package: "@veecode-platform/plugin-veecode-global-header"
     - package: "veecode-platform-plugin-veecode-theme"
