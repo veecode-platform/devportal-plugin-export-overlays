@@ -1,0 +1,32 @@
+apiVersion: extensions.backstage.io/v1alpha1
+kind: Package
+metadata:
+  name: backstage-plugin-search-backend-module-techdocs
+  namespace: rhdh
+  title: "TechDocs Search Collator"
+  links:
+    - url: https://red.ht/rhdh
+      title: Homepage
+    - url: https://github.com/backstage/backstage/issues
+      title: Bugs
+    - title: Source Code
+      url: https://github.com/backstage/backstage/tree/master/plugins/search-backend-module-techdocs
+  annotations:
+    backstage.io/source-location: url:https://github.com/backstage/backstage/tree/master/plugins/search-backend-module-techdocs
+  tags: []
+spec:
+  packageName: "@backstage/plugin-search-backend-module-techdocs"
+  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-search-backend-module-techdocs:bs_1.54.9-4.0.0-rc.4__0.4.17!backstage-plugin-search-backend-module-techdocs
+  version: 0.4.17
+  backstage:
+    role: backend-plugin-module
+    supportedVersions: 1.54.9
+  author: Red Hat
+  support: generally-available
+  lifecycle: active
+  partOf:
+    - techdocs
+  # Indexes the TechDocs sites for the search (type techdocs), which the in-document search of TechDocs queries.
+  # The factory default carries no config for this package.
+  appConfigNotRequired: true
+  appConfigExamples: []

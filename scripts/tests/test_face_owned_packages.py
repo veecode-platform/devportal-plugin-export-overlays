@@ -16,6 +16,8 @@ FACE_ENABLED = (
     "backstage-community-plugin-tech-radar-backend",
     "backstage-plugin-notifications",
     "backstage-plugin-notifications-backend",
+    # R20 (4.0.0-rc.5): the techdocs search collator, without which the in-document TechDocs search answers 400
+    "backstage-plugin-search-backend-module-techdocs",
     "backstage-plugin-signals",
     "backstage-plugin-signals-backend",
     "backstage-plugin-techdocs",

@@ -37,6 +37,7 @@ packages:
     - package: "@backstage/plugin-signals-backend"
     - package: "@backstage/plugin-techdocs"
     - package: "@backstage/plugin-techdocs-backend"
+    - package: "@backstage/plugin-search-backend-module-techdocs"
     - package: "@backstage/plugin-techdocs-module-addons-contrib"
     - package: "@red-hat-developer-hub/backstage-plugin-app-auth"
     - package: "@red-hat-developer-hub/backstage-plugin-catalog-backend-module-extensions"
