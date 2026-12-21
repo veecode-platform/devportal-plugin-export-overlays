@@ -22,10 +22,12 @@ spec:
         # optional: collection runs hourly and reads scaffolder runs by default.
         platformValue:
           timeZone: America/Sao_Paulo
-          timeSaved:
-            # Runs by these groups do not count as time saved or queue avoided.
-            excludedGroups:
-              - group:default/platform-team
+          # To leave the platform team's own runs out of time saved and queue
+          # avoided, list its groups. Each group must exist in the catalog and
+          # have members, or every collection of template runs fails.
+          # timeSaved:
+          #   excludedGroups:
+          #     - group:default/platform-team
   backstage:
     role: backend-plugin
     supportedVersions: 1.54.9
