@@ -12,10 +12,15 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/plugin-scaffolder-backend-module-app-publication"
-  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-scaffolder-backend-module-app-publication:bs_1.54.9-4.0.0-rc.2__0.1.6
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-scaffolder-backend-module-app-publication:bs_1.54.9-4.0.0-rc.4__0.1.6
   version: 0.1.6
   appConfigExamples:
     - title: Default configuration
+      # Without appPublication.projectPathPrefix the module logs the setting and registers only the
+      # gitlab:merge-request:auto-merge template action (which refuses every request until
+      # appPublication.autoMerge.allowedProjects lists a project); get-app-status and
+      # wait-for-app-publication, the MCP tools, need the block. All of them read GitLab through
+      # integrations.gitlab.
       content:
         appPublication:
           projectPathPrefix: example-org/apps
