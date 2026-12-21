@@ -177,7 +177,6 @@ packages:
     - package: "@veecode-platform/plugin-scaffolder-backend-module-kong"
     - package: "@veecode-platform/plugin-aws-cost-insights"
     - package: "@veecode-platform/plugin-kubernetes-backend-module-getsecret"
-    - package: "@veecode-platform/plugin-kubernetes-module-veecode-auth"
     - package: "@veecode-platform/plugin-scaffolder-backend-module-app-publication"
     - package: "@veecode-platform/plugin-scaffolder-backend-module-aws-app-secrets"
     - package: "@veecode-platform/plugin-veecode-global-header"
