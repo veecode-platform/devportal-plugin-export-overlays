@@ -21,6 +21,7 @@ metadata:
   description: |
     Save and manage bookmarks for entities in the Backstage software catalog
 spec:
+  icon: data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzOCIgaGVpZ2h0PSIzOCIgdmlld0JveD0iMCAwIDM4IDM4Ij48cmVjdCB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSI5IiBmaWxsPSIjNDc1NTY5Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNyA3KSI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTE3IDNIN2MtMS4xIDAtMS45OS45LTEuOTkgMkw1IDIxbDctMyA3IDNWNWMwLTEuMS0uOS0yLTItMm0wIDE1LTUtMi4xOEw3IDE4VjVoMTB6Ii8+PC9nPjwvc3ZnPg==
   author: Backstage Community
   support:
     provider: Backstage Community
