@@ -22,6 +22,7 @@ metadata:
     - title: Red Hat Developer Hub Life Cycle Support Policy
       url: https://access.redhat.com/support/policy/updates/developerhub
 spec:
+  icon: data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzOCIgaGVpZ2h0PSIzOCIgdmlld0JveD0iMCAwIDM4IDM4Ij48cmVjdCB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSI5IiBmaWxsPSIjNDc1NTY5Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNyA3KSI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEyIDQuNUM3IDQuNSAyLjczIDcuNjEgMSAxMmMxLjczIDQuMzkgNiA3LjUgMTEgNy41czkuMjctMy4xMSAxMS03LjVjLTEuNzMtNC4zOS02LTcuNS0xMS03LjVNMTIgMTdjLTIuNzYgMC01LTIuMjQtNS01czIuMjQtNSA1LTUgNSAyLjI0IDUgNS0yLjI0IDUtNSA1bTAtOGMtMS42NiAwLTMgMS4zNC0zIDNzMS4zNCAzIDMgMyAzLTEuMzQgMy0zLTEuMzQtMy0zLTMiLz48L2c+PC9zdmc+
   author: Backstage Community
   support:
     provider: Red Hat

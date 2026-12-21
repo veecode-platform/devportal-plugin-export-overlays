@@ -25,6 +25,7 @@ metadata:
     - title: Documentation
       url: https://github.com/awslabs/backstage-plugins-for-aws/blob/main/plugins/ecs/README.md
 spec:
+  icon: data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzOCIgaGVpZ2h0PSIzOCIgdmlld0JveD0iMCAwIDM4IDM4Ij48cmVjdCB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSI5IiBmaWxsPSIjNDc1NTY5Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNyA3KSI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTE5LjM1IDEwLjA0QzE4LjY3IDYuNTkgMTUuNjQgNCAxMiA0IDkuMTEgNCA2LjYgNS42NCA1LjM1IDguMDQgMi4zNCA4LjM2IDAgMTAuOTEgMCAxNGMwIDMuMzEgMi42OSA2IDYgNmgxM2MyLjc2IDAgNS0yLjI0IDUtNSAwLTIuNjQtMi4wNS00Ljc4LTQuNjUtNC45NiIvPjwvZz48L3N2Zz4=
   authors:
     - name: AWS
       url: https://aws.amazon.com/

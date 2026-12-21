@@ -24,6 +24,7 @@ metadata:
   description: |
     Browse and track TODO comments in your source code repositories
 spec:
+  icon: data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzOCIgaGVpZ2h0PSIzOCIgdmlld0JveD0iMCAwIDM4IDM4Ij48cmVjdCB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSI5IiBmaWxsPSIjNDc1NTY5Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNyA3KSI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIwIDNINGMtMS4xIDAtMiAuOS0yIDJ2MTRjMCAxLjEuOSAyIDIgMmgxNmMxLjEgMCAyLS45IDItMlY1YzAtMS4xLS45LTItMi0yTTEwIDE3SDV2LTJoNXptMC00SDV2LTJoNXptMC00SDVWN2g1em00LjgyIDZMMTIgMTIuMTZsMS40MS0xLjQxIDEuNDEgMS40MkwxNy45OSA5bDEuNDIgMS40MnoiLz48L2c+PC9zdmc+
   author: Backstage Community
   support:
     provider: Backstage Community
