@@ -23,7 +23,8 @@
 #   auth: github, gitlab, google, microsoft, oidc, gcp-iap, oauth2-proxy
 #   catalog: azure
 #   scaffolder: notifications
-#   search: techdocs (embedded in techdocs-backend)
+#   search: techdocs (embedded in techdocs-backend) -- re-adopted in 4.0.0-rc.5: embedding does not register the
+#     module, so the search index had no techdocs type and in-document search answered 400 (see below)
 #   other: home, org, proxy-backend, events-backend-module-github
 #
 # Re-adopted for the image-shipped plugins (listed below under "Image-shipped"):
@@ -81,6 +82,10 @@ plugins/notifications-backend-module-email: --embed-package @backstage/plugin-no
 plugins/kubernetes-backend:
 plugins/techdocs:
 plugins/techdocs-backend: --embed-package @backstage/plugin-search-backend-module-techdocs --suppress-native-package cpu-features
+# The techdocs collator for the search index. Embedded in techdocs-backend it is only bundled, never registered (the loader
+# reads the default export, the techdocs plugin), so it ships as its own module, as upstream RHDH does. Without it
+# the search query with types[0]=techdocs answers 400 and the in-document search of TechDocs finds nothing.
+plugins/search-backend-module-techdocs:
 plugins/techdocs-module-addons-contrib:
 plugins/notifications:
 plugins/notifications-backend: --embed-package @backstage/plugin-signals-node

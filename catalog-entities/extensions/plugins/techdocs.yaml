@@ -97,3 +97,4 @@ spec:
   packages:
     - backstage-plugin-techdocs
     - backstage-plugin-techdocs-backend
+    - backstage-plugin-search-backend-module-techdocs
