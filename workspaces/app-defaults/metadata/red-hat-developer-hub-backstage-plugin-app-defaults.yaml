@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@red-hat-developer-hub/backstage-plugin-app-defaults"
-  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-app-defaults:bs_1.54.9-4.0.0-rc.4__1.12.2
+  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-app-defaults:bs_1.54.9-4.0.0-rc.5__1.12.2
   version: 1.12.2
   backstage:
     role: frontend-plugin

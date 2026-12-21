@@ -12,7 +12,7 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/backstage-plugin-gitlab-pipelines"
-  dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines:bs_1.54.9-4.0.0-rc.4__1.1.1
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines:bs_1.54.9-4.0.0-rc.5__1.1.1
   version: 1.1.1
   backstage:
     role: frontend-plugin

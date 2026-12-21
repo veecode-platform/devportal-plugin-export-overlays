@@ -17,7 +17,7 @@ metadata:
     - authentication
 spec:
   packageName: "@backstage-community/plugin-auth-backend-module-keycloak-provider"
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-auth-backend-module-keycloak-provider:bs_1.54.9-4.0.0-rc.4__0.6.0
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-auth-backend-module-keycloak-provider:bs_1.54.9-4.0.0-rc.5__0.6.0
   version: 0.6.0
   backstage:
     role: backend-plugin-module

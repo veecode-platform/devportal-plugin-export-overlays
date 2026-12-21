@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@red-hat-developer-hub/backstage-plugin-techdocs-mcp-extras"
-  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-techdocs-mcp-extras:bs_1.54.9-4.0.0-rc.4__0.2.7-veecode.3
+  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-techdocs-mcp-extras:bs_1.54.9-4.0.0-rc.5__0.2.7-veecode.3
   version: 0.2.7-veecode.3
   backstage:
     role: backend-plugin

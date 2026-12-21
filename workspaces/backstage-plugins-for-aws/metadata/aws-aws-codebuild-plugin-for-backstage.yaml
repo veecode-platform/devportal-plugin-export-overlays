@@ -17,7 +17,7 @@ metadata:
   tags: []
 spec:
   packageName: "@aws/aws-codebuild-plugin-for-backstage"
-  dynamicArtifact: oci://quay.io/veecode/aws-aws-codebuild-plugin-for-backstage:bs_1.54.9-4.0.0-rc.4__0.8.0
+  dynamicArtifact: oci://quay.io/veecode/aws-aws-codebuild-plugin-for-backstage:bs_1.54.9-4.0.0-rc.5__0.8.0
   version: 0.8.0
   backstage:
     role: frontend-plugin

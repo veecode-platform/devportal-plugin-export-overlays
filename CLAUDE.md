@@ -149,7 +149,7 @@ Every image of this branch is `quay.io/veecode/<plugin>:bs_<backstage><suffix>__
 
 The 3.x line publishes `bs_<backstage>__<plugin version>` to the same repositories, on the same Backstage, with Scalprum builds of the same plugin versions. A per-plugin tag that exists is skipped without an error (ADR-008) and a bundle tag is overwritten, so the two lines must never share a tag.
 
-- New candidate or release: `python3 scripts/setImageTagSuffix.py -4.0.0-rc.4`, commit, dispatch `publish-workspace-plugins.yaml` on the branch. It refuses a suffix whose catalog index is already published.
+- New candidate or release: `python3 scripts/setImageTagSuffix.py -4.0.0-rc.5`, commit, dispatch `publish-workspace-plugins.yaml` on the branch. It refuses a suffix whose catalog index is already published.
 - New or updated Package metadata: the `dynamicArtifact` tag carries the suffix. `python3 scripts/setImageTagSuffix.py` without an argument rewrites them all to the current one, and `scripts/tests/test_image_tag_suffix.py` fails when one is missing.
 
 ## Working with Catalog Entities

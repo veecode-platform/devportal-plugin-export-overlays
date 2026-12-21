@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: '@backstage-community/plugin-rbac'
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-rbac:bs_1.54.9-4.0.0-rc.4__2.3.6
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-rbac:bs_1.54.9-4.0.0-rc.5__2.3.6
   version: 2.3.6
   backstage:
     role: frontend-plugin

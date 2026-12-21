@@ -16,7 +16,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage/plugin-notifications-backend"
-  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-notifications-backend:bs_1.54.9-4.0.0-rc.4__0.6.8!backstage-plugin-notifications-backend
+  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-notifications-backend:bs_1.54.9-4.0.0-rc.5__0.6.8!backstage-plugin-notifications-backend
   version: 0.6.8
   backstage:
     role: backend-plugin

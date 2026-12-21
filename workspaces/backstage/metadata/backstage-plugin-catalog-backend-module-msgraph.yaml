@@ -17,7 +17,7 @@ metadata:
     - software-catalog
 spec:
   packageName: "@backstage/plugin-catalog-backend-module-msgraph"
-  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-catalog-backend-module-msgraph:bs_1.54.9-4.0.0-rc.4__0.10.5!backstage-plugin-catalog-backend-module-msgraph
+  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-catalog-backend-module-msgraph:bs_1.54.9-4.0.0-rc.5__0.10.5!backstage-plugin-catalog-backend-module-msgraph
   version: 0.10.5
   backstage:
     role: backend-plugin-module
