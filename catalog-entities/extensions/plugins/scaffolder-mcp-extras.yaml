@@ -8,12 +8,10 @@ metadata:
  annotations:
    extensions.backstage.io/pre-installed: 'true' # this means the plugin yaml is preinstalled, not the plugin itself, all other plugins are marked as 'custom'
  links:
-   - title: Homepage
-     url: https://red.ht/rhdh
-   - title: Bugs
-     url: https://issues.redhat.com/browse/RHDHBUGS
-   - title: Documentation for Red Hat Developer Hub
-     url: https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/interacting_with_model_context_protocol_tools_for_red_hat_developer_hub/assembly-model-context-protocol-tools
+   - url: https://github.com/redhat-developer/rhdh-plugins/issues
+     title: Issues
+   - url: https://docs.platform.vee.codes/devportal/plugins/adding/
+     title: VeeCode DevPortal documentation
    - title: Source Code
      url: https://github.com/redhat-developer/rhdh-plugins/tree/main/workspaces/mcp-integrations
  tags:
@@ -40,10 +38,10 @@ spec:
  description: |
      # Scaffolder MCP Extras Plugin
 
-     A backend plugin that provides a set of MCP tools to allow AI clients to interact with the Backstage Scaffolder on Red Hat Developer Hub.
+     A backend plugin that provides a set of MCP tools to allow AI clients to interact with the Backstage Scaffolder on VeeCode DevPortal.
 
      Model Context Protocol (MCP) provides a standard for connecting AI models and applications (MCP clients) to external systems, enabling them to access information and workflows on those systems. MCP servers define tools which can be called by AI applications to access this data.
-     RHDH supports running MCP tools through the mcp-actions-backend plugin available in Backstage.
+     DevPortal supports running MCP tools through the mcp-actions-backend plugin available in Backstage.
 
      ### Key Features
 
@@ -56,7 +54,7 @@ spec:
 
      - **MCP Server Plugin**: [MCP Server README](https://github.com/backstage/backstage/blob/master/plugins/mcp-actions-backend/README.md)
      - **Backend Plugin**: [Backend README](https://github.com/redhat-developer/rhdh-plugins/blob/main/workspaces/mcp-integrations/README.md)
-     - **Issues**: [Jira Issues](https://issues.redhat.com/browse/RHDHBUGS)
+     - **Issues**: [GitHub Issues](https://github.com/redhat-developer/rhdh-plugins/issues)
 
  packages:
    - red-hat-developer-hub-plugin-scaffolder-mcp-extras
@@ -68,7 +66,7 @@ spec:
 
      First, install the `MCP Actions Backend` plugin available in the marketplace
 
-     ### Dynamic Plugin Installation for Red Hat Developer Hub
+     ### Dynamic Plugin Installation for VeeCode DevPortal
 
      Add the following configuration to your dynamic plugin yaml:
 
@@ -80,7 +78,7 @@ spec:
          disabled: false
      ```
 
-     ## RHDH Configuration
+     ## DevPortal Configuration
 
      Register the MCP tool as a plugin source in your App Config:
 

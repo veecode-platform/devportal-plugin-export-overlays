@@ -5,8 +5,6 @@ metadata:
   namespace: rhdh
   title: "Catalog Backend Module Scaffolder Relation Processor"
   links:
-    - url: https://red.ht/rhdh
-      title: Homepage
     - url: https://github.com/backstage/backstage/issues
       title: Bugs
     - title: Source Code

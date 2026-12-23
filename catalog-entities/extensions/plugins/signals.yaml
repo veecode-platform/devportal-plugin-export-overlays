@@ -18,12 +18,10 @@ metadata:
       title: Backstage documentation
     - title: Issues
       url: https://github.com/backstage/backstage/issues
-    - title: Documentation for Red Hat Developer Hub
-      url: https://docs.redhat.com/en/documentation/red_hat_developer_hub
+    - url: https://docs.platform.vee.codes/devportal/plugins/adding/
+      title: VeeCode DevPortal documentation
     - title: Source Code
       url: https://github.com/backstage/backstage/tree/master/plugins/signals
-    - title: Red Hat Developer Hub Life Cycle Support Policy
-      url: https://access.redhat.com/support/policy/updates/developerhub
 spec:
   icon: data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzOCIgaGVpZ2h0PSIzOCIgdmlld0JveD0iMCAwIDM4IDM4Ij48cmVjdCB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSI5IiBmaWxsPSIjNDc1NTY5Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNyA3KSI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIxIDZoLTJ2OUg2djJjMCAuNTUuNDUgMSAxIDFoMTFsNCA0VjdjMC0uNTUtLjQ1LTEtMS0xbS00IDZWM2MwLS41NS0uNDUtMS0xLTFIM2MtLjU1IDAtMSAuNDUtMSAxdjE0bDQtNGgxMGMuNTUgMCAxLS40NSAxLTEiLz48L2c+PC9zdmc+
   author: Backstage Community
@@ -47,15 +45,15 @@ spec:
     `@backstage/plugin-signals-node`, `@backstage/plugin-signals-backend`, and `@backstage/plugin-signals`.
     There are two ways to utilize the signals plugin; either by using the hook or by directly using the API.
 
-    ## Adding The Plugin To Red Hat Developer Hub
+    ## Adding The Plugin To VeeCode DevPortal
 
-    See the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub/extensions-in-rhdh_plugins-in-rhdh)
+    See the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further instructions on how to add, enable, configure, and remove plugins in your instance.
 
     ## Configuring The Plugin ##
 
     Plugins often need additional configuration to work correctly - particularly those that integrate with other 
-    systems. See the original source code repository, the software vendor, or the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub)
+    systems. See the original source code repository, the software vendor, or the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further details regarding the configuration required.
 
   packages:

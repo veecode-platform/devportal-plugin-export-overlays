@@ -5,17 +5,15 @@ metadata:
   name: notifications
   namespace: rhdh
   title: Notifications
-  description: 'Notifications System provides a way for plugins and external services to send notifications to Red Hat Developer Hub users'
+  description: 'Notifications System provides a way for plugins and external services to send notifications to VeeCode DevPortal users'
   annotations:
     extensions.backstage.io/pre-installed: 'true' # this means the plugin yaml is preinstalled, not the plugin itself, all other plugins are marked as 'custom'
   tags: []
   links:
-    - title: Homepage
-      url: https://red.ht/rhdh
     - title: Issues
       url: https://github.com/backstage/backstage/issues
-    - title: Documentation for Red Hat Developer Hub
-      url: https://docs.redhat.com/en/documentation/red_hat_developer_hub
+    - url: https://docs.platform.vee.codes/devportal/plugins/adding/
+      title: VeeCode DevPortal documentation
     - title: Source Code
       url: https://github.com/backstage/backstage/tree/master/plugins/notifications
     - title: Backstage Documentation
@@ -32,7 +30,7 @@ spec:
     - Notifications
 
   description: |
-    The Notifications System provides a way for plugins and external services to send notifications to Red Hat Developer Hub users. These notifications are displayed in the dedicated page of the Red Hat Developer Hub frontend UI or by frontend plugins per specific scenarios. Additionally, notifications can be sent to external channels (like email) via "processors" implemented within plugins.
+    The Notifications System provides a way for plugins and external services to send notifications to VeeCode DevPortal users. These notifications are displayed in the dedicated page of the VeeCode DevPortal frontend UI or by frontend plugins per specific scenarios. Additionally, notifications can be sent to external channels (like email) via "processors" implemented within plugins.
 
     Notifications can be optionally integrated with the signals (a push mechanism) to ensure users receive them immediately.
 
@@ -51,15 +49,15 @@ spec:
     - Notifications for individuals: e.g., updates you have subscribed to, new required training courses
     - Notifications pertaining to a particular entity in the catalog: A notification might apply to an entity and the owning team.
 
-    ## Adding The Plugin To Red Hat Developer Hub
+    ## Adding The Plugin To VeeCode DevPortal
 
-    See the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub/extensions-in-rhdh_plugins-in-rhdh)
+    See the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further instructions on how to add, enable, configure, and remove plugins in your instance.
 
     ## Configuring The Plugin ##
 
     Plugins often need additional configuration to work correctly - particularly those that integrate with other
-    systems. See the original source code repository, the software vendor, or the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub)
+    systems. See the original source code repository, the software vendor, or the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further details regarding the configuration required.
 
   highlights:

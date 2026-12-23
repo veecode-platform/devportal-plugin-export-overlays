@@ -6,23 +6,19 @@ metadata:
   namespace: rhdh
   title: Homepage
   description: |
-    Customize the home page experience of Red Hat Developer Hub for your users. Display important information, announcements, and links to resources, systems, etc.
+    Customize the home page experience of VeeCode DevPortal for your users. Display important information, announcements, and links to resources, systems, etc.
   annotations:
     extensions.backstage.io/pre-installed: 'true' # this means the plugin yaml is preinstalled, not the plugin itself, all other plugins are marked as 'custom'
     extensions.backstage.io/verified-by: Red Hat
   tags: 
     - customization
   links:
-    - url: https://red.ht/rhdh
-      title: Homepage
-    - url: https://issues.redhat.com/browse/RHDHBUGS
-      title: "Report issues here. Note: Customers of Red Hat Developer Hub should raise a Red Hat support case instead."
-    - title: Documentation for Red Hat Developer Hub
-      url: https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/customizing_red_hat_developer_hub/customizing-the-home-page
+    - url: https://github.com/redhat-developer/rhdh-plugins/issues
+      title: Issues
+    - url: https://docs.platform.vee.codes/devportal/plugins/adding/
+      title: VeeCode DevPortal documentation
     - title: Source Code
       url: https://github.com/redhat-developer/rhdh-plugins/tree/main/workspaces/homepage
-    - title: Red Hat Developer Hub Life Cycle Support Policy
-      url: https://access.redhat.com/support/policy/updates/developerhub
 spec:
   author: Red Hat
   support:
@@ -35,28 +31,27 @@ spec:
     - Customization
 
   highlights:
-    - Customize the home page of Red Hat Developer Hub
+    - Customize the home page of VeeCode DevPortal
 
   description: |
-    This plugin ships as enabled by default in Red Hat Developer Hub.
     
-    Home Page is a plugin that allows you to customize the home page of Red Hat Developer Hub. 
-    The home page is the first page that users see when they log in to Red Hat Developer Hub. 
+    Home Page is a plugin that allows you to customize the home page of VeeCode DevPortal. 
+    The home page is the first page that users see when they log in to VeeCode DevPortal. 
     You can use this plugin to add custom content to the home page, such as links to important resources, 
     announcements, or other information that you want to share with users. 
     
     The home page can be customized using a simple configuration file that allows you to define sections 
     with different types of content, such as text, links, images, and more.
 
-    ## Adding The Plugin To Red Hat Developer Hub
+    ## Adding The Plugin To VeeCode DevPortal
 
-    See the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub/extensions-in-rhdh_plugins-in-rhdh) 
+    See the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/) 
     for further instructions on how to add, enable, configure, and remove plugins in your instance.
 
     ## Configuring The Plugin
 
     Plugins often need additional configuration to work correctly - particularly those that integrate with other 
-    systems. See the original source code repository, the software vendor, or the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub)
+    systems. See the original source code repository, the software vendor, or the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further details regarding the configuration required.
 
   # Images are base 64 encoded SVGs (below is a blank square from the mockup)
@@ -69,9 +64,9 @@ spec:
   installation: |
       ## Installation
 
-      ### Dynamic Plugin Installation for Red Hat Developer Hub
+      ### Dynamic Plugin Installation for VeeCode DevPortal
 
-      Add the following configuration to your dynamic plugin yaml. Use the OCI image tags from the Homepage and Homepage Backend package entries in the Extensions catalog for your RHDH version if they differ from the examples below.
+      Add the following configuration to your dynamic plugin yaml. Use the OCI image tags from the Homepage and Homepage Backend package entries in the Extensions catalog for your DevPortal version if they differ from the examples below.
 
       For the **new frontend system (app-next / NFS)**, enable the upstream Home plugin OCI and set `app.extensions` so Home is registered — legacy `dynamicRoutes` / `mountPoints` alone are not enough. The homepage alpha module extends `pluginId: home` (`page:home`, visits, layout blueprints) and requires `@backstage/plugin-home` to be loaded:
 

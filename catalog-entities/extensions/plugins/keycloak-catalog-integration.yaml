@@ -6,7 +6,7 @@ metadata:
   namespace: rhdh
   title: Keycloak Data Provider 
   description: |
-    Automatically import Keycloak users and groups into Red Hat Developer Hub for enterprise ready authentication and authorization.
+    Automatically import Keycloak users and groups into VeeCode DevPortal for enterprise ready authentication and authorization.
   annotations:
     extensions.backstage.io/pre-installed: 'true' # this means the plugin yaml is preinstalled, not the plugin itself, all other plugins are marked as 'custom'
     extensions.backstage.io/verified-by: Red Hat
@@ -18,14 +18,10 @@ metadata:
   links:
     - url: https://github.com/backstage/community-plugins/blob/main/workspaces/keycloak/plugins/catalog-backend-module-keycloak
       title: Source Code
-    - url: https://red.ht/rhdh
-      title: Homepage
     - url: https://github.com/backstage/community-plugins/issues
       title: Issues
-    - title: Documentation for Red Hat Developer Hub
-      url: https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/configuring_dynamic_plugins/assembly-enabling-configuring-the-keycloak-plugin_assembly-installing-configuring-jfrog
-    - title: Red Hat Developer Hub Life Cycle Support Policy
-      url: https://access.redhat.com/support/policy/updates/developerhub
+    - url: https://docs.platform.vee.codes/devportal/plugins/adding/
+      title: VeeCode DevPortal documentation
 spec:
   author: Red Hat
   publisher: Red Hat
@@ -80,13 +76,13 @@ spec:
     MTcyLS41MTE3Mi0xLjE4MzU5LS43Njc1OC0xLjg1NTQ3LS43Njc1OFoiLz48L3N2Zz4=
 
   description: |
-    With this plugin you can automatically import Keycloak users and groups into Red Hat Developer Hub for enterprise ready 
+    With this plugin you can automatically import Keycloak users and groups into VeeCode DevPortal for enterprise ready 
     authentication and authorization. Keycloak provides user federation, strong authentication, user 
     management, fine-grained authorization, and more. Keycloak has built-in support to connect to 
     existing LDAP or Active Directory servers. You can also implement your own provider if you have 
     users in other stores, such as a relational database.
     
-    ## Implement Single-Sign On In Red Hat Developer Hub
+    ## Implement Single-Sign On In VeeCode DevPortal
 
     Users authenticate with Keycloak rather than individual applications. This means that your applications don't have to deal with 
     login forms, authenticating users, and storing users. Once logged-in to Keycloak, users don't have to login again to access a 
@@ -96,15 +92,15 @@ spec:
     After configuring the plugin successfully, the plugin imports the users and groups each time when started. After the first import 
     is complete, you can select the **User** kind in the software catalog to see a list of users.
 
-    ## Adding The Plugin To Red Hat Developer Hub
+    ## Adding The Plugin To VeeCode DevPortal
 
-    See the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub/extensions-in-rhdh_plugins-in-rhdh) 
+    See the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/) 
     for further instructions on how to add, enable, configure, and remove plugins in your instance.
 
     ## Configuring The Plugin ##
 
     Plugins often need additional configuration to work correctly - particularly those that integrate with other 
-    systems. See the original source code repository, the software vendor, or the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub)
+    systems. See the original source code repository, the software vendor, or the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further details regarding the configuration required.
 
   installation: |
