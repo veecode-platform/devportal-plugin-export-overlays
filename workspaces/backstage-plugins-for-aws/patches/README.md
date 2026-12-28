@@ -49,3 +49,10 @@ acrescenta ao `package.json` de cada um o export `./alpha` (raiz intacta) e as
 dependências `@backstage/frontend-plugin-api` e `@backstage/core-compat-api`, e
 atualiza as entradas desses três workspaces no `yarn.lock`. O código da entrada
 fica em `plugins/<p>/frontend/overlay/src/alpha.tsx` (copiado na exportação).
+
+## 0003-proxy-addr-2.0.8.patch
+
+`proxy-addr` 2.0.7 to 2.0.8 in `yarn.lock` (CVE-2026-90711, critical). These are the
+three lines of the upstream commit `61e54a7`. It is a patch and not a `repo-ref` bump so
+that no other upstream update comes with it. The hunk is written against the
+`yarn.lock` that 0002 leaves. Remove it when `repo-ref` advances past `61e54a7`.
