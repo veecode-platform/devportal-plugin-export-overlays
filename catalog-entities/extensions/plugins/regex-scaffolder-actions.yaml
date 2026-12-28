@@ -9,16 +9,12 @@ metadata:
     extensions.backstage.io/pre-installed: 'true' # this means the plugin yaml is preinstalled, not the plugin itself, all other plugins are marked as 'custom'
     extensions.backstage.io/verified-by: Red Hat # For verified plugins
   links:
-    - url: https://red.ht/rhdh
-      title: Homepage
-    - url: https://issues.redhat.com/browse/RHDHBUGS
+    - url: https://github.com/backstage/community-plugins/issues
       title: Issues
-    - title: Documentation for Red Hat Developer Hub
-      url: https://docs.redhat.com/en/documentation/red_hat_developer_hub
+    - url: https://docs.platform.vee.codes/devportal/plugins/adding/
+      title: VeeCode DevPortal documentation
     - title: Source Code
       url: https://github.com/backstage/community-plugins/tree/main/workspaces/scaffolder-backend-module-regex
-    - title: Red Hat Developer Hub Life Cycle Support Policy
-      url: https://access.redhat.com/support/policy/updates/developerhub
   tags:
     - scaffolder # Used for filtering
   description: |
@@ -40,7 +36,6 @@ spec:
     - Extends Software Templates
 
   description: |
-    This plugin ships as enabled by default in Red Hat Developer Hub.
     
     Regex Software Template Action is a plugin that allows you to use regular expressions in software templates, bringing a 
     new level of flexibility to your software development process. "String replace" allows templates to access the replace() method 
@@ -49,15 +44,15 @@ spec:
     The pattern can be a string or a RegExp, and the replacement can be a string or a function called for each match. 
     If pattern is a string, only the first occurrence will be replaced. The original string is left unchanged.
 
-    ## Adding The Plugin To Red Hat Developer Hub
+    ## Adding The Plugin To VeeCode DevPortal
 
-    See the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub/extensions-in-rhdh_plugins-in-rhdh) 
+    See the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/) 
     for further instructions on how to add, enable, configure, and remove plugins in your instance.
 
     ## Configuring The Plugin ##
 
     Plugins often need additional configuration to work correctly - particularly those that integrate with other 
-    systems. See the original source code repository, the software vendor, or the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub)
+    systems. See the original source code repository, the software vendor, or the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further details regarding the configuration required.
 
   # Images are base 64 encoded SVGs

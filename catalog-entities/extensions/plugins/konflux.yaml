@@ -7,19 +7,17 @@ metadata:
   title: Konflux
   description: |
     The Konflux plugin provides CI/CD and release visibility for your applications by integrating
-    Red Hat Developer Hub with Konflux clusters.
+    VeeCode DevPortal with Konflux clusters.
   annotations:
     extensions.backstage.io/pre-installed: "true" # this means the plugin yaml is preinstalled, not the plugin itself, all other plugins are marked as 'custom'
   tags:
     - cicd
     - konflux
   links:
-    - title: Homepage
-      url: https://red.ht/rhdh
-    - title: Issues
-      url: https://issues.redhat.com/browse/RHDHBUGS
-    - title: Documentation for Red Hat Developer Hub
-      url: https://docs.redhat.com/en/documentation/red_hat_developer_hub
+    - url: https://github.com/redhat-developer/rhdh-plugins/issues
+      title: Issues
+    - url: https://docs.platform.vee.codes/devportal/plugins/adding/
+      title: VeeCode DevPortal documentation
     - title: Source Code
       url: https://github.com/redhat-developer/rhdh-plugins/tree/main/workspaces/konflux/plugins
 
@@ -39,18 +37,18 @@ spec:
     - Track release status and deployment readiness
 
   description: |
-    The Konflux plugin connects Red Hat Developer Hub with Konflux clusters to show CI/CD and
+    The Konflux plugin connects VeeCode DevPortal with Konflux clusters to show CI/CD and
     release details directly in the software catalog.
 
-    ## Adding The Plugin To Red Hat Developer Hub
+    ## Adding The Plugin To VeeCode DevPortal
 
-    See the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub)
+    See the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further instructions on how to add, enable, configure, and remove plugins in your instance.
 
     ## Configuring The Plugin ##
 
     Plugins often need additional configuration to work correctly - particularly those that integrate with other
-    systems. See the original source code repository, the software vendor, or the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub)
+    systems. See the original source code repository, the software vendor, or the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further details regarding the configuration required.
 
   packages: # link to the name used in the associated package documents in ../packages

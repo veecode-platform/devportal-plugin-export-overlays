@@ -15,17 +15,13 @@ metadata:
     - kubernetes
     - openshift
   links:
-    - title: Homepage
-      url: https://red.ht/rhdh
     - title: Issues
       url: https://github.com/backstage/community-plugins/issues
-    - title: Documentation for Red Hat Developer Hub
-      url: https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/configuring_dynamic_plugins/install-topology-plugin_assembly-installing-configuring-nexus
+    - url: https://docs.platform.vee.codes/devportal/plugins/adding/
+      title: VeeCode DevPortal documentation
     - title: Source Code
       url: https://github.com/backstage/community-plugins/tree/main/workspaces/topology/plugins/topology
 
-    - title: Red Hat Developer Hub Life Cycle Support Policy
-      url: https://access.redhat.com/support/policy/updates/developerhub
 spec:
   support:
     provider: Red Hat
@@ -46,15 +42,15 @@ spec:
     
     The Topology plugin enables you to visualize the workloads such as Deployment, Job, Daemonset, Statefulset, CronJob, Pods and Virtual Machines powering any service on the Kubernetes cluster. 
 
-    ## Adding The Plugin To Red Hat Developer Hub
+    ## Adding The Plugin To VeeCode DevPortal
 
-    See the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub/extensions-in-rhdh_plugins-in-rhdh) 
+    See the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/) 
     for further instructions on how to add, enable, configure, and remove plugins in your instance.
 
     ## Configuring The Plugin ##
 
     Plugins often need additional configuration to work correctly - particularly those that integrate with other 
-    systems. See the original source code repository, the software vendor, or the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub)
+    systems. See the original source code repository, the software vendor, or the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further details regarding the configuration required.
 
   icon: data:image/svg+xml;base64,

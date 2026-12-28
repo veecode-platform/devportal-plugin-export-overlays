@@ -5,18 +5,16 @@ metadata:
   name: github-pull-requests
   namespace: rhdh
   title: GitHub Pull Requests
-  description: View GitHub pull requests for your service in Red Hat Developer Hub.
+  description: View GitHub pull requests for your service in VeeCode DevPortal.
   annotations:
     extensions.backstage.io/pre-installed: 'true' # this means the plugin yaml is preinstalled, not the plugin itself, all other plugins are marked as 'custom'
   tags:
     - codereviews
   links:
-    - title: Homepage
-      url: https://red.ht/rhdh
     - title: Issues
       url: https://github.com/RoadieHQ/roadie-backstage-plugins/issues
-    - title: Documentation for Red Hat Developer Hub
-      url: https://docs.redhat.com/en/documentation/red_hat_developer_hub
+    - url: https://docs.platform.vee.codes/devportal/plugins/adding/
+      title: VeeCode DevPortal documentation
     - title: Source Code
       url: https://github.com/RoadieHQ/roadie-backstage-plugins
     - title: Roadie Documentation
@@ -40,7 +38,7 @@ spec:
     - Statistics about Pull Requests
 
   description: |
-    View GitHub pull requests for your service in Red Hat Developer Hub.
+    View GitHub pull requests for your service in VeeCode DevPortal.
 
     Features:
     - List Pull Requests for your repository, with filtering and search.
@@ -53,15 +51,15 @@ spec:
     - It has two homepage plugin componenets
       - Review requests
       - Open pull requests
-    ## Adding The Plugin To Red Hat Developer Hub
+    ## Adding The Plugin To VeeCode DevPortal
 
-    See the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub/extensions-in-rhdh_plugins-in-rhdh)
+    See the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further instructions on how to add, enable, configure, and remove plugins in your instance.
 
     ## Configuring The Plugin ##
 
     Plugins often need additional configuration to work correctly - particularly those that integrate with other
-    systems. See the original source code repository, the software vendor, or the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub)
+    systems. See the original source code repository, the software vendor, or the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further details regarding the configuration required.
 
 

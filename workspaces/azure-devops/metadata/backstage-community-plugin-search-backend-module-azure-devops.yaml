@@ -5,8 +5,6 @@ metadata:
   name: bcp-search-backend-mod-azure-devops
   title: "Search Backend Module Azure DevOps"
   links:
-    - url: https://red.ht/rhdh
-      title: Homepage
     - url: https://github.com/backstage/community-plugins/issues
       title: Bugs
     - title: Source Code

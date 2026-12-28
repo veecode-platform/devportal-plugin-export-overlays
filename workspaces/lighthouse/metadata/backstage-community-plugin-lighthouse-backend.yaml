@@ -5,8 +5,6 @@ metadata:
   namespace: rhdh
   title: Lighthouse Backend
   links:
-    - url: https://red.ht/rhdh
-      title: Homepage
     - url: https://github.com/backstage/community-plugins/issues
       title: Bugs
     - title: Source Code

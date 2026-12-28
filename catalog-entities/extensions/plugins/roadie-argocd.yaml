@@ -14,8 +14,6 @@ metadata:
   links:
     - title: Roadie Documentation
       url: https://roadie.io/backstage/plugins/argo-cd/
-    - title: Homepage
-      url: https://red.ht/rhdh
     - title: Issues
       url: https://github.com/RoadieHQ/roadie-backstage-plugins/issues
 spec:

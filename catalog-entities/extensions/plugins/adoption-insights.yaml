@@ -4,7 +4,7 @@ kind: Plugin
 metadata:
   name: adoption-insights
   namespace: rhdh
-  title: Adoption Insights for Red Hat Developer Hub
+  title: Adoption Insights for VeeCode DevPortal
   description: |
     The Adoption Insights plugin enables you to visualize and analyze adoption and engagement metrics such as active users, total users, top catalog entities by views, top templates, TechDocs and plugin usage, and portal search trends within your internal developer portal.
   annotations:
@@ -13,16 +13,12 @@ metadata:
   tags:
     - analytics
   links:
-    - title: Homepage
-      url: https://red.ht/rhdh
-    - title: "Report issues here. Note: Customers of Red Hat Developer Hub should raise a Red Hat support case instead."
-      url: https://issues.redhat.com/browse/RHDHBUGS
-    - title: Documentation
-      url: https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html-single/adoption_insights_in_red_hat_developer_hub/index
+    - url: https://github.com/redhat-developer/rhdh-plugins/issues
+      title: Issues
+    - url: https://docs.platform.vee.codes/devportal/plugins/adding/
+      title: VeeCode DevPortal documentation
     - title: Source Code
       url: https://github.com/redhat-developer/rhdh-plugins/tree/main/workspaces/adoption-insights/plugins/adoption-insights
-    - title: Red Hat Developer Hub Life Cycle Support Policy
-      url: https://access.redhat.com/support/policy/updates/developerhub
 spec:
   support:
     provider: Red Hat
@@ -44,15 +40,15 @@ spec:
   description: |
     The Adoption Insights plugin visualizes key adoption and engagement metrics to help platform engineers make data‑driven decisions, pinpoint areas of improvement, highlight popular features, and track progress toward adoption goals.
 
-    ## Adding The Plugin To Red Hat Developer Hub
+    ## Adding The Plugin To VeeCode DevPortal
 
-    See the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub/extensions-in-rhdh_plugins-in-rhdh)
+    See the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further instructions on how to add, enable, configure, and remove plugins in your instance.
 
     ## Configuring The Plugin ##
 
     Plugins often need additional configuration to work correctly - particularly those that integrate with other
-    systems. See the original source code repository, the software vendor, or the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub)
+    systems. See the original source code repository, the software vendor, or the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further details regarding the configuration required.
 
 

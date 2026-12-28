@@ -12,18 +12,14 @@ metadata:
   tags:
     - customization
   links:
-    - title: Homepage
-      url: https://red.ht/rhdh
-    - title: "Report issues here. Note: Customers of Red Hat Developer Hub should raise a Red Hat support case instead."
-      url: https://issues.redhat.com/browse/RHDHBUGS
-    - title: Documentation for Red Hat Developer Hub
-      url: https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/customizing_red_hat_developer_hub/configuring-the-global-header-in-rhdh
+    - url: https://github.com/redhat-developer/rhdh-plugins/issues
+      title: Issues
+    - url: https://docs.platform.vee.codes/devportal/plugins/adding/
+      title: VeeCode DevPortal documentation
     - title: Source Code
       url: https://github.com/redhat-developer/rhdh-plugins/tree/main/workspaces/global-header
     - title: Upstream Documentation
       url: https://github.com/redhat-developer/rhdh-plugins/blob/main/workspaces/global-header/docs/configuration.md
-    - title: Red Hat Developer Hub Life Cycle Support Policy
-      url: https://access.redhat.com/support/policy/updates/developerhub
   
 spec:
   author: Red Hat
@@ -41,17 +37,17 @@ spec:
 
   
   description: |
-    The Global Header feature enhances user experience by providing a consistent and customizable navigation bar across all pages of a Backstage instance. Administrators can easily enable or disable this feature, which is active by default, and tailor it to their organization's needs. They can add elements such as search bars, notification indicators, and user settings, positioning them as desired. Users benefit from immediate access to these tools, with interactive elements like searchable input fields and dynamic notification alerts, streamlining their interaction with the platform. This plugin ships as enabled by default in Red Hat Developer Hub.
+    The Global Header feature enhances user experience by providing a consistent and customizable navigation bar across all pages of a Backstage instance. Administrators can easily enable or disable this feature, which is active by default, and tailor it to their organization's needs. They can add elements such as search bars, notification indicators, and user settings, positioning them as desired. Users benefit from immediate access to these tools, with interactive elements like searchable input fields and dynamic notification alerts, streamlining their interaction with the platform. This plugin ships as enabled by default in VeeCode DevPortal.
 
-    ## Adding The Plugin To Red Hat Developer Hub
+    ## Adding The Plugin To VeeCode DevPortal
 
-    See the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub/extensions-in-rhdh_plugins-in-rhdh) 
+    See the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/) 
     for further instructions on how to add, enable, configure, and remove plugins in your instance.
 
     ## Configuring The Plugin ##
 
     Plugins often need additional configuration to work correctly - particularly those that integrate with other 
-    systems. See the original source code repository, the software vendor, or the [Red Hat Developer Hub documentation](https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/installing_and_viewing_plugins_in_red_hat_developer_hub)
+    systems. See the original source code repository, the software vendor, or the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
     for further details regarding the configuration required.
 
   icon: data:image/svg+xml;base64,

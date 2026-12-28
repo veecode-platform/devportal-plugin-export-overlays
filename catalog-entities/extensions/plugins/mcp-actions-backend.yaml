@@ -8,12 +8,10 @@ metadata:
  annotations:
    extensions.backstage.io/pre-installed: 'true' # this means the plugin yaml is preinstalled, not the plugin itself, all other plugins are marked as 'custom'
  links:
-   - title: Homepage
-     url: https://red.ht/rhdh
-   - title: Bugs
-     url: https://issues.redhat.com/browse/RHDHBUGS
-   - title: Documentation for Red Hat Developer Hub
-     url: https://docs.redhat.com/en/documentation/red_hat_developer_hub/latest/html/interacting_with_model_context_protocol_tools_for_red_hat_developer_hub/assembly-model-context-protocol-tools
+   - url: https://github.com/redhat-developer/rhdh-plugins/issues
+     title: Issues
+   - url: https://docs.platform.vee.codes/devportal/plugins/adding/
+     title: VeeCode DevPortal documentation
    - title: Source Code
      url: https://github.com/redhat-developer/rhdh-plugins/tree/main/workspaces/mcp-integrations
  tags:
@@ -34,7 +32,7 @@ spec:
    - Provides an MCP server that AI clients can connect to
    - Allows MCP plugins 
    - Integrations with the software catalog and techdocs for AI assistants
-   - Provides insight into the RHDH catalog, by querying catalog entities, and retrieving metadata
+   - Provides insight into the DevPortal catalog, by querying catalog entities, and retrieving metadata
    - Learn about techdocs coverage, and retrieve techdocs for catalog entities
 
 
@@ -42,16 +40,16 @@ spec:
      # MCP Tool Plugins
 
 
-     Red Hat Developer Hub provides an MCP server that can be used by AI assistants to interact with RHDH.
+     VeeCode DevPortal provides an MCP server that can be used by AI assistants to interact with DevPortal.
 
 
      Model Context Protocol (MCP) provides a standard for connecting AI models and applications (MCP clients) to external systems, enabling them to access information and workflows on those systems. MCP servers define tools which can be called by AI applications to access this data.
-     RHDH supports running MCP tools through the mcp-actions-backend plugin available in Backstage.
+     DevPortal supports running MCP tools through the mcp-actions-backend plugin available in Backstage.
 
      ### Key Features
 
 
-     - **Client Integration**: Connect any compatible MCP client to RHDH to interact with the MCP tools
+     - **Client Integration**: Connect any compatible MCP client to DevPortal to interact with the MCP tools
      - **Protocol support**: Supports both SSE and Streamable protocols for MCP clients
      - **Integrations with the Software Catalog**: The `Software Catalog MCP Tool` plugin can be deployed on this MCP server to provide integrations with the software catalog
      - **Integrations with Techdocs**: The `Techdocs MCP Tool` plugin can be deployed on this MCP server to provide integrations with documentation
@@ -62,7 +60,7 @@ spec:
 
      - **MCP Server Plugin**: [MCP Server README](https://github.com/backstage/backstage/blob/master/plugins/mcp-actions-backend/README.md)
      - **Backend Plugin**: [Backend README](https://github.com/redhat-developer/rhdh-plugins/blob/main/workspaces/mcp-integrations/README.md)
-     - **Issues**: [Jira Issues](https://issues.redhat.com/browse/RHDHBUGS)
+     - **Issues**: [GitHub Issues](https://github.com/redhat-developer/rhdh-plugins/issues)
 
 
  packages: # link to the name used in the associated package documents in ../packages
@@ -74,7 +72,7 @@ spec:
      ## Installation
 
 
-     ### Dynamic Plugin Installation for Red Hat Developer Hub
+     ### Dynamic Plugin Installation for VeeCode DevPortal
 
 
      Add the following configuration to your dynamic plugin yaml:
@@ -89,9 +87,9 @@ spec:
          disabled: false
      ```
 
-     If you also wish to install the MCP tools that are included in Red Hat Developer Hub, then consult the installation instructions for either the `Software Catalog MCP Tool` or the `Techdocs MCP Tool` plugins.
+     If you also wish to install the MCP tools that are included in VeeCode DevPortal, then consult the installation instructions for either the `Software Catalog MCP Tool` or the `Techdocs MCP Tool` plugins.
 
-     ## RHDH Configuration
+     ## DevPortal Configuration
 
      ### Complete Configuration Reference
 
@@ -112,7 +110,7 @@ spec:
 
      ## MCP Client Configuration
     
-     The MCP server in RHDH provides two endpoints that can be used by MCP clients:
+     The MCP server in DevPortal provides two endpoints that can be used by MCP clients:
     
        - Streamable HTTP: http://<RHDH_HOST>/api/mcp-actions/v1
        - SSE (Legacy): http://<RHDH_HOST>/api/mcp-actions/v1/sse
@@ -130,7 +128,7 @@ spec:
 
      1) Navigate to Cursor Settings and select MCP Tools
      2) Select New MCP Server
-     3) Paste the following configuration, where`<RHDH_HOST>` is the hostname for your RHDH instance, and <MCP_TOKEN> is the static token configured previously.
+     3) Paste the following configuration, where`<RHDH_HOST>` is the hostname for your DevPortal instance, and <MCP_TOKEN> is the static token configured previously.
 
 
      ```
@@ -150,7 +148,7 @@ spec:
      ### Continue
 
 
-     Add the following to your agent's yaml configuration file, where`<RHDH_HOST>` is the hostname for your RHDH instance, and <MCP_TOKEN> is the static token configured previously.
+     Add the following to your agent's yaml configuration file, where`<RHDH_HOST>` is the hostname for your DevPortal instance, and <MCP_TOKEN> is the static token configured previously.
 
 
      ```yaml
