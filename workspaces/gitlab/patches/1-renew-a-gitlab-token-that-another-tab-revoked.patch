@@ -1,0 +1,406 @@
+diff --git a/packages/gitlab/package.json b/packages/gitlab/package.json
+index 4e2f422..879e87c 100644
+--- a/packages/gitlab/package.json
++++ b/packages/gitlab/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@immobiliarelabs/backstage-plugin-gitlab",
+-  "version": "7.0.0",
++  "version": "7.0.0-veecode.1",
+   "main": "src/index.ts",
+   "types": "src/index.ts",
+   "license": "Apache-2.0",
+diff --git a/packages/gitlab/src/alpha/extensions.tsx b/packages/gitlab/src/alpha/extensions.tsx
+index 6b9e8fa..33289d2 100644
+--- a/packages/gitlab/src/alpha/extensions.tsx
++++ b/packages/gitlab/src/alpha/extensions.tsx
+@@ -68,6 +68,8 @@ export const gitlabApi = ApiBlueprint.make({
+                     ),
+                     gitlabAuthApi,
+                     useOAuth: configApi.getOptionalBoolean('gitlab.useOAuth'),
++                    authEnvironment:
++                        configApi.getOptionalString('auth.environment'),
+                     cache: {
+                         enabled: configApi.getOptionalBoolean(
+                             'gitlab.cache.enabled'
+diff --git a/packages/gitlab/src/api/GitlabAccessToken.test.ts b/packages/gitlab/src/api/GitlabAccessToken.test.ts
+new file mode 100644
+index 0000000..9a30f1e
+--- /dev/null
++++ b/packages/gitlab/src/api/GitlabAccessToken.test.ts
+@@ -0,0 +1,125 @@
++import type { DiscoveryApi, IdentityApi } from '@backstage/core-plugin-api';
++import { GitlabCIClient } from './GitlabCIClient';
++
++const REFRESH =
++    'http://portal.example/api/auth/gitlab/refresh?scope=read_api&env=production';
++
++describe('the GitLab token of the user', () => {
++    /** The token that the auth API of Backstage holds, and the ones that GitLab accepts. */
++    let held: string;
++    let accepted: string[];
++    let refreshed: (string | undefined)[];
++    const sent: string[] = [];
++    const httpFetch = jest.fn();
++    const calls = (path: string) =>
++        httpFetch.mock.calls.filter(([url]) => url.includes(path));
++
++    const setup = (useOAuth = true) =>
++        GitlabCIClient.setupAPI({
++            discoveryApi: {
++                getBaseUrl: async (id) => `http://portal.example/api/${id}`,
++            } as DiscoveryApi,
++            identityApi: {
++                getCredentials: async () => ({ token: 'portal' }),
++            } as IdentityApi,
++            gitlabAuthApi: { getAccessToken: async () => held },
++            useOAuth,
++            authEnvironment: 'production',
++            httpFetch,
++        });
++    const readIssues = (api: ReturnType<typeof setup>) =>
++        api.build('gitlab.example').getIssuesSummary(7);
++
++    beforeEach(() => {
++        held = 'first';
++        accepted = ['second'];
++        refreshed = ['second', 'third'];
++        sent.length = 0;
++        httpFetch.mockReset();
++        httpFetch.mockImplementation(async (url: string, init: RequestInit) => {
++            const answer = (status: number, body: unknown) => ({
++                status,
++                headers: { get: () => 'application/json' },
++                json: async () => body,
++            });
++            if (url.includes('/auth/')) {
++                const accessToken = refreshed.shift();
++                return accessToken
++                    ? answer(200, { providerInfo: { accessToken } })
++                    : answer(401, {});
++            }
++            const token = String(
++                (init.headers as Record<string, string>)['gitlab-authorization']
++            ).replace('Bearer ', '');
++            sent.push(token);
++            return accepted.includes(token)
++                ? answer(200, [{ id: 1 }])
++                : answer(401, {});
++        });
++    });
++
++    it('is asked for again when another tab made GitLab refuse it', async () => {
++        await expect(readIssues(setup())).resolves.toMatchObject([{ id: 1 }]);
++
++        expect(calls('/auth/')).toEqual([
++            [
++                REFRESH,
++                {
++                    headers: { 'x-requested-with': 'XMLHttpRequest' },
++                    credentials: 'include',
++                },
++            ],
++        ]);
++    });
++
++    it('is asked for once by all the cards of a page', async () => {
++        const api = setup();
++        await Promise.all([readIssues(api), readIssues(api), readIssues(api)]);
++        sent.length = 0;
++        await readIssues(api);
++
++        expect(calls('/auth/')).toHaveLength(1);
++        expect(new Set(sent)).toEqual(new Set(['second']));
++    });
++
++    it('is asked for again when the new one is refused too', async () => {
++        const api = setup();
++        await readIssues(api);
++        accepted = ['third'];
++
++        await expect(readIssues(api)).resolves.toMatchObject([{ id: 1 }]);
++    });
++
++    it('gives way to the one that Backstage gets later', async () => {
++        const api = setup();
++        await readIssues(api);
++        held = 'later';
++        accepted = ['later'];
++        sent.length = 0;
++        await readIssues(api);
++
++        expect(new Set(sent)).toEqual(new Set(['later']));
++    });
++
++    it('leaves the answer as it was when there is no other token', async () => {
++        refreshed = [];
++
++        await expect(readIssues(setup())).resolves.toBeUndefined();
++    });
++
++    it('leaves the answer as it was when the portal cannot be reached', async () => {
++        const answer = httpFetch.getMockImplementation()!;
++        httpFetch.mockImplementation(async (url, init) => {
++            if (url.includes('/auth/')) throw new TypeError('Failed to fetch');
++            return answer(url, init);
++        });
++
++        await expect(readIssues(setup())).resolves.toBeUndefined();
++    });
++
++    it('is not used when gitlab.useOAuth is off', async () => {
++        await expect(readIssues(setup(false))).resolves.toBeUndefined();
++
++        expect(calls('/auth/')).toEqual([]);
++    });
++});
+diff --git a/packages/gitlab/src/api/GitlabAccessToken.ts b/packages/gitlab/src/api/GitlabAccessToken.ts
+new file mode 100644
+index 0000000..6a09e4d
+--- /dev/null
++++ b/packages/gitlab/src/api/GitlabAccessToken.ts
+@@ -0,0 +1,93 @@
++import type { DiscoveryApi, OAuthApi } from '@backstage/core-plugin-api';
++
++const SCOPE = 'read_api';
++
++type Options = {
++    discoveryApi: DiscoveryApi;
++    gitlabAuthApi: OAuthApi;
++    authEnvironment?: string;
++    httpFetch: typeof fetch;
++};
++
++/**
++ * The GitLab access token of the signed-in user.
++ *
++ * GitLab revokes an access token when the session it belongs to is refreshed, and every page load refreshes it. So a
++ * second tab of the portal leaves the first one with a token that has not expired and that GitLab refuses. The auth
++ * API of Backstage keeps such a token until it expires, and has no way to ask for another one.
++ */
++export class GitlabAccessToken {
++    private readonly options: Options;
++    private renewed?: { from: string; to: string };
++    private renewal?: Promise<string | undefined>;
++
++    constructor(options: Options) {
++        this.options = options;
++    }
++
++    async get(): Promise<string> {
++        return this.newest(await this.held());
++    }
++
++    /** Returns another token than the one that GitLab refused, or undefined when there is none. */
++    async replace(refused: string): Promise<string | undefined> {
++        const held = await this.held();
++        const current = this.newest(held);
++        if (current !== refused) {
++            return current;
++        }
++        if (!this.renewal) {
++            this.renewal = this.renew(held).finally(() => {
++                this.renewal = undefined;
++            });
++        }
++        return this.renewal;
++    }
++
++    /** The token that Backstage holds, which may be revoked. */
++    private held(): Promise<string> {
++        return this.options.gitlabAuthApi.getAccessToken([SCOPE]);
++    }
++
++    private newest(held: string): string {
++        return this.renewed?.from === held ? this.renewed.to : held;
++    }
++
++    private async renew(held: string): Promise<string | undefined> {
++        const token = await this.refresh().catch(() => undefined);
++        if (token) {
++            this.renewed = { from: held, to: token };
++        }
++        return token;
++    }
++
++    private async refresh(): Promise<string | undefined> {
++        const { discoveryApi, authEnvironment, httpFetch } = this.options;
++        const url = new URL(
++            `${await discoveryApi.getBaseUrl('auth')}/gitlab/refresh`
++        );
++        url.searchParams.set('scope', SCOPE);
++        url.searchParams.set('env', authEnvironment ?? 'development');
++
++        const request = async () => {
++            const response = await httpFetch(url.toString(), {
++                headers: { 'x-requested-with': 'XMLHttpRequest' },
++                credentials: 'include',
++            });
++            if (response.status !== 200) {
++                return undefined;
++            }
++            const session = await response.json();
++            return session?.providerInfo?.accessToken as string | undefined;
++        };
++
++        // The name of the lock that Backstage holds while a tab refreshes: the tabs share the refresh token.
++        const locks = globalThis.navigator?.locks;
++        return locks
++            ? locks.request(
++                  `backstage-auth-refresh:${url.origin}${url.pathname}`,
++                  request
++              )
++            : request();
++    }
++}
+diff --git a/packages/gitlab/src/api/GitlabCIClient.ts b/packages/gitlab/src/api/GitlabCIClient.ts
+index 278a442..138da33 100644
+--- a/packages/gitlab/src/api/GitlabCIClient.ts
++++ b/packages/gitlab/src/api/GitlabCIClient.ts
+@@ -19,6 +19,7 @@ import {
+ import dayjs from 'dayjs';
+ import type { PeopleCardEntityData } from '../components/types';
+ import { parseCodeOwners } from '../components/utils';
++import { GitlabAccessToken } from './GitlabAccessToken';
+ import type {
+     ContributorsSummary,
+     GitlabCIApi,
+@@ -35,6 +36,7 @@ export type APIOptions = {
+     readmePath?: string;
+     gitlabAuthApi: OAuthApi;
+     useOAuth?: boolean;
++    authEnvironment?: string;
+     cache?: {
+         enabled?: boolean;
+         ttl?: number;
+@@ -53,6 +55,7 @@ export class GitlabCIClient implements GitlabCIApi {
+     cacheTTL?: number;
+     cacheEnabled: boolean;
+     httpFetch: typeof fetch;
++    private readonly accessToken: GitlabAccessToken;
+ 
+     constructor({
+         discoveryApi,
+@@ -63,8 +66,18 @@ export class GitlabCIClient implements GitlabCIApi {
+         gitlabInstance,
+         cache,
+         useOAuth,
++        authEnvironment,
+         httpFetch = window.fetch.bind(window),
+-    }: APIOptions & { gitlabInstance: string }) {
++        accessToken = new GitlabAccessToken({
++            discoveryApi,
++            gitlabAuthApi,
++            authEnvironment,
++            httpFetch,
++        }),
++    }: APIOptions & {
++        gitlabInstance: string;
++        accessToken?: GitlabAccessToken;
++    }) {
+         this.discoveryApi = discoveryApi;
+         this.codeOwnersPath = codeOwnersPath || 'CODEOWNERS';
+         this.readmePath = readmePath || 'README.md';
+@@ -78,6 +91,7 @@ export class GitlabCIClient implements GitlabCIApi {
+             ? (cache?.ttl ?? 60 * 5) * 1000
+             : undefined;
+         this.httpFetch = httpFetch;
++        this.accessToken = accessToken;
+         this.cleanupExpiredCache();
+     }
+ 
+@@ -88,8 +102,17 @@ export class GitlabCIClient implements GitlabCIApi {
+         readmePath,
+         gitlabAuthApi,
+         useOAuth,
++        authEnvironment,
+         cache,
++        httpFetch = window.fetch.bind(window),
+     }: APIOptions) {
++        // Each card builds its own client, and all of them share the token.
++        const accessToken = new GitlabAccessToken({
++            discoveryApi,
++            gitlabAuthApi,
++            authEnvironment,
++            httpFetch,
++        });
+         return {
+             build: (gitlabInstance: string) =>
+                 new GitlabCIClient({
+@@ -100,7 +123,9 @@ export class GitlabCIClient implements GitlabCIApi {
+                     gitlabInstance,
+                     gitlabAuthApi,
+                     useOAuth,
++                    accessToken,
+                     cache,
++                    httpFetch,
+                 }),
+         };
+     }
+@@ -182,27 +207,34 @@ export class GitlabCIClient implements GitlabCIApi {
+         if (token) {
+             headers.Authorization = `Bearer ${token}`;
+         }
+-        if (this.useOAth) {
+-            const oauthToken = await this.gitlabAuthApi.getAccessToken([
+-                'read_api',
+-            ]);
+-            headers['gitlab-authorization'] = `Bearer ${oauthToken}`;
+-        }
+ 
+-        options = {
+-            ...options,
+-            headers: {
+-                ...options?.headers,
+-                ...headers,
+-            },
+-        };
++        const send = (oauthToken?: string) =>
++            this.httpFetch(
++                `${apiUrl}${path ? `/${path}` : ''}?${new URLSearchParams(
++                    query
++                ).toString()}`,
++                {
++                    ...options,
++                    headers: {
++                        ...options?.headers,
++                        ...headers,
++                        ...(oauthToken && {
++                            'gitlab-authorization': `Bearer ${oauthToken}`,
++                        }),
++                    },
++                }
++            );
+ 
+-        const response = await this.httpFetch(
+-            `${apiUrl}${path ? `/${path}` : ''}?${new URLSearchParams(
+-                query
+-            ).toString()}`,
+-            options
+-        );
++        const oauthToken = this.useOAth
++            ? await this.accessToken.get()
++            : undefined;
++        let response = await send(oauthToken);
++        if (response.status === 401 && oauthToken) {
++            const other = await this.accessToken.replace(oauthToken);
++            if (other) {
++                response = await send(other);
++            }
++        }
+         if (response.status === 200) {
+             let data: T;
+             if (
+diff --git a/packages/gitlab/src/plugin.ts b/packages/gitlab/src/plugin.ts
+index 2588b5e..eca58e9 100644
+--- a/packages/gitlab/src/plugin.ts
++++ b/packages/gitlab/src/plugin.ts
+@@ -43,6 +43,8 @@ export const gitlabPlugin = createPlugin({
+                     ),
+                     gitlabAuthApi,
+                     useOAuth: configApi.getOptionalBoolean('gitlab.useOAuth'),
++                    authEnvironment:
++                        configApi.getOptionalString('auth.environment'),
+                     cache: {
+                         enabled: configApi.getOptionalBoolean(
+                             'gitlab.cache.enabled'
