@@ -1,6 +1,5 @@
 # DevPortal Plugin Distribution Pipeline — Executive Summary
 
-**To:** Andre (Tech Lead)
 **Date:** 2026-03-11
 
 ---
