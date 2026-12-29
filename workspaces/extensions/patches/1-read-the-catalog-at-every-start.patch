@@ -1,0 +1,49 @@
+# Local schedule: every replica reads /extensions when it starts, and then every hour.
+# Remove when source.json advances past a ref whose providers read the files at every start.
+#
+diff --git a/plugins/catalog-backend-module-extensions/src/module.ts b/plugins/catalog-backend-module-extensions/src/module.ts
+index d9bd89b..7c7fcd6 100644
+--- a/plugins/catalog-backend-module-extensions/src/module.ts
++++ b/plugins/catalog-backend-module-extensions/src/module.ts
+@@ -60,14 +60,19 @@ export const catalogModuleExtensions = createBackendModule({
+         config,
+       }) {
+         logger.info('Adding Extensions providers and processors to catalog...');
++        // The catalog files come with the index image, so every start may bring
++        // new ones. A global schedule lives in the database and outlasts the
++        // restart: the portal would show the previous index for up to an hour.
+         const taskRunner = scheduler.createScheduledTaskRunner({
+           frequency: { hours: 1 },
+           timeout: { minutes: 10 },
++          scope: 'local',
+         });
+         const delayedTaskRunner = scheduler.createScheduledTaskRunner({
+           frequency: { hours: 1 },
+           timeout: { minutes: 10 },
+           initialDelay: { seconds: 20 },
++          scope: 'local',
+         });
+ 
+         const catalogApi = new CatalogClient({ discoveryApi: discovery });
+diff --git a/plugins/catalog-backend-module-extensions/src/providers/BaseEntityProvider.ts b/plugins/catalog-backend-module-extensions/src/providers/BaseEntityProvider.ts
+index 06adbd7..bcc2e4f 100644
+--- a/plugins/catalog-backend-module-extensions/src/providers/BaseEntityProvider.ts
++++ b/plugins/catalog-backend-module-extensions/src/providers/BaseEntityProvider.ts
+@@ -162,7 +162,16 @@ export abstract class BaseEntityProvider<T extends Entity>
+     await this.taskRunner.run({
+       id: this.getProviderName(),
+       fn: async () => {
+-        await this.run();
++        try {
++          await this.run();
++        } catch (error) {
++          // The scheduler does not log the failure of a local task.
++          this.logger?.error(
++            `${this.getProviderName()} could not update the catalog, next attempt in the next scheduled run`,
++            error,
++          );
++          throw error;
++        }
+       },
+     });
+   }
