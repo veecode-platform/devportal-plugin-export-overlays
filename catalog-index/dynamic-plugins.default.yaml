@@ -2223,7 +2223,7 @@ plugins:
                 clientSecret: ${GITHUB_CLIENT_SECRET}
                 privateKey: |
                   ${GITHUB_PRIVATE_KEY}
-  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines@sha256:257dfc0334bb275818cc6985d1ed36edea2f2b61a9cc70406eb0608d670421ef
+  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines@sha256:a6e67867a292ad6961377db17656c6ac317219656c804d3373530a85589a4b95
     disabled: true
     pluginConfig:
       dynamicPlugins:
@@ -2249,7 +2249,7 @@ plugins:
                   if:
                     allOf:
                       - isGitlabJobsAvailable
-  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines-backend@sha256:7c9083dcdd57be2cdebbf8eb6146b2a2b56b985de3982392d6c7ddf38c095864
+  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines-backend@sha256:322c5707e5095bf88ad886c7bfdddcc392b0aed678d4fedee58751abeb38f159
     disabled: true
     pluginConfig:
       integrations:
