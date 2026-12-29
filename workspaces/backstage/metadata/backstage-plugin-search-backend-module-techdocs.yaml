@@ -14,7 +14,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage/plugin-search-backend-module-techdocs"
-  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-search-backend-module-techdocs:bs_1.54.9-4.0.0-rc.6__0.4.17!backstage-plugin-search-backend-module-techdocs
+  dynamicArtifact: oci://quay.io/veecode/backstage-plugin-search-backend-module-techdocs:bs_1.54.9-4.0.0-rc.7__0.4.17!backstage-plugin-search-backend-module-techdocs
   version: 0.4.17
   backstage:
     role: backend-plugin-module
