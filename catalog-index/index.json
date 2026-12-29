@@ -50,10 +50,10 @@
   },
   "aws-cost-insights-plugin-for-backstage-backend": {
     "workspacePath": "aws-cost-insights/plugins/cost-insights-backend",
-    "registryReference": "quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend@sha256:24f1d11832af0738c0fae5d0f254ce8cad9e483ec255550a1a2325bff2f9ebe7",
+    "registryReference": "quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend@sha256:7f09e193cf273874e8d55ef56bb110da51aafb9410ce6325733e21539ac68fea",
     "support": "community",
-    "io.backstage.dynamic-packages": "W3siYXdzLWNvc3QtaW5zaWdodHMtcGx1Z2luLWZvci1iYWNrc3RhZ2UtYmFja2VuZCI6eyJuYW1lIjoiQGF3cy9jb3N0LWluc2lnaHRzLXBsdWdpbi1mb3ItYmFja3N0YWdlLWJhY2tlbmQtZHluYW1pYyIsInZlcnNpb24iOiIwLjE1LjAiLCJiYWNrc3RhZ2UiOnsicm9sZSI6ImJhY2tlbmQtcGx1Z2luIiwicGx1Z2luSWQiOiJjb3N0LWluc2lnaHRzLWF3cyIsInBsdWdpblBhY2thZ2VzIjpbIkBhd3MvY29zdC1pbnNpZ2h0cy1wbHVnaW4tZm9yLWJhY2tzdGFnZSIsIkBhd3MvY29zdC1pbnNpZ2h0cy1wbHVnaW4tZm9yLWJhY2tzdGFnZS1iYWNrZW5kIiwiQGF3cy9jb3N0LWluc2lnaHRzLXBsdWdpbi1mb3ItYmFja3N0YWdlLWNvbW1vbiJdLCJzdXBwb3J0ZWQtdmVyc2lvbnMiOiIxLjU0LjkifSwicmVwb3NpdG9yeSI6eyJ0eXBlIjoiZ2l0IiwidXJsIjoiZ2l0aHViOmF3c2xhYnMvYmFja3N0YWdlLXBsdWdpbnMtZm9yLWF3cyIsImRpcmVjdG9yeSI6InBsdWdpbnMvZWNzL2JhY2tlbmQifSwibGljZW5zZSI6IkFwYWNoZS0yLjAifX1d",
-    "imageTag": "bs_1.54.9__0.15.0"
+    "io.backstage.dynamic-packages": "W3siYXdzLWNvc3QtaW5zaWdodHMtcGx1Z2luLWZvci1iYWNrc3RhZ2UtYmFja2VuZCI6eyJuYW1lIjoiQGF3cy9jb3N0LWluc2lnaHRzLXBsdWdpbi1mb3ItYmFja3N0YWdlLWJhY2tlbmQtZHluYW1pYyIsInZlcnNpb24iOiIwLjE3LjAiLCJiYWNrc3RhZ2UiOnsicm9sZSI6ImJhY2tlbmQtcGx1Z2luIiwicGx1Z2luSWQiOiJjb3N0LWluc2lnaHRzLWF3cyIsInBsdWdpblBhY2thZ2VzIjpbIkBhd3MvY29zdC1pbnNpZ2h0cy1wbHVnaW4tZm9yLWJhY2tzdGFnZSIsIkBhd3MvY29zdC1pbnNpZ2h0cy1wbHVnaW4tZm9yLWJhY2tzdGFnZS1iYWNrZW5kIiwiQGF3cy9jb3N0LWluc2lnaHRzLXBsdWdpbi1mb3ItYmFja3N0YWdlLWNvbW1vbiJdLCJzdXBwb3J0ZWQtdmVyc2lvbnMiOiIxLjU0LjkifSwicmVwb3NpdG9yeSI6eyJ0eXBlIjoiZ2l0IiwidXJsIjoiZ2l0aHViOmF3c2xhYnMvYmFja3N0YWdlLXBsdWdpbnMtZm9yLWF3cyIsImRpcmVjdG9yeSI6InBsdWdpbnMvZWNzL2JhY2tlbmQifSwibGljZW5zZSI6IkFwYWNoZS0yLjAifX1d",
+    "imageTag": "bs_1.54.9__0.17.0"
   },
   "backstage-community-plugin-acr": {
     "workspacePath": "acr/plugins/acr",
@@ -988,10 +988,10 @@
   },
   "veecode-platform-plugin-aws-cost-insights": {
     "workspacePath": "aws-cost-insights/plugins/aws-cost-insights",
-    "registryReference": "quay.io/veecode/veecode-platform-plugin-aws-cost-insights@sha256:ca4bf481db552958a1a18e9ec35e123670dbdba79f7cf12930e52660e4c34336",
+    "registryReference": "quay.io/veecode/veecode-platform-plugin-aws-cost-insights@sha256:68a33ffa3b1c6df3addd76b75752d36d32fdc58eb8e85bd7e2024bc72035b1cd",
     "support": "community",
-    "io.backstage.dynamic-packages": "W3sidmVlY29kZS1wbGF0Zm9ybS1wbHVnaW4tYXdzLWNvc3QtaW5zaWdodHMiOnsibmFtZSI6IkB2ZWVjb2RlLXBsYXRmb3JtL3BsdWdpbi1hd3MtY29zdC1pbnNpZ2h0cy1keW5hbWljIiwidmVyc2lvbiI6IjAuNy4wIiwiYmFja3N0YWdlIjp7InJvbGUiOiJmcm9udGVuZC1wbHVnaW4iLCJwbHVnaW5JZCI6ImF3cy1jb3N0LWluc2lnaHRzIiwicGx1Z2luUGFja2FnZXMiOlsiQHZlZWNvZGUtcGxhdGZvcm0vcGx1Z2luLWF3cy1jb3N0LWluc2lnaHRzIl0sInN1cHBvcnRlZC12ZXJzaW9ucyI6IjEuNTQuOSJ9LCJsaWNlbnNlIjoiQXBhY2hlLTIuMCJ9fV0=",
-    "imageTag": "bs_1.54.9__0.7.0"
+    "io.backstage.dynamic-packages": "W3sidmVlY29kZS1wbGF0Zm9ybS1wbHVnaW4tYXdzLWNvc3QtaW5zaWdodHMiOnsibmFtZSI6IkB2ZWVjb2RlLXBsYXRmb3JtL3BsdWdpbi1hd3MtY29zdC1pbnNpZ2h0cy1keW5hbWljIiwidmVyc2lvbiI6IjAuOS4wIiwiYmFja3N0YWdlIjp7InJvbGUiOiJmcm9udGVuZC1wbHVnaW4iLCJwbHVnaW5JZCI6ImF3cy1jb3N0LWluc2lnaHRzIiwicGx1Z2luUGFja2FnZXMiOlsiQHZlZWNvZGUtcGxhdGZvcm0vcGx1Z2luLWF3cy1jb3N0LWluc2lnaHRzIl0sInN1cHBvcnRlZC12ZXJzaW9ucyI6IjEuNTQuOSJ9LCJsaWNlbnNlIjoiQXBhY2hlLTIuMCJ9fV0=",
+    "imageTag": "bs_1.54.9__0.9.0"
   },
   "veecode-platform-plugin-veecode-homepage": {
     "workspacePath": "veecode-homepage/plugins/veecode-homepage",

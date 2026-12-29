@@ -380,7 +380,7 @@ plugins:
           region: ${AWS_REGION}
           accessKeyId: ${AWS_ACCESS_KEY_ID}
           secretAccessKey: ${AWS_SECRET_ACCESS_KEY}
-  - package: oci://quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend@sha256:24f1d11832af0738c0fae5d0f254ce8cad9e483ec255550a1a2325bff2f9ebe7
+  - package: oci://quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend@sha256:7f09e193cf273874e8d55ef56bb110da51aafb9410ce6325733e21539ac68fea
     disabled: true
     pluginConfig:
       # Serves /api/cost-insights-aws (pluginId cost-insights-aws), consumed by
@@ -2297,7 +2297,7 @@ plugins:
             translationResources:
               - importName: catalogEntityPrefillTranslations
                 ref: catalogEntityPrefillTranslationRef
-  - package: oci://quay.io/veecode/veecode-platform-plugin-aws-cost-insights@sha256:ca4bf481db552958a1a18e9ec35e123670dbdba79f7cf12930e52660e4c34336
+  - package: oci://quay.io/veecode/veecode-platform-plugin-aws-cost-insights@sha256:68a33ffa3b1c6df3addd76b75752d36d32fdc58eb8e85bd7e2024bc72035b1cd
     disabled: true
     pluginConfig:
       # Required by the cost-insights frontend schema; without it the portal
