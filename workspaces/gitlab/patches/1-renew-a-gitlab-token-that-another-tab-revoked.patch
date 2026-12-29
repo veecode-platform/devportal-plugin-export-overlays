@@ -25,10 +25,10 @@ index 6b9e8fa..33289d2 100644
                              'gitlab.cache.enabled'
 diff --git a/packages/gitlab/src/api/GitlabAccessToken.test.ts b/packages/gitlab/src/api/GitlabAccessToken.test.ts
 new file mode 100644
-index 0000000..9a30f1e
+index 0000000..0a0bcac
 --- /dev/null
 +++ b/packages/gitlab/src/api/GitlabAccessToken.test.ts
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,174 @@
 +import type { DiscoveryApi, IdentityApi } from '@backstage/core-plugin-api';
 +import { GitlabCIClient } from './GitlabCIClient';
 +
@@ -40,6 +40,8 @@ index 0000000..9a30f1e
 +    let held: string;
 +    let accepted: string[];
 +    let refreshed: (string | undefined)[];
++    /** What the GitLab that never accepts the token answers. */
++    let otherStatus: number;
 +    const sent: string[] = [];
 +    const httpFetch = jest.fn();
 +    const calls = (path: string) =>
@@ -58,13 +60,16 @@ index 0000000..9a30f1e
 +            authEnvironment: 'production',
 +            httpFetch,
 +        });
-+    const readIssues = (api: ReturnType<typeof setup>) =>
-+        api.build('gitlab.example').getIssuesSummary(7);
++    const readIssues = (
++        api: ReturnType<typeof setup>,
++        instance = 'gitlab.example'
++    ) => api.build(instance).getIssuesSummary(7);
 +
 +    beforeEach(() => {
 +        held = 'first';
 +        accepted = ['second'];
 +        refreshed = ['second', 'third'];
++        otherStatus = 401;
 +        sent.length = 0;
 +        httpFetch.mockReset();
 +        httpFetch.mockImplementation(async (url: string, init: RequestInit) => {
@@ -83,6 +88,7 @@ index 0000000..9a30f1e
 +                (init.headers as Record<string, string>)['gitlab-authorization']
 +            ).replace('Bearer ', '');
 +            sent.push(token);
++            if (url.includes('other.example')) return answer(otherStatus, {});
 +            return accepted.includes(token)
 +                ? answer(200, [{ id: 1 }])
 +                : answer(401, {});
@@ -138,6 +144,49 @@ index 0000000..9a30f1e
 +        await expect(readIssues(setup())).resolves.toBeUndefined();
 +    });
 +
++    it('is not asked for forever by a GitLab that never accepts it', async () => {
++        const api = setup();
++        refreshed = ['2', '3', '4', '5', '6', '7'];
++        for (let i = 0; i < 10; i++) {
++            otherStatus = i % 2 ? 502 : 401;
++            await readIssues(api, 'other.example');
++        }
++        expect(calls('/auth/')).toHaveLength(3);
++
++        accepted = ['5'];
++        await expect(readIssues(api)).resolves.toMatchObject([{ id: 1 }]);
++        otherStatus = 401;
++        await readIssues(api, 'other.example');
++        expect(calls('/auth/')).toHaveLength(4);
++    });
++
++    it('is asked for again once the portal answers', async () => {
++        const api = setup();
++        refreshed = [undefined, undefined, undefined, undefined, 'second'];
++        for (let i = 0; i < 4; i++) await readIssues(api);
++
++        await expect(readIssues(api)).resolves.toMatchObject([{ id: 1 }]);
++    });
++
++    it('is asked for again each time another tab revokes it', async () => {
++        const api = setup();
++        const tokens = ['2', '3', '4', '5', '6', '7'];
++        refreshed = [...tokens];
++        for (const token of tokens) {
++            accepted = [token];
++            await expect(readIssues(api)).resolves.toMatchObject([{ id: 1 }]);
++        }
++    });
++
++    it('is asked for again after another tab revoked the new one at once', async () => {
++        const api = setup();
++        accepted = [];
++        await readIssues(api);
++        accepted = ['third'];
++
++        await expect(readIssues(api)).resolves.toMatchObject([{ id: 1 }]);
++    });
++
 +    it('leaves the answer as it was when the portal cannot be reached', async () => {
 +        const answer = httpFetch.getMockImplementation()!;
 +        httpFetch.mockImplementation(async (url, init) => {
@@ -156,13 +205,16 @@ index 0000000..9a30f1e
 +});
 diff --git a/packages/gitlab/src/api/GitlabAccessToken.ts b/packages/gitlab/src/api/GitlabAccessToken.ts
 new file mode 100644
-index 0000000..6a09e4d
+index 0000000..f0b42aa
 --- /dev/null
 +++ b/packages/gitlab/src/api/GitlabAccessToken.ts
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,120 @@
 +import type { DiscoveryApi, OAuthApi } from '@backstage/core-plugin-api';
 +
 +const SCOPE = 'read_api';
++
++/** How many renewals an instance gets while it accepts no token. */
++const MAX_RENEWALS = 3;
 +
 +type Options = {
 +    discoveryApi: DiscoveryApi;
@@ -182,6 +234,8 @@ index 0000000..6a09e4d
 +    private readonly options: Options;
 +    private renewed?: { from: string; to: string };
 +    private renewal?: Promise<string | undefined>;
++    /** The renewals that each instance has caused since it last accepted a token. */
++    private readonly renewals = new Map<string, number>();
 +
 +    constructor(options: Options) {
 +        this.options = options;
@@ -191,19 +245,33 @@ index 0000000..6a09e4d
 +        return this.newest(await this.held());
 +    }
 +
-+    /** Returns another token than the one that GitLab refused, or undefined when there is none. */
-+    async replace(refused: string): Promise<string | undefined> {
++    /**
++     * Returns another token than the one that a GitLab instance refused, or undefined when there is none. Every renewal
++     * revokes the token before it, so an instance that never accepts one, as another GitLab does, gets only a few.
++     */
++    async replace(
++        refused: string,
++        instance: string
++    ): Promise<string | undefined> {
 +        const held = await this.held();
 +        const current = this.newest(held);
 +        if (current !== refused) {
 +            return current;
 +        }
 +        if (!this.renewal) {
-+            this.renewal = this.renew(held).finally(() => {
++            if (this.renewalsOf(instance) >= MAX_RENEWALS) {
++                return undefined;
++            }
++            this.renewal = this.renew(held, instance).finally(() => {
 +                this.renewal = undefined;
 +            });
 +        }
 +        return this.renewal;
++    }
++
++    /** Tells that an instance accepted a token, so its next refusal is worth a renewal. */
++    accepted(instance: string) {
++        this.renewals.delete(instance);
 +    }
 +
 +    /** The token that Backstage holds, which may be revoked. */
@@ -215,10 +283,18 @@ index 0000000..6a09e4d
 +        return this.renewed?.from === held ? this.renewed.to : held;
 +    }
 +
-+    private async renew(held: string): Promise<string | undefined> {
++    private renewalsOf(instance: string): number {
++        return this.renewals.get(instance) ?? 0;
++    }
++
++    private async renew(
++        held: string,
++        instance: string
++    ): Promise<string | undefined> {
 +        const token = await this.refresh().catch(() => undefined);
 +        if (token) {
 +            this.renewed = { from: held, to: token };
++            this.renewals.set(instance, this.renewalsOf(instance) + 1);
 +        }
 +        return token;
 +    }
@@ -254,7 +330,7 @@ index 0000000..6a09e4d
 +    }
 +}
 diff --git a/packages/gitlab/src/api/GitlabCIClient.ts b/packages/gitlab/src/api/GitlabCIClient.ts
-index 278a442..138da33 100644
+index 278a442..956cb8b 100644
 --- a/packages/gitlab/src/api/GitlabCIClient.ts
 +++ b/packages/gitlab/src/api/GitlabCIClient.ts
 @@ -19,6 +19,7 @@ import {
@@ -337,7 +413,7 @@ index 278a442..138da33 100644
                  }),
          };
      }
-@@ -182,27 +207,34 @@ export class GitlabCIClient implements GitlabCIApi {
+@@ -182,28 +207,39 @@ export class GitlabCIClient implements GitlabCIApi {
          if (token) {
              headers.Authorization = `Bearer ${token}`;
          }
@@ -383,14 +459,19 @@ index 278a442..138da33 100644
 +            : undefined;
 +        let response = await send(oauthToken);
 +        if (response.status === 401 && oauthToken) {
-+            const other = await this.accessToken.replace(oauthToken);
++            const other = await this.accessToken.replace(
++                oauthToken,
++                this.gitlabInstance
++            );
 +            if (other) {
 +                response = await send(other);
 +            }
 +        }
          if (response.status === 200) {
++            this.accessToken.accepted(this.gitlabInstance);
              let data: T;
              if (
+                 response.headers
 diff --git a/packages/gitlab/src/plugin.ts b/packages/gitlab/src/plugin.ts
 index 2588b5e..eca58e9 100644
 --- a/packages/gitlab/src/plugin.ts
