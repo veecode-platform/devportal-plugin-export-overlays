@@ -10,12 +10,11 @@
 # resolve from CATALOG_INDEX_IMAGE.
 #
 # vertigo-theme is intentionally NOT excluded, despite looking structurally
-# identical to veecode-theme (a tenant-specific baked theme plugin): the
-# vertigo tenant's production stack resolves
-# `vertigo-platform-plugin-vertigo-theme` via {{inherit}} against THIS DPDY
-# today (values-fork.yaml.tpl, helm rev 26, live) -- excluding it would break
-# theme version resolution in prod. Confirmed with the repo owner; this is
-# not an oversight, don't "fix" it later without checking that dependency.
+# identical to veecode-theme (a tenant-specific baked theme plugin): a
+# deployment resolves `vertigo-platform-plugin-vertigo-theme` via {{inherit}}
+# against THIS DPDY -- excluding it would break theme version resolution
+# there. This is not an oversight, don't "fix" it later without checking that
+# dependency.
 packages:
   enabled:
     - package: "@backstage-community/plugin-rbac"

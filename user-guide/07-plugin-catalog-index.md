@@ -132,7 +132,7 @@ ADR-015, "Factory plugins ship enabled in the plugin catalog index", is a propos
 
 **veecode-theme** (workspace `veecode-theme`) is not listed in `default.packages.yaml`, as before (ADR-015, D5). Its entities are still copied unfiltered, same as disabled workspaces. The RHDH dynamic home page is listed under `packages.disabled`, so it is offered but not enabled.
 
-**`vertigo-theme` stays in, on purpose**: it looks structurally identical to `veecode-theme` (a tenant-specific baked theme plugin), but the vertigo tenant's production stack resolves `vertigo-platform-plugin-vertigo-theme` via `{{inherit}}` against this DPDY today (`values-fork.yaml.tpl`, helm rev 26, live) — excluding it would break theme version resolution in that tenant's production. Confirmed with the repo owner; not an oversight.
+**`vertigo-theme` stays in, on purpose**: it looks structurally identical to `veecode-theme` (a tenant-specific baked theme plugin), but a deployment resolves `vertigo-platform-plugin-vertigo-theme` via `{{inherit}}` against this DPDY — excluding it would break theme version resolution there. This is not an oversight.
 
 ---
 
