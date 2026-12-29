@@ -16,9 +16,9 @@ metadata:
   tags: []
 spec:
   packageName: "@immobiliarelabs/backstage-plugin-gitlab"
-  # Tag: bs_1.54.9__7.0.0
-  dynamicArtifact: "oci://quay.io/veecode/immobiliarelabs-backstage-plugin-gitlab@sha256:a3994f0c6bc2699b2d91ac9c8cccb0a34f60f0042e1efffb7d4569880d588e77"
-  version: 7.0.0
+  # Tag: bs_1.54.9__7.0.0-veecode.1
+  dynamicArtifact: "oci://quay.io/veecode/immobiliarelabs-backstage-plugin-gitlab@sha256:8deff33dc2745aac08df58979de59a508482a911e01dedcf59bd3fa7ca782126"
+  version: 7.0.0-veecode.1
   backstage:
     role: frontend-plugin
     supportedVersions: 1.54.9

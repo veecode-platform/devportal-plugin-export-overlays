@@ -995,11 +995,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/immobiliarelabs-backstage-plugin-gitlab:bs_1.54.9__7.0.0"
+          "oci_ref": "quay.io/veecode/immobiliarelabs-backstage-plugin-gitlab:bs_1.54.9__7.0.0-veecode.1"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:a3994f0c6bc2699b2d91ac9c8cccb0a34f60f0042e1efffb7d4569880d588e77"
+          "digest": "sha256:8deff33dc2745aac08df58979de59a508482a911e01dedcf59bd3fa7ca782126"
         },
         "dpdy": {
           "status": "pass"
@@ -1009,7 +1009,7 @@
         }
       },
       "package": "@immobiliarelabs/backstage-plugin-gitlab",
-      "version": "7.0.0",
+      "version": "7.0.0-veecode.1",
       "workspace": "gitlab",
       "overall": "pass"
     },

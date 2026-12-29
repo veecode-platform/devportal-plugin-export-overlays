@@ -1,0 +1,37 @@
+apiVersion: extensions.backstage.io/v1alpha1
+kind: Package
+metadata:
+  name: veecode-platform-backstage-plugin-app-logs-backend
+  namespace: veecode
+  title: "App Logs (backend)"
+  links:
+    - url: https://github.com/veecode-platform/devportal-plugins
+      title: Source Repository
+  annotations:
+    backstage.io/source-location: url:https://github.com/veecode-platform/devportal-plugins/tree/main/workspaces/app-logs/plugins/app-logs-backend
+  tags: []
+spec:
+  packageName: "@veecode-platform/backstage-plugin-app-logs-backend"
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-app-logs-backend:bs_1.54.9__0.1.0
+  version: 0.1.0
+  appConfigExamples:
+    - title: Example configuration
+      content:
+        # The MCP server lists the tool only when app-logs is also in
+        # backend.actions.pluginSources, a list that replaces the default one.
+        appLogs:
+          loki:
+            baseUrl: http://loki.example.internal:3100
+          app:
+            location: https://gitlab.example.com/example-org/apps/{app}/-/blob/main/
+            labels:
+              namespace: '{app}'
+            kubernetesNamespace: '{app}'
+  backstage:
+    role: backend-plugin
+    supportedVersions: 1.54.9
+  author: VeeCode
+  support: community
+  lifecycle: active
+  partOf:
+    - app-logs
