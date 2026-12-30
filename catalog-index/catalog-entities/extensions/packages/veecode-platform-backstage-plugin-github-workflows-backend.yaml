@@ -12,9 +12,9 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/backstage-plugin-github-workflows-backend"
-  # Tag: bs_1.54.9__1.3.7
-  dynamicArtifact: "oci://quay.io/veecode/veecode-platform-backstage-plugin-github-workflows-backend@sha256:81441a54e74e17876f1dc84831e60aa931a35abcc9a21a638ddf7de8f7adfd3b"
-  version: 1.3.7
+  # Tag: bs_1.54.9__1.5.0
+  dynamicArtifact: "oci://quay.io/veecode/veecode-platform-backstage-plugin-github-workflows-backend@sha256:4067f2b537504fbbe2e01cb841c23217e3e07781f6773c50a944337396202d5e"
+  version: 1.5.0
   backstage:
     role: backend-plugin
     supportedVersions: 1.54.9

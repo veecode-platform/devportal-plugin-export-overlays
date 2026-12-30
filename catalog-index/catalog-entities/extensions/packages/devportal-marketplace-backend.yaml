@@ -12,9 +12,9 @@ metadata:
   tags: []
 spec:
   packageName: "devportal-marketplace-backend"
-  # Tag: bs_1.54.9__0.3.1
-  dynamicArtifact: "oci://quay.io/veecode/devportal-marketplace-backend@sha256:7948f276b6404448555adbdb6a0ded08e60e68b6b2ef42580ff81a07da5fb9f0"
-  version: 0.3.1
+  # Tag: bs_1.54.9__0.4.0
+  dynamicArtifact: "oci://quay.io/veecode/devportal-marketplace-backend@sha256:859907822a9f1c92d74c983680cc1747029b46463aaa5b58eb585dd266f0c9dc"
+  version: 0.4.0
   backstage:
     role: backend-plugin
     supportedVersions: 1.54.9

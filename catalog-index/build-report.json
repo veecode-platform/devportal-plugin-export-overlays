@@ -929,11 +929,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-github-workflows-backend:bs_1.54.9__1.3.7"
+          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-github-workflows-backend:bs_1.54.9__1.5.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:81441a54e74e17876f1dc84831e60aa931a35abcc9a21a638ddf7de8f7adfd3b"
+          "digest": "sha256:4067f2b537504fbbe2e01cb841c23217e3e07781f6773c50a944337396202d5e"
         },
         "dpdy": {
           "status": "pass"
@@ -943,7 +943,7 @@
         }
       },
       "package": "@veecode-platform/backstage-plugin-github-workflows-backend",
-      "version": "1.3.7",
+      "version": "1.5.0",
       "workspace": "github-workflows",
       "overall": "pass"
     },
@@ -951,11 +951,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-github-workflows:bs_1.54.9__1.3.7"
+          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-github-workflows:bs_1.54.9__1.5.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:f38b1150e8f6734abb943c55c395e0c1082abfb85559f6db184d22d4c1ec66c4"
+          "digest": "sha256:e465d98613cf2c27f7151a4805d9f7ca2783b29872469ce0f8cb21b5b3d7df43"
         },
         "dpdy": {
           "status": "pass"
@@ -965,7 +965,7 @@
         }
       },
       "package": "@veecode-platform/backstage-plugin-github-workflows",
-      "version": "1.3.7",
+      "version": "1.5.0",
       "workspace": "github-workflows",
       "overall": "pass"
     },
@@ -2051,11 +2051,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines-backend:bs_1.54.9__1.2.0"
+          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines-backend:bs_1.54.9__1.3.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:322c5707e5095bf88ad886c7bfdddcc392b0aed678d4fedee58751abeb38f159"
+          "digest": "sha256:5c117f5a5fe05f8386c00f646559b2b01d06919c70bfe180c29da0a185fc0c3e"
         },
         "dpdy": {
           "status": "pass"
@@ -2065,7 +2065,7 @@
         }
       },
       "package": "@veecode-platform/backstage-plugin-gitlab-pipelines-backend",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "workspace": "gitlab-pipelines",
       "overall": "pass"
     },
@@ -2073,11 +2073,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines:bs_1.54.9__1.2.0"
+          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines:bs_1.54.9__1.3.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:a6e67867a292ad6961377db17656c6ac317219656c804d3373530a85589a4b95"
+          "digest": "sha256:8351c7ac1bbcbdc8f647adf4bd2197eac871b0214fecb0982d79e95631721218"
         },
         "dpdy": {
           "status": "pass"
@@ -2087,7 +2087,7 @@
         }
       },
       "package": "@veecode-platform/backstage-plugin-gitlab-pipelines",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "workspace": "gitlab-pipelines",
       "overall": "pass"
     },
@@ -2095,11 +2095,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/veecode-platform-plugin-aws-cost-insights:bs_1.54.9__0.9.0"
+          "oci_ref": "quay.io/veecode/veecode-platform-plugin-aws-cost-insights:bs_1.54.9__0.10.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:68a33ffa3b1c6df3addd76b75752d36d32fdc58eb8e85bd7e2024bc72035b1cd"
+          "digest": "sha256:0ee581aa165543e806c93875e2c523b844fc960480b42800f2cfef54775d16f3"
         },
         "dpdy": {
           "status": "pass"
@@ -2109,7 +2109,7 @@
         }
       },
       "package": "@veecode-platform/plugin-aws-cost-insights",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "workspace": "aws-cost-insights",
       "overall": "pass"
     },
@@ -2117,11 +2117,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend:bs_1.54.9__0.17.0"
+          "oci_ref": "quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend:bs_1.54.9__0.18.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:7f09e193cf273874e8d55ef56bb110da51aafb9410ce6325733e21539ac68fea"
+          "digest": "sha256:69ec5232978872533133ad58d31049493a24a944dee3bf6764bc852f85c99fe0"
         },
         "dpdy": {
           "status": "pass"
@@ -2131,7 +2131,7 @@
         }
       },
       "package": "@aws/cost-insights-plugin-for-backstage-backend",
-      "version": "0.17.0",
+      "version": "0.18.0",
       "workspace": "aws-cost-insights",
       "overall": "pass"
     },
@@ -2139,11 +2139,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager-backend:bs_1.54.9__1.5.4"
+          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager-backend:bs_1.54.9__1.6.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:f8e7f805459cf4bf7980903af1e4c35301e46e7f9dfc0383a1f6e7fe9ad9318a"
+          "digest": "sha256:cbcd2d74457ba532008706b6ce79a459a3c2d487234ee921aba36963d7bab792"
         },
         "dpdy": {
           "status": "pass"
@@ -2153,7 +2153,7 @@
         }
       },
       "package": "@veecode-platform/backstage-plugin-kong-service-manager-backend",
-      "version": "1.5.4",
+      "version": "1.6.0",
       "workspace": "kong-tools",
       "overall": "pass"
     },
@@ -2161,11 +2161,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager:bs_1.54.9__1.5.4"
+          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager:bs_1.54.9__1.6.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:5c906e0d615a8aff2908e15bc0e857286b75b3f69d2e1b27da4926d1a785e106"
+          "digest": "sha256:80b64e87ec19f4c5e6aae84c5a16ac9e1a8da13e985edb892f6370d910796796"
         },
         "dpdy": {
           "status": "pass"
@@ -2175,7 +2175,7 @@
         }
       },
       "package": "@veecode-platform/backstage-plugin-kong-service-manager",
-      "version": "1.5.4",
+      "version": "1.6.0",
       "workspace": "kong-tools",
       "overall": "pass"
     },
@@ -2645,11 +2645,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-about-backend:bs_1.54.9__1.2.0"
+          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-about-backend:bs_1.54.9__1.3.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:3b3a20e3d947a0026eb680594782040cd263c584c730c6b4bda524fdd0c9bea2"
+          "digest": "sha256:f33c42be5ad034a420c8262153381552041ff99e091721bd354c0a00c9c2f525"
         },
         "dpdy": {
           "status": "pass"
@@ -2659,7 +2659,7 @@
         }
       },
       "package": "@veecode-platform/backstage-plugin-about-backend",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "workspace": "about",
       "overall": "pass"
     },
@@ -2667,11 +2667,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-about:bs_1.54.9__1.2.1"
+          "oci_ref": "quay.io/veecode/veecode-platform-backstage-plugin-about:bs_1.54.9__1.3.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:79978700376818676b95189d4ada533e0cdded6b27ddcb0da0921d1fc36adb8e"
+          "digest": "sha256:bcd413dba4e6ddaf35528d2b76e805d54fe176977015fd1ae43ddf7c8e4f3f5b"
         },
         "dpdy": {
           "status": "pass"
@@ -2681,7 +2681,7 @@
         }
       },
       "package": "@veecode-platform/backstage-plugin-about",
-      "version": "1.2.1",
+      "version": "1.3.0",
       "workspace": "about",
       "overall": "pass"
     },
@@ -2997,11 +2997,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/devportal-marketplace-backend:bs_1.54.9__0.3.1"
+          "oci_ref": "quay.io/veecode/devportal-marketplace-backend:bs_1.54.9__0.4.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:7948f276b6404448555adbdb6a0ded08e60e68b6b2ef42580ff81a07da5fb9f0"
+          "digest": "sha256:859907822a9f1c92d74c983680cc1747029b46463aaa5b58eb585dd266f0c9dc"
         },
         "dpdy": {
           "status": "pass"
@@ -3011,7 +3011,7 @@
         }
       },
       "package": "devportal-marketplace-backend",
-      "version": "0.3.1",
+      "version": "0.4.0",
       "workspace": "marketplace",
       "overall": "pass"
     },
@@ -3019,11 +3019,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/devportal-marketplace-frontend-dynamic:bs_1.54.9__0.3.2"
+          "oci_ref": "quay.io/veecode/devportal-marketplace-frontend-dynamic:bs_1.54.9__0.4.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:aa9e50d1b28278bf24ccc78396e3e39438a4be718d3e80259f297713ddc60d31"
+          "digest": "sha256:f1b834d20cb700c06d1634e1ca046f1f47ffae390e057f08ca993e19241f4238"
         },
         "dpdy": {
           "status": "pass"
@@ -3033,7 +3033,7 @@
         }
       },
       "package": "devportal-marketplace-frontend-dynamic",
-      "version": "0.3.2",
+      "version": "0.4.0",
       "workspace": "marketplace",
       "overall": "pass"
     },
@@ -3041,11 +3041,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/devportal-pending-changes-dynamic:bs_1.54.9__0.3.0"
+          "oci_ref": "quay.io/veecode/devportal-pending-changes-dynamic:bs_1.54.9__0.4.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:6891aa72fa564d67d7bda84e7ca2d35b84b031938ceb9447090dab4edeb48e99"
+          "digest": "sha256:6b290f59332298f228595ec41bbe6570cb24395023b14318c2771a713d7e8273"
         },
         "dpdy": {
           "status": "pass"
@@ -3055,7 +3055,7 @@
         }
       },
       "package": "devportal-pending-changes-dynamic",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "workspace": "marketplace",
       "overall": "pass"
     },
@@ -3151,11 +3151,11 @@
       "stages": {
         "bootstrap": {
           "status": "pass",
-          "oci_ref": "quay.io/veecode/veecode-platform-plugin-veecode-homepage:bs_1.54.9__1.0.4"
+          "oci_ref": "quay.io/veecode/veecode-platform-plugin-veecode-homepage:bs_1.54.9__1.2.0"
         },
         "image-metadata-fetch": {
           "status": "pass",
-          "digest": "sha256:5d3d244e9ad3c887b2d9149a80a5cc236243a348a96d94146a9cf9082dcec2e3"
+          "digest": "sha256:89c347fb6f5a1419f90e627c10f364a6f346fac8ff33920453d41a66c4bf9362"
         },
         "dpdy": {
           "status": "pass"
@@ -3165,7 +3165,7 @@
         }
       },
       "package": "@veecode-platform/plugin-veecode-homepage",
-      "version": "1.0.4",
+      "version": "1.2.0",
       "workspace": "veecode-homepage",
       "overall": "pass"
     }

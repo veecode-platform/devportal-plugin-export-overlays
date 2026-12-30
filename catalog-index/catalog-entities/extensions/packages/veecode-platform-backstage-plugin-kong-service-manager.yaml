@@ -12,9 +12,9 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/backstage-plugin-kong-service-manager"
-  # Tag: bs_1.54.9__1.5.4
-  dynamicArtifact: "oci://quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager@sha256:5c906e0d615a8aff2908e15bc0e857286b75b3f69d2e1b27da4926d1a785e106"
-  version: 1.5.4
+  # Tag: bs_1.54.9__1.6.0
+  dynamicArtifact: "oci://quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager@sha256:80b64e87ec19f4c5e6aae84c5a16ac9e1a8da13e985edb892f6370d910796796"
+  version: 1.6.0
   backstage:
     role: frontend-plugin
     supportedVersions: 1.54.9
@@ -29,6 +29,9 @@ spec:
         dynamicPlugins:
           frontend:
             veecode-platform.backstage-plugin-kong-service-manager:
+              translationResources:
+                - importName: kongServiceManagerTranslations
+                  ref: kongServiceManagerTranslationRef
               entityTabs:
                 - path: /kong
                   title: Kong

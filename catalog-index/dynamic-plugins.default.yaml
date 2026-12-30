@@ -203,7 +203,7 @@ plugins:
                 importName: LogoutButton
                 config:
                   priority: 10
-  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-about@sha256:79978700376818676b95189d4ada533e0cdded6b27ddcb0da0921d1fc36adb8e
+  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-about@sha256:bcd413dba4e6ddaf35528d2b76e805d54fe176977015fd1ae43ddf7c8e4f3f5b
     disabled: false
     pluginConfig:
       dynamicPlugins:
@@ -224,9 +224,9 @@ plugins:
                 parent: default.admin
                 title: About
                 icon: aboutIcon
-  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-about-backend@sha256:3b3a20e3d947a0026eb680594782040cd263c584c730c6b4bda524fdd0c9bea2
+  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-about-backend@sha256:f33c42be5ad034a420c8262153381552041ff99e091721bd354c0a00c9c2f525
     disabled: false
-  - package: oci://quay.io/veecode/veecode-platform-plugin-veecode-homepage@sha256:5d3d244e9ad3c887b2d9149a80a5cc236243a348a96d94146a9cf9082dcec2e3
+  - package: oci://quay.io/veecode/veecode-platform-plugin-veecode-homepage@sha256:89c347fb6f5a1419f90e627c10f364a6f346fac8ff33920453d41a66c4bf9362
     disabled: false
     pluginConfig:
       dynamicPlugins:
@@ -249,9 +249,9 @@ plugins:
             mountPoints:
               - mountPoint: application/listener
                 importName: VisitListener
-  - package: oci://quay.io/veecode/devportal-marketplace-backend@sha256:7948f276b6404448555adbdb6a0ded08e60e68b6b2ef42580ff81a07da5fb9f0
+  - package: oci://quay.io/veecode/devportal-marketplace-backend@sha256:859907822a9f1c92d74c983680cc1747029b46463aaa5b58eb585dd266f0c9dc
     disabled: false
-  - package: oci://quay.io/veecode/devportal-marketplace-frontend-dynamic@sha256:aa9e50d1b28278bf24ccc78396e3e39438a4be718d3e80259f297713ddc60d31
+  - package: oci://quay.io/veecode/devportal-marketplace-frontend-dynamic@sha256:f1b834d20cb700c06d1634e1ca046f1f47ffae390e057f08ca993e19241f4238
     disabled: false
     pluginConfig:
       dynamicPlugins:
@@ -271,12 +271,15 @@ plugins:
                 title: Marketplace
                 icon: pluginsIcon
                 priority: 72
-  - package: oci://quay.io/veecode/devportal-pending-changes-dynamic@sha256:6891aa72fa564d67d7bda84e7ca2d35b84b031938ceb9447090dab4edeb48e99
+  - package: oci://quay.io/veecode/devportal-pending-changes-dynamic@sha256:6b290f59332298f228595ec41bbe6570cb24395023b14318c2771a713d7e8273
     disabled: false
     pluginConfig:
       dynamicPlugins:
         frontend:
           devportal.pending-changes:
+            translationResources:
+              - importName: pendingChangesTranslations
+                ref: pendingChangesTranslationRef
             mountPoints:
               - mountPoint: global.header/component
                 importName: PendingChangesButton
@@ -380,7 +383,7 @@ plugins:
           region: ${AWS_REGION}
           accessKeyId: ${AWS_ACCESS_KEY_ID}
           secretAccessKey: ${AWS_SECRET_ACCESS_KEY}
-  - package: oci://quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend@sha256:7f09e193cf273874e8d55ef56bb110da51aafb9410ce6325733e21539ac68fea
+  - package: oci://quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend@sha256:69ec5232978872533133ad58d31049493a24a944dee3bf6764bc852f85c99fe0
     disabled: true
     pluginConfig:
       # Serves /api/cost-insights-aws (pluginId cost-insights-aws), consumed by
@@ -2194,7 +2197,7 @@ plugins:
     disabled: true
   - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-catalog-backend-module-ai-resources@sha256:86a2ecc55168a3cb713bf691a50075fd08e39e90a1ff2e46272886ae52e5a592
     disabled: true
-  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-github-workflows@sha256:f38b1150e8f6734abb943c55c395e0c1082abfb85559f6db184d22d4c1ec66c4
+  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-github-workflows@sha256:e465d98613cf2c27f7151a4805d9f7ca2783b29872469ce0f8cb21b5b3d7df43
     disabled: true
     pluginConfig:
       dynamicPlugins:
@@ -2211,7 +2214,7 @@ plugins:
                       lg: "1"
                     gridColumnEnd:
                       lg: "span 6"
-  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-github-workflows-backend@sha256:81441a54e74e17876f1dc84831e60aa931a35abcc9a21a638ddf7de8f7adfd3b
+  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-github-workflows-backend@sha256:4067f2b537504fbbe2e01cb841c23217e3e07781f6773c50a944337396202d5e
     disabled: true
     pluginConfig:
       integrations:
@@ -2223,7 +2226,7 @@ plugins:
                 clientSecret: ${GITHUB_CLIENT_SECRET}
                 privateKey: |
                   ${GITHUB_PRIVATE_KEY}
-  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines@sha256:a6e67867a292ad6961377db17656c6ac317219656c804d3373530a85589a4b95
+  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines@sha256:8351c7ac1bbcbdc8f647adf4bd2197eac871b0214fecb0982d79e95631721218
     disabled: true
     pluginConfig:
       dynamicPlugins:
@@ -2249,7 +2252,7 @@ plugins:
                   if:
                     allOf:
                       - isGitlabJobsAvailable
-  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines-backend@sha256:322c5707e5095bf88ad886c7bfdddcc392b0aed678d4fedee58751abeb38f159
+  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines-backend@sha256:5c117f5a5fe05f8386c00f646559b2b01d06919c70bfe180c29da0a185fc0c3e
     disabled: true
     pluginConfig:
       integrations:
@@ -2257,12 +2260,15 @@ plugins:
           - host: ${GITLAB_HOST}
             token: ${GITLAB_TOKEN}
             apiBaseUrl: https://${GITLAB_HOST}/api/v4
-  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager@sha256:5c906e0d615a8aff2908e15bc0e857286b75b3f69d2e1b27da4926d1a785e106
+  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager@sha256:80b64e87ec19f4c5e6aae84c5a16ac9e1a8da13e985edb892f6370d910796796
     disabled: true
     pluginConfig:
       dynamicPlugins:
         frontend:
           veecode-platform.backstage-plugin-kong-service-manager:
+            translationResources:
+              - importName: kongServiceManagerTranslations
+                ref: kongServiceManagerTranslationRef
             entityTabs:
               - path: /kong
                 title: Kong
@@ -2276,7 +2282,7 @@ plugins:
                   if:
                     allOf:
                       - hasAnnotation: kong-manager/service-name
-  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager-backend@sha256:f8e7f805459cf4bf7980903af1e4c35301e46e7f9dfc0383a1f6e7fe9ad9318a
+  - package: oci://quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager-backend@sha256:cbcd2d74457ba532008706b6ce79a459a3c2d487234ee921aba36963d7bab792
     disabled: true
     pluginConfig:
       kong:
@@ -2297,7 +2303,7 @@ plugins:
             translationResources:
               - importName: catalogEntityPrefillTranslations
                 ref: catalogEntityPrefillTranslationRef
-  - package: oci://quay.io/veecode/veecode-platform-plugin-aws-cost-insights@sha256:68a33ffa3b1c6df3addd76b75752d36d32fdc58eb8e85bd7e2024bc72035b1cd
+  - package: oci://quay.io/veecode/veecode-platform-plugin-aws-cost-insights@sha256:0ee581aa165543e806c93875e2c523b844fc960480b42800f2cfef54775d16f3
     disabled: true
     pluginConfig:
       # Required by the cost-insights frontend schema; without it the portal

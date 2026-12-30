@@ -17,9 +17,9 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/plugin-veecode-homepage"
-  # Tag: bs_1.54.9__1.0.4
-  dynamicArtifact: "oci://quay.io/veecode/veecode-platform-plugin-veecode-homepage@sha256:5d3d244e9ad3c887b2d9149a80a5cc236243a348a96d94146a9cf9082dcec2e3"
-  version: 1.0.4
+  # Tag: bs_1.54.9__1.2.0
+  dynamicArtifact: "oci://quay.io/veecode/veecode-platform-plugin-veecode-homepage@sha256:89c347fb6f5a1419f90e627c10f364a6f346fac8ff33920453d41a66c4bf9362"
+  version: 1.2.0
   appConfigExamples:
     - title: Default configuration
       content:
