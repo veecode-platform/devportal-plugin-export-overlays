@@ -12,8 +12,8 @@ metadata:
   tags: []
 spec:
   packageName: "devportal-pending-changes-dynamic"
-  dynamicArtifact: oci://quay.io/veecode/devportal-pending-changes-dynamic:bs_1.54.9__0.3.0
-  version: 0.3.0
+  dynamicArtifact: oci://quay.io/veecode/devportal-pending-changes-dynamic:bs_1.54.9__0.4.0
+  version: 0.4.0
   backstage:
     role: frontend-plugin
     supportedVersions: 1.54.9
@@ -28,6 +28,9 @@ spec:
         dynamicPlugins:
           frontend:
             devportal.pending-changes:
+              translationResources:
+                - importName: pendingChangesTranslations
+                  ref: pendingChangesTranslationRef
               mountPoints:
                 - mountPoint: global.header/component
                   importName: PendingChangesButton
