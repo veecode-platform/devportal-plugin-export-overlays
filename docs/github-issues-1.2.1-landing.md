@@ -11,7 +11,7 @@ The candidate was published from an evidence-only PR and exercised against
 `veecode/devportal:2.3.0-rc.1` before the permanent landing. PR #150 is now
 merged, PR #151 is closed without merge, and the exact stable `bs_1.53.0`
 digest passed a focused RC1 proof and was remeasured in the final full-fleet
-matrix.
+matrix. The Drydock runs, pull requests and evidence cited here are not public.
 
 ## Change boundary
 
@@ -41,8 +41,8 @@ immutable candidate is recorded below.
 
 | Iteration | Candidate digest | Publish | Smoke | RC1 runtime proof |
 | --- | --- | --- | --- | --- |
-| Initial 1.53 candidate | `sha256:9b657a162c7cc2d2cf5f3326a3a8082138169a1e293b1043a68704ce4c2ac5d2` | [29879152656](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29879152656) | [29879430566](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29879430566) | [`rc1-landing`](https://github.com/veecode-platform/veecode-drydock/tree/main/poc/runtime-repair-specimen/evidence/rc1-landing) |
-| E2E ownership synchronized | `sha256:7e01e33aa70b6fa15bd8af79164767b5efd0e9895d693ce8917c50ae09396e69` | [29881777258](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29881777258) | [29882018190](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29882018190) | [`rc1-landing-e2e-sync`](https://github.com/veecode-platform/veecode-drydock/tree/main/poc/runtime-repair-specimen/evidence/rc1-landing-e2e-sync) |
+| Initial 1.53 candidate | `sha256:9b657a162c7cc2d2cf5f3326a3a8082138169a1e293b1043a68704ce4c2ac5d2` | [29879152656](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29879152656) | [29879430566](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29879430566) | `rc1-landing` |
+| E2E ownership synchronized | `sha256:7e01e33aa70b6fa15bd8af79164767b5efd0e9895d693ce8917c50ae09396e69` | [29881777258](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29881777258) | [29882018190](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29882018190) | `rc1-landing-e2e-sync` |
 
 The synchronized iteration also passed [E2E Code Quality run
 29881768077](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29881768077),
@@ -75,7 +75,7 @@ change when this record is updated.
 | Candidate appConfigExamples | [29882699183](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29882699183) — PASS |
 | Landing E2E Code Quality | [29882676532](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29882676532) — PASS |
 | Landing appConfigExamples | [29882676570](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29882676570) — PASS |
-| RC1 controlled A/B | [Drydock PR #12](https://github.com/veecode-platform/veecode-drydock/pull/12), [`rc1-landing-final`](https://github.com/veecode-platform/veecode-drydock/tree/main/poc/runtime-repair-specimen/evidence/rc1-landing-final) — `PROVEN`, `R2-CRASH` to `R2-PASS-CONFIRMED` |
+| RC1 controlled A/B | Drydock PR #12, `rc1-landing-final` — `PROVEN`, `R2-CRASH` to `R2-PASS-CONFIRMED` |
 
 ## Stable and fleet closure
 
@@ -84,10 +84,10 @@ change when this record is updated.
 | Stable artifact | `oci://quay.io/veecode/github-issues:bs_1.53.0!backstage-community-plugin-github-issues` |
 | Stable digest | `sha256:53a4ce420597b82ab1377b069842f459d0dc8e7857374282f7a6cc5e332dd74b` |
 | Main publisher | [run 29884038683](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29884038683) — 45/45 jobs PASS |
-| Exact stable RC1 proof | [`rc1-stable`](https://github.com/veecode-platform/veecode-drydock/tree/main/poc/runtime-repair-specimen/evidence/rc1-stable) — `PROVEN`, `R2-PASS-CONFIRMED` |
-| Post-landing full fleet | [Drydock run 29884693095](https://github.com/veecode-platform/veecode-drydock/actions/runs/29884693095) — workflow PASS, GitHub Issues `R2-PASS-CONFIRMED`, fleet `R2-CRASH` count 0 |
-| Hardened final fleet | [Drydock run 29888094741](https://github.com/veecode-platform/veecode-drydock/actions/runs/29888094741) — 96 packages, zero crash, zero boot failure, one known install incompatibility |
-| Durable final evidence | [`evidence/fleet/29888094741`](https://github.com/veecode-platform/veecode-drydock/tree/main/evidence/fleet/29888094741) and [`docs/drydock-1.53-fleet-closure.md`](./drydock-1.53-fleet-closure.md) |
+| Exact stable RC1 proof | `rc1-stable` — `PROVEN`, `R2-PASS-CONFIRMED` |
+| Post-landing full fleet | Drydock run 29884693095 — workflow PASS, GitHub Issues `R2-PASS-CONFIRMED`, fleet `R2-CRASH` count 0 |
+| Hardened final fleet | Drydock run 29888094741 — 96 packages, zero crash, zero boot failure, one known install incompatibility |
+| Durable final evidence | `evidence/fleet/29888094741` and [`docs/drydock-1.53-fleet-closure.md`](./drydock-1.53-fleet-closure.md) |
 
 ## Required landing sequence
 
