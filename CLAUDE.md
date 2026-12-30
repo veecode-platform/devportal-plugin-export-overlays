@@ -77,13 +77,12 @@ On a PR, comment:
 - Every push to `main` (or a release branch) touching `workspaces/**`, `catalog-entities/**` or
   `versions.json` auto-publishes **versioned artifacts only**: plugin bundles and
   `plugin-catalog-index:bs_<version>` / `bs_<version>_<timestamp>`. This channel is NOT
-  consequence-free: since 2026-09 at least one production deployment pins a **moving
-  `bs_<version>` tag** (not `latest`) as its catalog index and re-reads it on every pod
-  restart, so a publish that byte-changes an existing version line reaches production with
-  no promotion step. Before merging anything that regenerates an existing `bs_<version>`
-  index, know what the diff will be; after publish, verify it (full-document diff against
-  the previous index digest). Only the timestamped `bs_<version>_<timestamp>` tags are
-  immutable snapshots.
+  consequence-free: a production deployment can pin a **moving `bs_<version>` tag** (not
+  `latest`) as its catalog index and re-read it on every pod restart, so a publish that
+  byte-changes an existing version line reaches production with no promotion step.
+  Before merging anything that regenerates an existing `bs_<version>` index, know what the
+  diff will be; after publish, verify it (full-document diff against the previous index
+  digest). Only the timestamped `bs_<version>_<timestamp>` tags are immutable snapshots.
 - `plugin-catalog-index:latest` is a **production pointer**: deployed instances (SaaS included)
   resolve it live. It moves ONLY via `promote-catalog-index-latest.yaml` (manual dispatch, gated by
   the `catalog-latest-promotion` GitHub Environment, which requires human approval and records
@@ -96,7 +95,7 @@ On a PR, comment:
   (`2.x.y-rc.N`) publish freely; `veecode/devportal:latest` moves only on stable release tags,
   which are a deliberate human act. That applies to the 2.x line only: `:latest` is frozen on
   2.x and no 3.x artifact, compose, script, doc or agent instruction may reference it; 3.x
-  consumers pin a version tag or digest (`devportal-planning` ADR-012).
+  consumers pin a version tag or digest (platform ADR-012).
 
 ### Triggering Workflows Manually
 

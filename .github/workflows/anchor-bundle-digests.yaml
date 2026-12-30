@@ -3,9 +3,9 @@
 # the bundle tags cannot orphan digests a digest-pinned index still points at.
 #
 # Why this exists (ADR-008, packaging-convergence cutover): the Phase 2 metadata merge
-# triggers a full-fleet republish that moves every bundle tag. The v3 tenant keeps using
-# its digest-pinned index (cdca88e5...) until its own cutover MR applies — during that
-# window, unanchored old bundle digests would be quay-GC bait, which is exactly the
+# triggers a full-fleet republish that moves every bundle tag. A deployment that pins the
+# index by digest keeps using that index until its own pin moves — during that window,
+# unanchored old bundle digests would be quay-GC bait, which is exactly the
 # 2026-08-20 incident class. Run this BEFORE merging the metadata rewrite.
 #
 # Temporary tooling: retire in Phase 4 together with bundle publishing itself.
