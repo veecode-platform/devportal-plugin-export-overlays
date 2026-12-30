@@ -1,9 +1,9 @@
 {
   "veecode-platform-backstage-plugin-gitlab-pipelines": {
     "workspacePath": "gitlab-pipelines/plugins/gitlab-pipelines",
-    "registryReference": "quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines:bs_1.54.9__1.3.0",
-    "digest": "sha256:8351c7ac1bbcbdc8f647adf4bd2197eac871b0214fecb0982d79e95631721218",
+    "registryReference": "quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines:bs_1.54.9__1.3.1",
+    "digest": "sha256:91ea9a7e13f4d21ae8220cb723616246dcae071bf42b3d8602d9656143ad7b1f",
     "support": "community",
-    "io.backstage.dynamic-packages": "W3sidmVlY29kZS1wbGF0Zm9ybS1iYWNrc3RhZ2UtcGx1Z2luLWdpdGxhYi1waXBlbGluZXMiOnsibmFtZSI6IkB2ZWVjb2RlLXBsYXRmb3JtL2JhY2tzdGFnZS1wbHVnaW4tZ2l0bGFiLXBpcGVsaW5lcy1keW5hbWljIiwidmVyc2lvbiI6IjEuMy4wIiwiYmFja3N0YWdlIjp7InJvbGUiOiJmcm9udGVuZC1wbHVnaW4iLCJwbHVnaW5JZCI6ImdpdGxhYi1waXBlbGluZXMiLCJwbHVnaW5QYWNrYWdlcyI6WyJAdmVlY29kZS1wbGF0Zm9ybS9iYWNrc3RhZ2UtcGx1Z2luLWdpdGxhYi1waXBlbGluZXMiXSwic3VwcG9ydGVkLXZlcnNpb25zIjoiMS41NC45In0sImxpY2Vuc2UiOiJBcGFjaGUtMi4wIiwia2V5d29yZHMiOlsiYmFja3N0YWdlIiwiZ2l0bGFiIiwiZ2l0bGFiIHBpcGVsaW5lcyJdfX1d"
+    "io.backstage.dynamic-packages": "W3sidmVlY29kZS1wbGF0Zm9ybS1iYWNrc3RhZ2UtcGx1Z2luLWdpdGxhYi1waXBlbGluZXMiOnsibmFtZSI6IkB2ZWVjb2RlLXBsYXRmb3JtL2JhY2tzdGFnZS1wbHVnaW4tZ2l0bGFiLXBpcGVsaW5lcy1keW5hbWljIiwidmVyc2lvbiI6IjEuMy4xIiwiYmFja3N0YWdlIjp7InJvbGUiOiJmcm9udGVuZC1wbHVnaW4iLCJwbHVnaW5JZCI6ImdpdGxhYi1waXBlbGluZXMiLCJwbHVnaW5QYWNrYWdlcyI6WyJAdmVlY29kZS1wbGF0Zm9ybS9iYWNrc3RhZ2UtcGx1Z2luLWdpdGxhYi1waXBlbGluZXMiXSwic3VwcG9ydGVkLXZlcnNpb25zIjoiMS41NC45In0sImxpY2Vuc2UiOiJBcGFjaGUtMi4wIiwia2V5d29yZHMiOlsiYmFja3N0YWdlIiwiZ2l0bGFiIiwiZ2l0bGFiIHBpcGVsaW5lcyJdfX1d"
   }
 }

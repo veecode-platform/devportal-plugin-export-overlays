@@ -50,10 +50,10 @@
   },
   "aws-cost-insights-plugin-for-backstage-backend": {
     "workspacePath": "aws-cost-insights/plugins/cost-insights-backend",
-    "registryReference": "quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend@sha256:69ec5232978872533133ad58d31049493a24a944dee3bf6764bc852f85c99fe0",
+    "registryReference": "quay.io/veecode/aws-cost-insights-plugin-for-backstage-backend@sha256:e3e0350e874f3c1ecbe3e87ac995dcdb7b2f92a6c765aae4ce6a5bf9447d8ca4",
     "support": "community",
-    "io.backstage.dynamic-packages": "W3siYXdzLWNvc3QtaW5zaWdodHMtcGx1Z2luLWZvci1iYWNrc3RhZ2UtYmFja2VuZCI6eyJuYW1lIjoiQGF3cy9jb3N0LWluc2lnaHRzLXBsdWdpbi1mb3ItYmFja3N0YWdlLWJhY2tlbmQtZHluYW1pYyIsInZlcnNpb24iOiIwLjE4LjAiLCJiYWNrc3RhZ2UiOnsicm9sZSI6ImJhY2tlbmQtcGx1Z2luIiwicGx1Z2luSWQiOiJjb3N0LWluc2lnaHRzLWF3cyIsInBsdWdpblBhY2thZ2VzIjpbIkBhd3MvY29zdC1pbnNpZ2h0cy1wbHVnaW4tZm9yLWJhY2tzdGFnZSIsIkBhd3MvY29zdC1pbnNpZ2h0cy1wbHVnaW4tZm9yLWJhY2tzdGFnZS1iYWNrZW5kIiwiQGF3cy9jb3N0LWluc2lnaHRzLXBsdWdpbi1mb3ItYmFja3N0YWdlLWNvbW1vbiJdLCJzdXBwb3J0ZWQtdmVyc2lvbnMiOiIxLjU0LjkifSwicmVwb3NpdG9yeSI6eyJ0eXBlIjoiZ2l0IiwidXJsIjoiZ2l0aHViOmF3c2xhYnMvYmFja3N0YWdlLXBsdWdpbnMtZm9yLWF3cyIsImRpcmVjdG9yeSI6InBsdWdpbnMvZWNzL2JhY2tlbmQifSwibGljZW5zZSI6IkFwYWNoZS0yLjAifX1d",
-    "imageTag": "bs_1.54.9__0.18.0"
+    "io.backstage.dynamic-packages": "W3siYXdzLWNvc3QtaW5zaWdodHMtcGx1Z2luLWZvci1iYWNrc3RhZ2UtYmFja2VuZCI6eyJuYW1lIjoiQGF3cy9jb3N0LWluc2lnaHRzLXBsdWdpbi1mb3ItYmFja3N0YWdlLWJhY2tlbmQtZHluYW1pYyIsInZlcnNpb24iOiIwLjE4LjEiLCJiYWNrc3RhZ2UiOnsicm9sZSI6ImJhY2tlbmQtcGx1Z2luIiwicGx1Z2luSWQiOiJjb3N0LWluc2lnaHRzLWF3cyIsInBsdWdpblBhY2thZ2VzIjpbIkBhd3MvY29zdC1pbnNpZ2h0cy1wbHVnaW4tZm9yLWJhY2tzdGFnZSIsIkBhd3MvY29zdC1pbnNpZ2h0cy1wbHVnaW4tZm9yLWJhY2tzdGFnZS1iYWNrZW5kIiwiQGF3cy9jb3N0LWluc2lnaHRzLXBsdWdpbi1mb3ItYmFja3N0YWdlLWNvbW1vbiJdLCJzdXBwb3J0ZWQtdmVyc2lvbnMiOiIxLjU0LjkifSwicmVwb3NpdG9yeSI6eyJ0eXBlIjoiZ2l0IiwidXJsIjoiZ2l0aHViOmF3c2xhYnMvYmFja3N0YWdlLXBsdWdpbnMtZm9yLWF3cyIsImRpcmVjdG9yeSI6InBsdWdpbnMvZWNzL2JhY2tlbmQifSwibGljZW5zZSI6IkFwYWNoZS0yLjAifX1d",
+    "imageTag": "bs_1.54.9__0.18.1"
   },
   "backstage-community-plugin-acr": {
     "workspacePath": "acr/plugins/acr",
@@ -652,10 +652,10 @@
   },
   "devportal-marketplace-backend": {
     "workspacePath": "marketplace/plugins/devportal-marketplace-backend",
-    "registryReference": "quay.io/veecode/devportal-marketplace-backend@sha256:859907822a9f1c92d74c983680cc1747029b46463aaa5b58eb585dd266f0c9dc",
+    "registryReference": "quay.io/veecode/devportal-marketplace-backend@sha256:5f85da48a6652fac227509f903be808915072a7f25d5eb07c8aa2730cbf1cff5",
     "support": "community",
-    "io.backstage.dynamic-packages": "W3siZGV2cG9ydGFsLW1hcmtldHBsYWNlLWJhY2tlbmQiOnsibmFtZSI6ImRldnBvcnRhbC1tYXJrZXRwbGFjZS1iYWNrZW5kLWR5bmFtaWMiLCJ2ZXJzaW9uIjoiMC40LjAiLCJiYWNrc3RhZ2UiOnsicm9sZSI6ImJhY2tlbmQtcGx1Z2luIiwicGx1Z2luSWQiOiJleHRlbnNpb25zIiwicGx1Z2luUGFja2FnZXMiOlsiZGV2cG9ydGFsLW1hcmtldHBsYWNlLWJhY2tlbmQiXSwic3VwcG9ydGVkLXZlcnNpb25zIjoiMS41NC45In0sImxpY2Vuc2UiOiJBcGFjaGUtMi4wIn19XQ==",
-    "imageTag": "bs_1.54.9__0.4.0"
+    "io.backstage.dynamic-packages": "W3siZGV2cG9ydGFsLW1hcmtldHBsYWNlLWJhY2tlbmQiOnsibmFtZSI6ImRldnBvcnRhbC1tYXJrZXRwbGFjZS1iYWNrZW5kLWR5bmFtaWMiLCJ2ZXJzaW9uIjoiMC40LjEiLCJiYWNrc3RhZ2UiOnsicm9sZSI6ImJhY2tlbmQtcGx1Z2luIiwicGx1Z2luSWQiOiJleHRlbnNpb25zIiwicGx1Z2luUGFja2FnZXMiOlsiZGV2cG9ydGFsLW1hcmtldHBsYWNlLWJhY2tlbmQiXSwic3VwcG9ydGVkLXZlcnNpb25zIjoiMS41NC45In0sImxpY2Vuc2UiOiJBcGFjaGUtMi4wIn19XQ==",
+    "imageTag": "bs_1.54.9__0.4.1"
   },
   "devportal-marketplace-frontend-dynamic": {
     "workspacePath": "marketplace/plugins/devportal-marketplace-frontend-dynamic",
@@ -953,10 +953,10 @@
   },
   "veecode-platform-backstage-plugin-gitlab-pipelines": {
     "workspacePath": "gitlab-pipelines/plugins/gitlab-pipelines",
-    "registryReference": "quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines@sha256:8351c7ac1bbcbdc8f647adf4bd2197eac871b0214fecb0982d79e95631721218",
+    "registryReference": "quay.io/veecode/veecode-platform-backstage-plugin-gitlab-pipelines@sha256:91ea9a7e13f4d21ae8220cb723616246dcae071bf42b3d8602d9656143ad7b1f",
     "support": "community",
-    "io.backstage.dynamic-packages": "W3sidmVlY29kZS1wbGF0Zm9ybS1iYWNrc3RhZ2UtcGx1Z2luLWdpdGxhYi1waXBlbGluZXMiOnsibmFtZSI6IkB2ZWVjb2RlLXBsYXRmb3JtL2JhY2tzdGFnZS1wbHVnaW4tZ2l0bGFiLXBpcGVsaW5lcy1keW5hbWljIiwidmVyc2lvbiI6IjEuMy4wIiwiYmFja3N0YWdlIjp7InJvbGUiOiJmcm9udGVuZC1wbHVnaW4iLCJwbHVnaW5JZCI6ImdpdGxhYi1waXBlbGluZXMiLCJwbHVnaW5QYWNrYWdlcyI6WyJAdmVlY29kZS1wbGF0Zm9ybS9iYWNrc3RhZ2UtcGx1Z2luLWdpdGxhYi1waXBlbGluZXMiXSwic3VwcG9ydGVkLXZlcnNpb25zIjoiMS41NC45In0sImxpY2Vuc2UiOiJBcGFjaGUtMi4wIiwia2V5d29yZHMiOlsiYmFja3N0YWdlIiwiZ2l0bGFiIiwiZ2l0bGFiIHBpcGVsaW5lcyJdfX1d",
-    "imageTag": "bs_1.54.9__1.3.0"
+    "io.backstage.dynamic-packages": "W3sidmVlY29kZS1wbGF0Zm9ybS1iYWNrc3RhZ2UtcGx1Z2luLWdpdGxhYi1waXBlbGluZXMiOnsibmFtZSI6IkB2ZWVjb2RlLXBsYXRmb3JtL2JhY2tzdGFnZS1wbHVnaW4tZ2l0bGFiLXBpcGVsaW5lcy1keW5hbWljIiwidmVyc2lvbiI6IjEuMy4xIiwiYmFja3N0YWdlIjp7InJvbGUiOiJmcm9udGVuZC1wbHVnaW4iLCJwbHVnaW5JZCI6ImdpdGxhYi1waXBlbGluZXMiLCJwbHVnaW5QYWNrYWdlcyI6WyJAdmVlY29kZS1wbGF0Zm9ybS9iYWNrc3RhZ2UtcGx1Z2luLWdpdGxhYi1waXBlbGluZXMiXSwic3VwcG9ydGVkLXZlcnNpb25zIjoiMS41NC45In0sImxpY2Vuc2UiOiJBcGFjaGUtMi4wIiwia2V5d29yZHMiOlsiYmFja3N0YWdlIiwiZ2l0bGFiIiwiZ2l0bGFiIHBpcGVsaW5lcyJdfX1d",
+    "imageTag": "bs_1.54.9__1.3.1"
   },
   "veecode-platform-backstage-plugin-gitlab-pipelines-backend": {
     "workspacePath": "gitlab-pipelines/plugins/gitlab-pipelines-backend",
@@ -974,10 +974,10 @@
   },
   "veecode-platform-backstage-plugin-kong-service-manager-backend": {
     "workspacePath": "kong-tools/plugins/kong-service-manager-backend",
-    "registryReference": "quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager-backend@sha256:cbcd2d74457ba532008706b6ce79a459a3c2d487234ee921aba36963d7bab792",
+    "registryReference": "quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager-backend@sha256:908771cff944670fb971924abcfadd0ff74ce4cd0c5cedf3bc4c561d02afc34a",
     "support": "community",
-    "io.backstage.dynamic-packages": "W3sidmVlY29kZS1wbGF0Zm9ybS1iYWNrc3RhZ2UtcGx1Z2luLWtvbmctc2VydmljZS1tYW5hZ2VyLWJhY2tlbmQiOnsibmFtZSI6IkB2ZWVjb2RlLXBsYXRmb3JtL2JhY2tzdGFnZS1wbHVnaW4ta29uZy1zZXJ2aWNlLW1hbmFnZXItYmFja2VuZC1keW5hbWljIiwidmVyc2lvbiI6IjEuNi4wIiwiYmFja3N0YWdlIjp7InJvbGUiOiJiYWNrZW5kLXBsdWdpbiIsInBsdWdpbklkIjoia29uZy1zZXJ2aWNlLW1hbmFnZXItYmFja2VuZCIsInBsdWdpblBhY2thZ2VzIjpbIkB2ZWVjb2RlLXBsYXRmb3JtL2JhY2tzdGFnZS1wbHVnaW4ta29uZy1zZXJ2aWNlLW1hbmFnZXItYmFja2VuZCJdLCJzdXBwb3J0ZWQtdmVyc2lvbnMiOiIxLjU0LjkifSwibGljZW5zZSI6IkFwYWNoZS0yLjAifX1d",
-    "imageTag": "bs_1.54.9__1.6.0"
+    "io.backstage.dynamic-packages": "W3sidmVlY29kZS1wbGF0Zm9ybS1iYWNrc3RhZ2UtcGx1Z2luLWtvbmctc2VydmljZS1tYW5hZ2VyLWJhY2tlbmQiOnsibmFtZSI6IkB2ZWVjb2RlLXBsYXRmb3JtL2JhY2tzdGFnZS1wbHVnaW4ta29uZy1zZXJ2aWNlLW1hbmFnZXItYmFja2VuZC1keW5hbWljIiwidmVyc2lvbiI6IjEuNi4xIiwiYmFja3N0YWdlIjp7InJvbGUiOiJiYWNrZW5kLXBsdWdpbiIsInBsdWdpbklkIjoia29uZy1zZXJ2aWNlLW1hbmFnZXItYmFja2VuZCIsInBsdWdpblBhY2thZ2VzIjpbIkB2ZWVjb2RlLXBsYXRmb3JtL2JhY2tzdGFnZS1wbHVnaW4ta29uZy1zZXJ2aWNlLW1hbmFnZXItYmFja2VuZCJdLCJzdXBwb3J0ZWQtdmVyc2lvbnMiOiIxLjU0LjkifSwibGljZW5zZSI6IkFwYWNoZS0yLjAifX1d",
+    "imageTag": "bs_1.54.9__1.6.1"
   },
   "veecode-platform-backstage-plugin-scaffolder-field-catalog-prefill": {
     "workspacePath": "scaffolder-fields/plugins/scaffolder-field-catalog-prefill",

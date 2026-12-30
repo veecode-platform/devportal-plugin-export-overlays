@@ -12,9 +12,9 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/backstage-plugin-kong-service-manager-backend"
-  # Tag: bs_1.54.9__1.6.0
-  dynamicArtifact: "oci://quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager-backend@sha256:cbcd2d74457ba532008706b6ce79a459a3c2d487234ee921aba36963d7bab792"
-  version: 1.6.0
+  # Tag: bs_1.54.9__1.6.1
+  dynamicArtifact: "oci://quay.io/veecode/veecode-platform-backstage-plugin-kong-service-manager-backend@sha256:908771cff944670fb971924abcfadd0ff74ce4cd0c5cedf3bc4c561d02afc34a"
+  version: 1.6.1
   backstage:
     role: backend-plugin
     supportedVersions: 1.54.9

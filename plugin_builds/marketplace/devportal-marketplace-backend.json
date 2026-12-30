@@ -1,9 +1,9 @@
 {
   "devportal-marketplace-backend": {
     "workspacePath": "marketplace/plugins/devportal-marketplace-backend",
-    "registryReference": "quay.io/veecode/devportal-marketplace-backend:bs_1.54.9__0.4.0",
-    "digest": "sha256:859907822a9f1c92d74c983680cc1747029b46463aaa5b58eb585dd266f0c9dc",
+    "registryReference": "quay.io/veecode/devportal-marketplace-backend:bs_1.54.9__0.4.1",
+    "digest": "sha256:5f85da48a6652fac227509f903be808915072a7f25d5eb07c8aa2730cbf1cff5",
     "support": "community",
-    "io.backstage.dynamic-packages": "W3siZGV2cG9ydGFsLW1hcmtldHBsYWNlLWJhY2tlbmQiOnsibmFtZSI6ImRldnBvcnRhbC1tYXJrZXRwbGFjZS1iYWNrZW5kLWR5bmFtaWMiLCJ2ZXJzaW9uIjoiMC40LjAiLCJiYWNrc3RhZ2UiOnsicm9sZSI6ImJhY2tlbmQtcGx1Z2luIiwicGx1Z2luSWQiOiJleHRlbnNpb25zIiwicGx1Z2luUGFja2FnZXMiOlsiZGV2cG9ydGFsLW1hcmtldHBsYWNlLWJhY2tlbmQiXSwic3VwcG9ydGVkLXZlcnNpb25zIjoiMS41NC45In0sImxpY2Vuc2UiOiJBcGFjaGUtMi4wIn19XQ=="
+    "io.backstage.dynamic-packages": "W3siZGV2cG9ydGFsLW1hcmtldHBsYWNlLWJhY2tlbmQiOnsibmFtZSI6ImRldnBvcnRhbC1tYXJrZXRwbGFjZS1iYWNrZW5kLWR5bmFtaWMiLCJ2ZXJzaW9uIjoiMC40LjEiLCJiYWNrc3RhZ2UiOnsicm9sZSI6ImJhY2tlbmQtcGx1Z2luIiwicGx1Z2luSWQiOiJleHRlbnNpb25zIiwicGx1Z2luUGFja2FnZXMiOlsiZGV2cG9ydGFsLW1hcmtldHBsYWNlLWJhY2tlbmQiXSwic3VwcG9ydGVkLXZlcnNpb25zIjoiMS41NC45In0sImxpY2Vuc2UiOiJBcGFjaGUtMi4wIn19XQ=="
   }
 }
