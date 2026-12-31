@@ -16,30 +16,19 @@ spec:
   version: 0.3.0
   appConfigExamples:
     - title: Default configuration
+      # The page owns /adoption-insights and shows Red Hat's Adoption Insights
+      # page in its Adoption tab. When that plugin is enabled too, attach its page
+      # to the tab in the app-config of the portal:
+      #   app:
+      #     extensions:
+      #       - page:adoption-insights:
+      #           attachTo:
+      #             id: page:platform-value
+      #             input: adoption
       content:
-        # The page owns /adoption-insights and shows Red Hat's Adoption Insights
-        # page in its Adoption tab. Register Adoption Insights' own route at
-        # /_embedded/adoption-insights, without a menu item, and keep its
-        # appIcons entry, which provides adoptionInsightsIcon.
         i18n:
           locales: [en, pt]
           defaultLocale: en
-        dynamicPlugins:
-          frontend:
-            veecode-platform.backstage-plugin-platform-value:
-              translationResources:
-                - importName: platformValueTranslations
-                  ref: platformValueTranslationRef
-              dynamicRoutes:
-                - path: /adoption-insights
-                  importName: PlatformValuePage
-                  menuItem:
-                    icon: adoptionInsightsIcon
-                    text: Adoption Insights
-              menuItems:
-                adoption-insights:
-                  parent: default.admin
-                  icon: adoptionInsightsIcon
   backstage:
     role: frontend-plugin
     supportedVersions: 1.54.9

@@ -18,27 +18,7 @@ spec:
   packageName: "@veecode-platform/backstage-plugin-about"
   dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-about:bs_1.54.9-4.0.0-rc.7__1.4.0
   version: 1.4.0
-  appConfigExamples:
-    - title: Default configuration
-      content:
-        dynamicPlugins:
-          frontend:
-            veecode-platform.backstage-plugin-about:
-              appIcons:
-                - name: aboutIcon
-                  importName: AboutIcon
-              dynamicRoutes:
-                - path: /about
-                  importName: AboutPage
-                  menuItem:
-                    icon: aboutIcon
-                    text: About
-                    enabled: true
-              menuItems:
-                about:
-                  parent: default.admin
-                  title: About
-                  icon: aboutIcon
+  appConfigNotRequired: true
   backstage:
     role: frontend-plugin
     supportedVersions: 1.54.9

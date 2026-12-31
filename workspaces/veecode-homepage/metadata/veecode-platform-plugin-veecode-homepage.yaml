@@ -19,29 +19,7 @@ spec:
   packageName: "@veecode-platform/plugin-veecode-homepage"
   dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-veecode-homepage:bs_1.54.9-4.0.0-rc.7__1.3.0
   version: 1.3.0
-  appConfigExamples:
-    - title: Default configuration
-      content:
-        dynamicPlugins:
-          frontend:
-            veecode-platform.plugin-veecode-homepage:
-              translationResources:
-                - importName: homepageTranslations
-                  ref: homepageTranslationRef
-              dynamicRoutes:
-                - path: /
-                  importName: VeecodeHomepagePage
-                  config:
-                    props:
-                      width: 1500
-                      height: 800
-              # Visit recorder. The v3 shell mounts no VisitListener of its
-              # own — it only consumes this mount point — so without this
-              # entry visitsApi.save() is never called and the
-              # "Recently/Top visited" cards stay empty.
-              mountPoints:
-                - mountPoint: application/listener
-                  importName: VisitListener
+  appConfigNotRequired: true
   backstage:
     role: frontend-plugin
     supportedVersions: 1.54.9

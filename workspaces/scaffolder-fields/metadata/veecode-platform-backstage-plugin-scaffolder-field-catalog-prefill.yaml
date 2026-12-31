@@ -16,17 +16,7 @@ spec:
   packageName: "@veecode-platform/backstage-plugin-scaffolder-field-catalog-prefill"
   dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-scaffolder-field-catalog-prefill:bs_1.54.9-4.0.0-rc.7__0.1.0
   version: 0.1.0
-  appConfigExamples:
-    - title: Default configuration
-      content:
-        dynamicPlugins:
-          frontend:
-            veecode-platform.backstage-plugin-scaffolder-field-catalog-prefill:
-              scaffolderFieldExtensions:
-                - importName: CatalogEntityPrefillExtension
-              translationResources:
-                - importName: catalogEntityPrefillTranslations
-                  ref: catalogEntityPrefillTranslationRef
+  appConfigNotRequired: true
   backstage:
     role: frontend-plugin
     supportedVersions: 1.54.9
