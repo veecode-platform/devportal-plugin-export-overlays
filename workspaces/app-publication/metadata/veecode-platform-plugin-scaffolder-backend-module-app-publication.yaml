@@ -12,7 +12,7 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/plugin-scaffolder-backend-module-app-publication"
-  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-scaffolder-backend-module-app-publication:bs_1.54.9-4.0.0-rc.7__0.4.0
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-scaffolder-backend-module-app-publication:bs_1.54.9-4.0.0-rc.8__0.4.0
   version: 0.4.0
   appConfigExamples:
     - title: Default configuration

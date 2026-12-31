@@ -12,7 +12,7 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/plugin-aws-cost-insights"
-  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-aws-cost-insights:bs_1.54.9-4.0.0-rc.7__0.12.0
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-aws-cost-insights:bs_1.54.9-4.0.0-rc.8__0.12.0
   version: 0.12.0
   backstage:
     role: frontend-plugin

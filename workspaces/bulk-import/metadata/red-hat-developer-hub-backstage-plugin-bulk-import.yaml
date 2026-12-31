@@ -14,7 +14,7 @@ metadata:
   tags: []
 spec:
   packageName: '@red-hat-developer-hub/backstage-plugin-bulk-import'
-  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-bulk-import:bs_1.54.9-4.0.0-rc.7__9.1.1
+  dynamicArtifact: oci://quay.io/veecode/red-hat-developer-hub-backstage-plugin-bulk-import:bs_1.54.9-4.0.0-rc.8__9.1.1
   version: 9.1.1
   backstage:
     role: frontend-plugin

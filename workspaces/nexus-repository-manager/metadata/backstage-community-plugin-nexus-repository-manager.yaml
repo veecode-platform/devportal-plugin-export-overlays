@@ -14,7 +14,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage-community/plugin-nexus-repository-manager"
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-nexus-repository-manager:bs_1.54.9-4.0.0-rc.7__1.27.4
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-nexus-repository-manager:bs_1.54.9-4.0.0-rc.8__1.27.4
   version: 1.27.4
   backstage:
     role: frontend-plugin
