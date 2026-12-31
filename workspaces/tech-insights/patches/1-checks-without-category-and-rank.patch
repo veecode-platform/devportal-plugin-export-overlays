@@ -1,0 +1,145 @@
+# Maturity: name the area and the progress of checks that have no category and
+# no rank, instead of "undefined Max rank!".
+# Remove when source.json advances past a ref that handles these checks.
+#
+diff --git a/plugins/tech-insights-maturity/src/api/ScoringDataFormatter.ts b/plugins/tech-insights-maturity/src/api/ScoringDataFormatter.ts
+index 729479e..567dd1c 100644
+--- a/plugins/tech-insights-maturity/src/api/ScoringDataFormatter.ts
++++ b/plugins/tech-insights-maturity/src/api/ScoringDataFormatter.ts
+@@ -145,8 +145,10 @@ export class ScoringDataFormatter {
+     } = {};
+ 
+     results.forEach(checkResult => {
+-      checksByCategory[checkResult.check.metadata.category] ??= [];
+-      checksByCategory[checkResult.check.metadata.category].push(checkResult);
++      // A check from the app-config may have no maturity metadata
++      const category = checkResult.check.metadata.category ?? 'Uncategorized';
++      checksByCategory[category] ??= [];
++      checksByCategory[category].push(checkResult);
+     });
+ 
+     return checksByCategory;
+diff --git a/plugins/tech-insights-maturity/src/components/MaturitySummaryTable/MaturitySummaryTable.tsx b/plugins/tech-insights-maturity/src/components/MaturitySummaryTable/MaturitySummaryTable.tsx
+index 90a4383..7f39b9b 100644
+--- a/plugins/tech-insights-maturity/src/components/MaturitySummaryTable/MaturitySummaryTable.tsx
++++ b/plugins/tech-insights-maturity/src/components/MaturitySummaryTable/MaturitySummaryTable.tsx
+@@ -30,7 +30,11 @@ import { Circle, Line } from 'rc-progress';
+ 
+ import useAsyncRetry from 'react-use/lib/useAsync';
+ import { maturityApiRef } from '../../api';
+-import { getNextRankColor, pluralize } from '../../helpers/utils';
++import {
++  getMaxRankCaption,
++  getNextRankColor,
++  pluralize,
++} from '../../helpers/utils';
+ import { MaturityLink } from '../../helpers/MaturityLink';
+ import { MaturityRankIcon } from '../MaturityRankIcon';
+ import { MaturityRankChip } from '../MaturityRankChip';
+@@ -81,8 +85,9 @@ const NextRankCell = ({
+     rankProgress.totalChecks,
+   )} completed)`;
+ 
+-  const progressCaption = isMaxRank ? 'Max rank!' : taskCaption;
+-  const progressTooltip = isMaxRank ? 'Max rank!' : taskTooltip;
++  const maxRankCaption = getMaxRankCaption(maxRank);
++  const progressCaption = isMaxRank ? maxRankCaption : taskCaption;
++  const progressTooltip = isMaxRank ? maxRankCaption : taskTooltip;
+ 
+   return (
+     <Tooltip title={progressTooltip} arrow>
+diff --git a/plugins/tech-insights-maturity/src/helpers/AreaProgress.test.tsx b/plugins/tech-insights-maturity/src/helpers/AreaProgress.test.tsx
+new file mode 100644
+index 0000000..bbbf57d
+--- /dev/null
++++ b/plugins/tech-insights-maturity/src/helpers/AreaProgress.test.tsx
+@@ -0,0 +1,52 @@
++/*
++ * Copyright 2025 The Backstage Authors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++import { render, screen } from '@testing-library/react';
++import { MaturityCheckResult } from '@backstage-community/plugin-tech-insights-maturity-common';
++import { ScoringDataFormatter } from '../api/ScoringDataFormatter';
++import { productOwnershipCheckResult } from '../api/testData';
++import { AreaProgress } from './AreaProgress';
++
++const show = (check: MaturityCheckResult) => {
++  const { areaSummaries } = new ScoringDataFormatter().getMaturitySummary([
++    check,
++  ]);
++  render(<AreaProgress areaSummary={areaSummaries[0]} />);
++};
++
++describe('<AreaProgress />', () => {
++  it('names the area and the maximum rank of a ranked check', () => {
++    show(productOwnershipCheckResult);
++
++    expect(screen.getByText('Ownership')).toBeInTheDocument();
++    expect(screen.getByText('Max rank!')).toBeInTheDocument();
++  });
++
++  it.each([true, false])(
++    'does not claim a rank for a check without category and rank (result %s)',
++    result => {
++      show({
++        ...productOwnershipCheckResult,
++        result,
++        check: { ...productOwnershipCheckResult.check, metadata: {} as any },
++      });
++
++      expect(screen.queryByText('undefined')).not.toBeInTheDocument();
++      expect(screen.queryByText('Max rank!')).not.toBeInTheDocument();
++      expect(screen.getByText('Uncategorized')).toBeInTheDocument();
++      expect(screen.getByText('No ranked checks')).toBeInTheDocument();
++    },
++  );
++});
+diff --git a/plugins/tech-insights-maturity/src/helpers/AreaProgress.tsx b/plugins/tech-insights-maturity/src/helpers/AreaProgress.tsx
+index 84b5e74..280860a 100644
+--- a/plugins/tech-insights-maturity/src/helpers/AreaProgress.tsx
++++ b/plugins/tech-insights-maturity/src/helpers/AreaProgress.tsx
+@@ -23,7 +23,7 @@ import LinearProgress from '@mui/material/LinearProgress';
+ import Stack from '@mui/material/Stack';
+ import Tooltip from '@mui/material/Tooltip';
+ import { Line } from 'rc-progress';
+-import { getNextRankColor, pluralize } from './utils';
++import { getMaxRankCaption, getNextRankColor, pluralize } from './utils';
+ import { MaturityRankIcon } from '../components/MaturityRankIcon';
+ 
+ type Props = {
+@@ -39,7 +39,7 @@ export const AreaProgress = ({ areaSummary, variant }: Props) => {
+   if (progress) {
+     const nextRankName = isMaxRank ? Rank[maxRank] : Rank[rank + 1];
+     const progressCaption = isMaxRank
+-      ? 'Max rank!'
++      ? getMaxRankCaption(maxRank)
+       : `${rankProgress.percentage}% to ${nextRankName}`;
+ 
+     const remainingRankTasks =
+diff --git a/plugins/tech-insights-maturity/src/helpers/utils.ts b/plugins/tech-insights-maturity/src/helpers/utils.ts
+index 99363ae..7cd078b 100644
+--- a/plugins/tech-insights-maturity/src/helpers/utils.ts
++++ b/plugins/tech-insights-maturity/src/helpers/utils.ts
+@@ -54,6 +54,10 @@ export const getNextRankColor = (rank: Rank, maxRank: Rank) => {
+   return getRankColor(rank + 1);
+ };
+ 
++/** With no check above Stone, there is no rank to reach */
++export const getMaxRankCaption = (maxRank: Rank) =>
++  maxRank === Rank.Stone ? 'No ranked checks' : 'Max rank!';
++
+ export const pluralize = (count: number) => {
+   if (count === 1) {
+     return '';
