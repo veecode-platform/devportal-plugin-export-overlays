@@ -1,0 +1,158 @@
+# Deployment Summary: say that Argo CD could not be reached, instead of a blank tab.
+# Remove when source.json advances past a ref that shows the error.
+#
+diff --git a/plugins/argocd/src/components/DeploymentSummary/DeploymentSummary.tsx b/plugins/argocd/src/components/DeploymentSummary/DeploymentSummary.tsx
+index 9bc6ed6..53b1604 100644
+--- a/plugins/argocd/src/components/DeploymentSummary/DeploymentSummary.tsx
++++ b/plugins/argocd/src/components/DeploymentSummary/DeploymentSummary.tsx
+@@ -15,7 +15,11 @@
+  */
+ import { useMemo, type ReactNode } from 'react';
+ 
+-import { Table, TableColumn } from '@backstage/core-components';
++import {
++  ResponseErrorPanel,
++  Table,
++  TableColumn,
++} from '@backstage/core-components';
+ import { useEntity } from '@backstage/plugin-catalog-react';
+ 
+ import IconButton from '@mui/material/IconButton';
+@@ -275,7 +279,20 @@ const DeploymentSummary = ({
+     [columns, showInstance, showServer],
+   );
+ 
+-  return !error && hasArgocdViewAccess ? (
++  if (!hasArgocdViewAccess) {
++    return null;
++  }
++
++  if (error) {
++    return (
++      <ResponseErrorPanel
++        title={t('deploymentSummary.deploymentSummary.loadError')}
++        error={error}
++      />
++    );
++  }
++
++  return (
+     <Table
+       title={tableTitle}
+       options={{
+@@ -288,6 +305,6 @@ const DeploymentSummary = ({
+       data={apps}
+       columns={visibleColumns}
+     />
+-  ) : null;
++  );
+ };
+ export default DeploymentSummary;
+diff --git a/plugins/argocd/src/components/DeploymentSummary/__tests__/DeploymentSummary.test.tsx b/plugins/argocd/src/components/DeploymentSummary/__tests__/DeploymentSummary.test.tsx
+index b34a4d7..35ebf4f 100644
+--- a/plugins/argocd/src/components/DeploymentSummary/__tests__/DeploymentSummary.test.tsx
++++ b/plugins/argocd/src/components/DeploymentSummary/__tests__/DeploymentSummary.test.tsx
+@@ -116,7 +116,7 @@ describe('DeploymentSummary', () => {
+     });
+   });
+ 
+-  test('should not render deployment summary table incase of error', async () => {
++  test('should say that Argo CD could not be reached incase of error', async () => {
+     (useApplications as any).mockReturnValue({
+       apps: [],
+       loading: false,
+@@ -125,9 +125,13 @@ describe('DeploymentSummary', () => {
+ 
+     await renderInTestApp(<DeploymentSummary />);
+ 
+-    await waitFor(() => {
+-      expect(screen.queryByText('Deployment summary')).not.toBeInTheDocument();
+-    });
++    expect(
++      await screen.findByText(/Could not get the applications from Argo CD/),
++    ).toBeInTheDocument();
++    expect(
++      screen.getAllByText(/500: Internal server error/).length,
++    ).toBeGreaterThan(0);
++    expect(screen.queryByText('Deployment Summary')).not.toBeInTheDocument();
+   });
+ 
+   test('should render deployment summary', async () => {
+diff --git a/plugins/argocd/src/translations/de.ts b/plugins/argocd/src/translations/de.ts
+index 82051c4..8ae7e56 100644
+--- a/plugins/argocd/src/translations/de.ts
++++ b/plugins/argocd/src/translations/de.ts
+@@ -176,6 +176,8 @@ const argocdTranslationDe = createTranslationMessages({
+     'deploymentLifecycle.deploymentLifecycleDrawer.instanceDefaultValue':
+       'Standard',
+     'deploymentSummary.deploymentSummary.tableTitle': 'Deployment-Übersicht',
++    'deploymentSummary.deploymentSummary.loadError':
++      'Die Anwendungen konnten nicht von Argo CD abgerufen werden. Prüfen Sie, ob der Argo CD-Server erreichbar ist.',
+     'deploymentSummary.deploymentSummary.columns.application': 'Anwendung',
+     'deploymentSummary.deploymentSummary.columns.namespace': 'Namespace',
+     'deploymentSummary.deploymentSummary.columns.instance': 'Instanz',
+diff --git a/plugins/argocd/src/translations/es.ts b/plugins/argocd/src/translations/es.ts
+index ea0b555..581f0ef 100644
+--- a/plugins/argocd/src/translations/es.ts
++++ b/plugins/argocd/src/translations/es.ts
+@@ -181,6 +181,8 @@ const argocdTranslationEs = createTranslationMessages({
+       'predeterminado',
+     'deploymentSummary.deploymentSummary.tableTitle':
+       'Resumen de implementación',
++    'deploymentSummary.deploymentSummary.loadError':
++      'No se pudieron obtener las aplicaciones de Argo CD. Compruebe que se puede acceder al servidor de Argo CD.',
+     'deploymentSummary.deploymentSummary.columns.application': 'Aplicación',
+     'deploymentSummary.deploymentSummary.columns.namespace':
+       'Espacio de nombres',
+diff --git a/plugins/argocd/src/translations/fr.ts b/plugins/argocd/src/translations/fr.ts
+index da111aa..3de41f5 100644
+--- a/plugins/argocd/src/translations/fr.ts
++++ b/plugins/argocd/src/translations/fr.ts
+@@ -177,6 +177,8 @@ const argocdTranslationFr = createTranslationMessages({
+     'deploymentLifecycle.deploymentLifecycleDrawer.instanceDefaultValue':
+       'par défaut',
+     'deploymentSummary.deploymentSummary.tableTitle': 'Résumé du déploiement',
++    'deploymentSummary.deploymentSummary.loadError':
++      'Impossible de récupérer les applications depuis Argo CD. Vérifiez que le serveur Argo CD est accessible.',
+     'deploymentSummary.deploymentSummary.columns.application': 'Application',
+     'deploymentSummary.deploymentSummary.columns.namespace': 'Espace de noms',
+     'deploymentSummary.deploymentSummary.columns.instance': 'Exemple',
+diff --git a/plugins/argocd/src/translations/it.ts b/plugins/argocd/src/translations/it.ts
+index 418f741..be1fca2 100644
+--- a/plugins/argocd/src/translations/it.ts
++++ b/plugins/argocd/src/translations/it.ts
+@@ -178,6 +178,8 @@ const argocdTranslationIt = createTranslationMessages({
+       'predefinito',
+     'deploymentSummary.deploymentSummary.tableTitle':
+       'Riepilogo del deployment',
++    'deploymentSummary.deploymentSummary.loadError':
++      'Impossibile ottenere le applicazioni da Argo CD. Verificare che il server Argo CD sia raggiungibile.',
+     'deploymentSummary.deploymentSummary.columns.application': 'Applicazione',
+     'deploymentSummary.deploymentSummary.columns.namespace': 'Namespace',
+     'deploymentSummary.deploymentSummary.columns.instance': 'Instanza',
+diff --git a/plugins/argocd/src/translations/ja.ts b/plugins/argocd/src/translations/ja.ts
+index 0c5fd46..8bba3ee 100644
+--- a/plugins/argocd/src/translations/ja.ts
++++ b/plugins/argocd/src/translations/ja.ts
+@@ -177,6 +177,8 @@ const argocdTranslationJa = createTranslationMessages({
+     'deploymentLifecycle.deploymentLifecycleDrawer.instanceDefaultValue':
+       'デフォルト',
+     'deploymentSummary.deploymentSummary.tableTitle': 'デプロイメント概要',
++    'deploymentSummary.deploymentSummary.loadError':
++      'Argo CD からアプリケーションを取得できませんでした。Argo CD サーバーに接続できることを確認してください。',
+     'deploymentSummary.deploymentSummary.columns.application':
+       'アプリケーション',
+     'deploymentSummary.deploymentSummary.columns.namespace': 'Namespace',
+diff --git a/plugins/argocd/src/translations/ref.ts b/plugins/argocd/src/translations/ref.ts
+index 5a2bad7..1154f85 100644
+--- a/plugins/argocd/src/translations/ref.ts
++++ b/plugins/argocd/src/translations/ref.ts
+@@ -195,6 +195,8 @@ export const argocdMessages = {
+   deploymentSummary: {
+     deploymentSummary: {
+       tableTitle: 'Deployment Summary',
++      loadError:
++        'Could not get the applications from Argo CD. Check that the Argo CD server is reachable.',
+       columns: {
+         application: 'Application',
+         namespace: 'Namespace',
