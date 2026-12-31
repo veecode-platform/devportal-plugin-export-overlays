@@ -43,6 +43,9 @@ spec:
     Plugins often need additional configuration to work correctly - particularly those that integrate with other
     systems. See the original source code repository, the software vendor, or the [VeeCode DevPortal documentation](https://docs.platform.vee.codes/devportal/plugins/adding/)
 
+    The Kubernetes plugin is optional. The Deployment Lifecycle tab reads the Argo Rollouts from it. Without it, the tab
+    opens and shows no rollouts.
+
   highlights:
     - Visual overview of the application's status
     - Deployment details

@@ -1,0 +1,144 @@
+# Deployment Lifecycle: open without the Kubernetes plugin, with no rollouts.
+# Remove when source.json advances past a ref where that plugin is optional.
+#
+diff --git a/plugins/argocd/src/components/DeploymentLifeCycle/sidebar/rollouts/RolloutContext.tsx b/plugins/argocd/src/components/DeploymentLifeCycle/sidebar/rollouts/RolloutContext.tsx
+index 1347bbd..71eb4cf 100644
+--- a/plugins/argocd/src/components/DeploymentLifeCycle/sidebar/rollouts/RolloutContext.tsx
++++ b/plugins/argocd/src/components/DeploymentLifeCycle/sidebar/rollouts/RolloutContext.tsx
+@@ -17,6 +17,9 @@ import type { FC } from 'react';
+ 
+ import { useContext, createContext, ReactNode } from 'react';
+ 
++import { useApiHolder } from '@backstage/core-plugin-api';
++import { kubernetesApiRef } from '@backstage/plugin-kubernetes-react';
++
+ import { useArgocdRollouts } from '../../../../hooks/useArgoRollouts';
+ import { Application } from '@backstage-community/plugin-argocd-common';
+ import { RolloutUI } from '../../../../types/revision';
+@@ -32,10 +35,15 @@ export const ArgoResourcesContext = createContext<ArgoResourcesContextProps>(
+   undefined as any,
+ );
+ 
+-export const ArgoResourcesProvider: FC<{
++interface ArgoResourcesProviderProps {
+   application: Application | undefined;
+   children: ReactNode;
+-}> = ({ application, children }) => {
++}
++
++const KubernetesArgoResourcesProvider: FC<ArgoResourcesProviderProps> = ({
++  application,
++  children,
++}) => {
+   const argoResources = useArgocdRollouts();
+   const applicationName = application?.metadata?.name;
+   const rollouts = getRolloutUIResources(argoResources, applicationName);
+@@ -52,6 +60,29 @@ export const ArgoResourcesProvider: FC<{
+   );
+ };
+ 
++const noArgoResources: ArgoResourcesContextProps = {
++  rollouts: [],
++  argoResources: { pods: [], replicasets: [], rollouts: [], analysisruns: [] },
++};
++
++export const ArgoResourcesProvider: FC<ArgoResourcesProviderProps> = ({
++  application,
++  children,
++}) => {
++  // Only the rollouts come from the Kubernetes plugin, which is optional
++  const hasKubernetes = Boolean(useApiHolder().get(kubernetesApiRef));
++
++  return hasKubernetes ? (
++    <KubernetesArgoResourcesProvider application={application}>
++      {children}
++    </KubernetesArgoResourcesProvider>
++  ) : (
++    <ArgoResourcesContext.Provider value={noArgoResources}>
++      {children}
++    </ArgoResourcesContext.Provider>
++  );
++};
++
+ export const useArgoResources = () => {
+   const context = useContext(ArgoResourcesContext);
+   if (!context) {
+diff --git a/plugins/argocd/src/components/DeploymentLifeCycle/sidebar/rollouts/__tests__/RolloutContext.test.tsx b/plugins/argocd/src/components/DeploymentLifeCycle/sidebar/rollouts/__tests__/RolloutContext.test.tsx
+index 95efd17..2370fc7 100644
+--- a/plugins/argocd/src/components/DeploymentLifeCycle/sidebar/rollouts/__tests__/RolloutContext.test.tsx
++++ b/plugins/argocd/src/components/DeploymentLifeCycle/sidebar/rollouts/__tests__/RolloutContext.test.tsx
+@@ -15,6 +15,8 @@
+  */
+ import type { ReactNode } from 'react';
+ 
++import { kubernetesApiRef } from '@backstage/plugin-kubernetes-react';
++import { TestApiProvider } from '@backstage/test-utils';
+ import { render, screen, renderHook } from '@testing-library/react';
+ 
+ import {
+@@ -48,9 +50,11 @@ describe('ArgoResourcesProvider', () => {
+ 
+   it('should provide rollouts to the context', () => {
+     render(
+-      <ArgoResourcesProvider application={mockQuarkusApplication}>
+-        <MockComponent />
+-      </ArgoResourcesProvider>,
++      <TestApiProvider apis={[[kubernetesApiRef, {}]]}>
++        <ArgoResourcesProvider application={mockQuarkusApplication}>
++          <MockComponent />
++        </ArgoResourcesProvider>
++      </TestApiProvider>,
+     );
+ 
+     expect(screen.getByTestId('rollouts').textContent).toBe('2');
+diff --git a/plugins/argocd/src/components/DeploymentLifeCycle/sidebar/rollouts/__tests__/RolloutContextWithoutKubernetes.test.tsx b/plugins/argocd/src/components/DeploymentLifeCycle/sidebar/rollouts/__tests__/RolloutContextWithoutKubernetes.test.tsx
+new file mode 100644
+index 0000000..2bf8ad0
+--- /dev/null
++++ b/plugins/argocd/src/components/DeploymentLifeCycle/sidebar/rollouts/__tests__/RolloutContextWithoutKubernetes.test.tsx
+@@ -0,0 +1,45 @@
++/*
++ * Copyright 2025 The Backstage Authors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++import { TestApiProvider } from '@backstage/test-utils';
++import { render, screen } from '@testing-library/react';
++
++import {
++  mockEntity,
++  mockQuarkusApplication,
++} from '../../../../../../dev/__data__';
++import { ArgoResourcesProvider, useArgoResources } from '../RolloutContext';
++
++jest.mock('@backstage/plugin-catalog-react', () => ({
++  useEntity: () => ({ entity: mockEntity }),
++}));
++
++const Rollouts = () => (
++  <div data-testid="rollouts">{useArgoResources().rollouts.length}</div>
++);
++
++describe('ArgoResourcesProvider without the Kubernetes plugin', () => {
++  it('should render its children with no rollouts', () => {
++    render(
++      <TestApiProvider apis={[]}>
++        <ArgoResourcesProvider application={mockQuarkusApplication}>
++          <Rollouts />
++        </ArgoResourcesProvider>
++      </TestApiProvider>,
++    );
++
++    expect(screen.getByTestId('rollouts').textContent).toBe('0');
++  });
++});
