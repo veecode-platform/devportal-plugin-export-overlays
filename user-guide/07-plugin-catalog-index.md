@@ -134,7 +134,7 @@ ADR-015, "Factory plugins ship enabled in the plugin catalog index", is a propos
 
 **veecode-theme** (workspace `veecode-theme`) was out until 4.0.0-rc.1 (ADR-015, D5). From 4.0.0-rc.2 on, with its port to the new frontend system, it is listed under `packages.disabled`: offered, not enabled. The RHDH dynamic home page is listed under `packages.disabled`, so it is offered but not enabled.
 
-**`vertigo-theme` stays in, on purpose**: it looks structurally identical to `veecode-theme` (a tenant-specific baked theme plugin), but the vertigo tenant's production stack resolves `vertigo-platform-plugin-vertigo-theme` via `{{inherit}}` against this DPDY today (`values-fork.yaml.tpl`, helm rev 26, live) — excluding it would break theme version resolution in that tenant's production. Confirmed with the repo owner; not an oversight.
+**`vertigo-theme` stays in, on purpose**: it looks structurally identical to `veecode-theme` (a tenant-specific baked theme plugin), but a deployment resolves `vertigo-platform-plugin-vertigo-theme` via `{{inherit}}` against this DPDY — excluding it would break theme version resolution there. This is not an oversight.
 
 ---
 
