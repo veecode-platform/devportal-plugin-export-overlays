@@ -4,6 +4,7 @@
 
 The versioned `bs_1.53.0` plugin line was republished after repairing the five
 remaining RC1 boot failures, then measured across all 96 packages by Drydock.
+The Drydock runs, pull requests and evidence cited here are not public.
 The hardened run has zero runtime crashes and zero boot failures. One known
 install incompatibility remains: `rhdh-bsp-extensions-backend` duplicates the
 `marketplace` plugin ID already compiled into `veecode/devportal:2.3.0-rc.1`.
@@ -15,11 +16,11 @@ promotion or an all-pass claim.
 
 | Package | Metadata/config repair | Landing |
 | --- | --- | --- |
-| Analytics Segment | supply a boolean dummy for `SEGMENT_TEST_MODE` | Drydock [PR #14](https://github.com/veecode-platform/veecode-drydock/pull/14) |
-| GitHub Workflows backend | supply a numeric dummy for `GITHUB_APP_ID` | Drydock [PR #14](https://github.com/veecode-platform/veecode-drydock/pull/14) |
+| Analytics Segment | supply a boolean dummy for `SEGMENT_TEST_MODE` | Drydock PR #14 |
+| GitHub Workflows backend | supply a numeric dummy for `GITHUB_APP_ID` | Drydock PR #14 |
 | Jenkins backend | use the top-level Jenkins configuration supported by the RC1 image | overlays [PR #153](https://github.com/veecode-platform/devportal-plugin-export-overlays/pull/153) |
 | Grafana | move `grafana.domain` to the plugin schema root | overlays [PR #154](https://github.com/veecode-platform/devportal-plugin-export-overlays/pull/154) |
-| GitHub Discussions search backend | provide a valid repository URL dummy and its matching GitHub integration | Drydock [PR #15](https://github.com/veecode-platform/veecode-drydock/pull/15) and overlays [PR #154](https://github.com/veecode-platform/devportal-plugin-export-overlays/pull/154) |
+| GitHub Discussions search backend | provide a valid repository URL dummy and its matching GitHub integration | Drydock PR #15 and overlays [PR #154](https://github.com/veecode-platform/devportal-plugin-export-overlays/pull/154) |
 
 The first metadata landing merged as `4dcc560fe0115911efb17b1f8a8d3fa4444545bb`;
 its [publisher run 29887232605](https://github.com/veecode-platform/devportal-plugin-export-overlays/actions/runs/29887232605)
@@ -30,7 +31,7 @@ also completed 45/45 jobs successfully.
 
 ## Hardened fleet result
 
-[Drydock run 29888094741](https://github.com/veecode-platform/veecode-drydock/actions/runs/29888094741)
+Drydock run 29888094741
 checked out this repository at the exact final landing commit above and tested
 `veecode/devportal:2.3.0-rc.1` with the settled `bs_1.53.0` bundle tag.
 
@@ -46,8 +47,8 @@ checked out this repository at the exact final landing commit above and tested
 
 The permanent matrix, grouped nine-item worklist, exact run metadata, checksums
 and all 547 raw report files are retained in
-[Drydock evidence](https://github.com/veecode-platform/veecode-drydock/tree/main/evidence/fleet/29888094741).
-The evidence closure merged in [Drydock PR #16](https://github.com/veecode-platform/veecode-drydock/pull/16)
+Drydock evidence.
+The evidence closure merged in Drydock PR #16
 as `23731ffef2e9b347bb0fb4817143c89e812ac70a`.
 
 The remaining worklist contains eight evidence-coverage items and the one
