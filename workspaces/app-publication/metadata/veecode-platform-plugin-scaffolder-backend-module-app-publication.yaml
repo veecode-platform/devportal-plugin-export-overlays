@@ -12,8 +12,8 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/plugin-scaffolder-backend-module-app-publication"
-  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-scaffolder-backend-module-app-publication:bs_1.54.9-4.0.0-rc.7__0.1.8
-  version: 0.1.8
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-scaffolder-backend-module-app-publication:bs_1.54.9-4.0.0-rc.7__0.4.0
+  version: 0.4.0
   appConfigExamples:
     - title: Default configuration
       # get-app-status and wait-for-app-publication, two of the MCP tools, need

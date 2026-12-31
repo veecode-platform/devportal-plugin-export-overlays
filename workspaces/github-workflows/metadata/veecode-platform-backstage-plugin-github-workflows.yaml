@@ -12,7 +12,7 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/backstage-plugin-github-workflows"
-  dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-github-workflows:bs_1.54.9-4.0.0-rc.7__1.3.7
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-github-workflows:bs_1.54.9-4.0.0-rc.7__1.6.0
   nfs:
     entrypoint: ./alpha
     exposedModules:
@@ -36,7 +36,7 @@ spec:
       assertions:
         - type: text
           value: Workflows
-  version: 1.3.7
+  version: 1.6.0
   backstage:
     role: frontend-plugin
     supportedVersions: 1.54.9

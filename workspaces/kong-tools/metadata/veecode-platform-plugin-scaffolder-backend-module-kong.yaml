@@ -13,8 +13,8 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/plugin-scaffolder-backend-module-kong"
-  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-scaffolder-backend-module-kong:bs_1.54.9-4.0.0-rc.7__1.2.0
-  version: 1.2.0
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-plugin-scaffolder-backend-module-kong:bs_1.54.9-4.0.0-rc.7__1.4.0
+  version: 1.4.0
   backstage:
     role: backend-plugin-module
     supportedVersions: 1.54.9
