@@ -160,6 +160,7 @@ packages:
     - package: "@roadiehq/scaffolder-backend-module-aws"
     - package: "@roadiehq/scaffolder-backend-module-http-request"
     - package: "@roadiehq/scaffolder-backend-module-utils"
+    - package: "@veecode-platform/backstage-plugin-app-logs-backend"
     - package: "@veecode-platform/backstage-plugin-catalog-backend-module-ai-resources"
     - package: "@veecode-platform/backstage-plugin-github-workflows"
     - package: "@veecode-platform/backstage-plugin-github-workflows-backend"
