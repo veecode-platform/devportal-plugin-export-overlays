@@ -79,6 +79,7 @@ export const createScaffolderActions = (options: {
       scaffolderClient: options.scaffolderClient,
       auth: options.auth,
       discovery: options.discovery,
+      logger: options.logger,
     });
   }
 };
