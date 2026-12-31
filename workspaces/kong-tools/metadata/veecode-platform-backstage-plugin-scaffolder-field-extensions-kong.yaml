@@ -13,8 +13,8 @@ metadata:
   tags: []
 spec:
   packageName: "@veecode-platform/backstage-plugin-scaffolder-field-extensions-kong"
-  dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-scaffolder-field-extensions-kong:bs_1.54.9-4.0.0-rc.7__1.0.2
-  version: 1.0.2
+  dynamicArtifact: oci://quay.io/veecode/veecode-platform-backstage-plugin-scaffolder-field-extensions-kong:bs_1.54.9-4.0.0-rc.7__2.0.0
+  version: 2.0.0
   backstage:
     role: frontend-plugin
     supportedVersions: 1.54.9
