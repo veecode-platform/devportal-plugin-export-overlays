@@ -12,8 +12,8 @@ metadata:
   tags: []
 spec:
   packageName: "devportal-marketplace-backend"
-  dynamicArtifact: oci://quay.io/veecode/devportal-marketplace-backend:bs_1.54.9-4.0.0-rc.8__0.5.0
-  version: 0.5.0
+  dynamicArtifact: oci://quay.io/veecode/devportal-marketplace-backend:bs_1.54.9-4.0.0-rc.8__0.6.0
+  version: 0.6.0
   backstage:
     role: backend-plugin
     supportedVersions: 1.54.9
