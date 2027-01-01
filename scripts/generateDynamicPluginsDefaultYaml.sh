@@ -246,6 +246,17 @@ build_plugin_entry() {
        | with_entries(select(.value != null))' \
       "$meta_path")
   fi
+  # FORK PATCH: an example that repeats a key of another package stays in the
+  # catalog, for the Marketplace, and out of the default list. The installer
+  # refuses a key that two packages set to different values, so a portal that
+  # configures only the other package would not start.
+  if [[ "$(yq_raw '.metadata.annotations["veecode.com/example-in-default-list"] // ""' "$meta_path")" == "false" ]]; then
+    if [[ "${YQ_IS_MIKE_FARAH:-0}" -eq 1 ]]; then
+      entry=$(printf '%s\n' "$entry" | "$YQ_BIN" --unwrapScalar=false eval 'del(.pluginConfig)' -)
+    else
+      entry=$(printf '%s\n' "$entry" | "$YQ_BIN" "${YQ_YAML_OPT}" 'del(.pluginConfig)')
+    fi
+  fi
   # fix indenting so that the entire entry is precended by 2 spaces per line
   # shellcheck disable=SC2001
   entry=$(printf '%s\n' "$entry" | sed 's/^/  /')

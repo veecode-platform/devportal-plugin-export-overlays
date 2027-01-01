@@ -117,3 +117,14 @@ def test_generated_default_list_has_the_image_shipped_plugins_disabled(generated
         if r in generated_default_list and generated_default_list[r].get("disabled") is not True
     ]
     assert (missing, not_disabled) == ([], [])
+
+
+def test_generated_default_list_leaves_out_an_example_that_repeats_the_config_of_another_package(generated_default_list):
+    # The plugin installer refuses a key that two packages set to different values. With the example in the
+    # default list, a portal that enables the module and configures only the other package does not start.
+    for repository in (
+        "backstage-community-plugin-scaffolder-backend-module-jenkins",
+        "veecode-platform-plugin-scaffolder-backend-module-kong",
+    ):
+        assert "pluginConfig" not in generated_default_list[repository], repository
+    assert "pluginConfig" in generated_default_list["backstage-community-plugin-jenkins-backend"]

@@ -9,6 +9,7 @@ metadata:
     - url: https://github.com/veecode-platform/devportal-plugins
       title: Source Repository
   annotations:
+    veecode.com/example-in-default-list: "false"
     backstage.io/source-location: url:https://github.com/veecode-platform/devportal-plugins/tree/veecode/release-2.1/workspaces/kong-tools/plugins/scaffolder-backend-module-kong
   tags: []
 spec:
@@ -23,7 +24,16 @@ spec:
   lifecycle: active
   # Actions veecode:kong:deck:generate, :sync and :ping. They run the deck CLI, which the backend image must carry.
   # The sync and ping actions reach Kong through kongInstance, resolved from the kong.instances of the
-  # kong-service-manager backend: no configuration of their own.
-  appConfigNotRequired: true
+  # kong-service-manager backend. The example is the same as the one of that package, so that the two agree.
   partOf:
     - kong-tools
+  appConfigExamples:
+    - title: Default configuration
+      content:
+        kong:
+          instances:
+            - id: default
+              apiBaseUrl: http://kong-admin.kong.svc.cluster.local:8001
+              description: Kong Gateway (Admin API)
+              defaultTags:
+                - devportal-managed

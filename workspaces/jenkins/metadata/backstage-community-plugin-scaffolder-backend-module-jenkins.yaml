@@ -10,6 +10,7 @@ metadata:
     - title: Source Code
       url: https://github.com/backstage/community-plugins/tree/main/workspaces/jenkins/plugins/scaffolder-backend-module-jenkins
   annotations:
+    veecode.com/example-in-default-list: "false"
     backstage.io/source-location: url:https://github.com/backstage/community-plugins/tree/main/workspaces/jenkins/plugins/scaffolder-backend-module-jenkins
   tags:
     - software-templates
@@ -25,5 +26,10 @@ spec:
   lifecycle: active
   partOf:
     - jenkins
-  appConfigNotRequired: true
-  appConfigExamples: []
+  appConfigExamples:
+    - title: Default configuration
+      content:
+        jenkins:
+          baseUrl: ${JENKINS_URL}
+          username: ${JENKINS_USERNAME}
+          apiKey: ${JENKINS_TOKEN}
