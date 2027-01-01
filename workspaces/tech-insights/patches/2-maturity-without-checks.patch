@@ -1,0 +1,78 @@
+# Maturity: an entity without checks gets a message, and not the error 422 of a
+# request for facts that names none.
+# Remove when source.json advances past a ref that handles an empty list of checks.
+#
+diff --git a/plugins/tech-insights-maturity/src/components/MaturityScorePage/MaturityScorePage.test.tsx b/plugins/tech-insights-maturity/src/components/MaturityScorePage/MaturityScorePage.test.tsx
+index b3bca2d..e54757a 100644
+--- a/plugins/tech-insights-maturity/src/components/MaturityScorePage/MaturityScorePage.test.tsx
++++ b/plugins/tech-insights-maturity/src/components/MaturityScorePage/MaturityScorePage.test.tsx
+@@ -312,4 +312,33 @@ describe('<MaturityScorePage />', () => {
+ 
+     expect(menuBookIcons.length).toBe(checksWithLinks);
+   });
++
++  it('says that there are no checks, without asking for facts', async () => {
++    const api: Partial<MaturityApi> = {
++      getMaturityScore: jest.fn().mockResolvedValue({
++        checks: [],
++        rank: { rank: 0, isMaxRank: true },
++        summary: { ...result.summary, areaSummaries: [] },
++      }),
++      getFacts: jest
++        .fn()
++        .mockRejectedValue(new Error('Request failed with 422')),
++    };
++    const { getByText, queryByText } = await renderInTestApp(
++      <TestApiProvider apis={[[maturityApiRef, api]]}>
++        <EntityProvider entity={entity}>
++          <MaturityScorePage />
++        </EntityProvider>
++      </TestApiProvider>,
++      {
++        mountedRoutes: {
++          '/catalog/:namespace/:kind/:name': entityRouteRef,
++        },
++      },
++    );
++
++    expect(getByText('No maturity checks')).toBeInTheDocument();
++    expect(queryByText(/422/)).not.toBeInTheDocument();
++    expect(api.getFacts).not.toHaveBeenCalled();
++  });
+ });
+diff --git a/plugins/tech-insights-maturity/src/components/MaturityScorePage/MaturityScorePage.tsx b/plugins/tech-insights-maturity/src/components/MaturityScorePage/MaturityScorePage.tsx
+index 52bcd76..40309b3 100644
+--- a/plugins/tech-insights-maturity/src/components/MaturityScorePage/MaturityScorePage.tsx
++++ b/plugins/tech-insights-maturity/src/components/MaturityScorePage/MaturityScorePage.tsx
+@@ -33,10 +33,12 @@ export const MaturityScorePage = () => {
+ 
+   const { loading, error, value } = useAsyncRetry(async () => {
+     const score = await api.getMaturityScore(entity);
+-    const facts = await api.getFacts(
+-      getCompoundEntityRef(entity),
+-      score.checks?.flatMap(x => x.check.factIds),
+-    );
++    const factIds = score.checks.flatMap(x => x.check.factIds);
++    // The backend refuses a request for facts that names none
++    const facts =
++      factIds.length > 0
++        ? await api.getFacts(getCompoundEntityRef(entity), factIds)
++        : {};
+ 
+     return {
+       checks: score.checks,
+@@ -52,6 +54,14 @@ export const MaturityScorePage = () => {
+     return <Alert severity="error">{error.message}</Alert>;
+   } else if (!value) {
+     return <EmptyState missing="info" title="No information to display" />;
++  } else if (value.checks.length === 0) {
++    return (
++      <EmptyState
++        missing="info"
++        title="No maturity checks"
++        description="No check has a result for this entity. Maturity appears here when Tech Insights has checks that apply to it."
++      />
++    );
+   }
+ 
+   return (
