@@ -1,0 +1,151 @@
+# The dark styles follow the theme in use, Auto and other theme ids included, and
+# not only a stored theme named "dark".
+# Remove when source.json advances past a ref that reads the theme in use.
+#
+diff --git a/plugins/topology/src/hooks/useDarkTheme.test.ts b/plugins/topology/src/hooks/useDarkTheme.test.ts
+index f3c43fd..99eda6e 100644
+--- a/plugins/topology/src/hooks/useDarkTheme.test.ts
++++ b/plugins/topology/src/hooks/useDarkTheme.test.ts
+@@ -14,7 +14,7 @@
+  * limitations under the License.
+  */
+ import { appThemeApiRef, useApi } from '@backstage/core-plugin-api';
+-import { renderHook } from '@testing-library/react';
++import { act, renderHook } from '@testing-library/react';
+ 
+ import { useDarkTheme } from './useDarkTheme';
+ 
+@@ -25,14 +25,14 @@ jest.mock('@backstage/core-plugin-api', () => ({
+ 
+ const useApiMock = useApi as jest.Mock;
+ 
+-const createAppThemeApi = (initialThemeId: string) => {
++const createAppThemeApi = (initialThemeId?: string) => {
+   let themeId = initialThemeId;
+-  const listeners = new Set<(id: string) => void>();
++  const listeners = new Set<(id?: string) => void>();
+ 
+   return {
+     getActiveThemeId: () => themeId,
+     activeThemeId$: () => ({
+-      subscribe: ({ next }: { next: (value: string) => void }) => {
++      subscribe: ({ next }: { next: (value?: string) => void }) => {
+         next(themeId);
+         listeners.add(next);
+         return {
+@@ -46,11 +46,55 @@ const createAppThemeApi = (initialThemeId: string) => {
+       themeId = id;
+       listeners.forEach(listener => listener(id));
+     },
+-    getInstalledThemes: () => [],
++    getInstalledThemes: () => [
++      { id: 'light', variant: 'light' },
++      { id: 'dark', variant: 'dark' },
++      { id: 'midnight', variant: 'dark' },
++    ],
+   };
+ };
+ 
++const mockSystemPreference = (dark: boolean) => {
++  const listeners = new Set<(event: { matches: boolean }) => void>();
++  window.matchMedia = jest.fn().mockReturnValue({
++    matches: dark,
++    addEventListener: (_: string, listener: any) => listeners.add(listener),
++    removeEventListener: (_: string, listener: any) =>
++      listeners.delete(listener),
++  });
++  return (matches: boolean) => listeners.forEach(l => l({ matches }));
++};
++
++const hasDarkClass = () =>
++  document.documentElement.classList.contains('pf-v6-theme-dark');
++
+ describe('useDarkTheme', () => {
++  const { matchMedia } = window;
++  afterEach(() => {
++    window.matchMedia = matchMedia;
++  });
++
++  it.each([
++    ['no theme selected and a dark system', undefined, true, true],
++    ['no theme selected and a light system', undefined, false, false],
++    ['a light theme on a dark system', 'light', true, false],
++    ['a dark theme with another id', 'midnight', false, true],
++  ])('should follow the theme in use: %s', (_, themeId, systemDark, dark) => {
++    mockSystemPreference(systemDark);
++    useApiMock.mockReturnValue(createAppThemeApi(themeId));
++    renderHook(() => useDarkTheme());
++    expect(hasDarkClass()).toBe(dark);
++  });
++
++  it('should follow the system when it changes while no theme is selected', () => {
++    const changeSystem = mockSystemPreference(false);
++    useApiMock.mockReturnValue(createAppThemeApi());
++    renderHook(() => useDarkTheme());
++    expect(hasDarkClass()).toBe(false);
++    act(() => changeSystem(true));
++    expect(hasDarkClass()).toBe(true);
++  });
++
+   beforeEach(() => {
+     document.documentElement.classList.remove('pf-v6-theme-dark');
+     useApiMock.mockImplementation(apiRef => {
+diff --git a/plugins/topology/src/hooks/useDarkTheme.ts b/plugins/topology/src/hooks/useDarkTheme.ts
+index fcf1f70..e76fb30 100644
+--- a/plugins/topology/src/hooks/useDarkTheme.ts
++++ b/plugins/topology/src/hooks/useDarkTheme.ts
+@@ -15,11 +15,31 @@
+  */
+ import { useEffect, useLayoutEffect, useState } from 'react';
+ 
+-import { appThemeApiRef, useApi } from '@backstage/core-plugin-api';
++import {
++  AppThemeApi,
++  appThemeApiRef,
++  useApi,
++} from '@backstage/core-plugin-api';
+ 
+-const THEME_DARK = 'dark';
++const PREFERS_DARK = '(prefers-color-scheme: dark)';
+ const THEME_DARK_CLASS = 'pf-v6-theme-dark';
+ 
++/**
++ * Follows the rule of the app: the selected theme, or, when none is selected
++ * (Auto), a dark theme if the operating system prefers it.
++ */
++const isDarkTheme = (
++  appThemeApi: AppThemeApi,
++  themeId: string | undefined,
++  prefersDark: boolean,
++) => {
++  const themes = appThemeApi.getInstalledThemes();
++  const selected = themes.find(theme => theme.id === themeId);
++  return selected
++    ? selected.variant === 'dark'
++    : prefersDark && themes.some(theme => theme.variant === 'dark');
++};
++
+ /**
+  * Syncs PatternFly dark theme class on the document root with the Backstage theme.
+  */
+@@ -38,7 +58,19 @@ export const useDarkTheme = () => {
+     return () => subscription.unsubscribe();
+   }, [appThemeApi]);
+ 
+-  const isDark = activeThemeId === THEME_DARK;
++  const [prefersDark, setPrefersDark] = useState(
++    () => window.matchMedia?.(PREFERS_DARK).matches ?? false,
++  );
++
++  useEffect(() => {
++    const query = window.matchMedia?.(PREFERS_DARK);
++    const onChange = (event: MediaQueryListEvent) =>
++      setPrefersDark(event.matches);
++    query?.addEventListener('change', onChange);
++    return () => query?.removeEventListener('change', onChange);
++  }, []);
++
++  const isDark = isDarkTheme(appThemeApi, activeThemeId, prefersDark);
+ 
+   useLayoutEffect(() => {
+     const htmlTagElement = document.documentElement;
