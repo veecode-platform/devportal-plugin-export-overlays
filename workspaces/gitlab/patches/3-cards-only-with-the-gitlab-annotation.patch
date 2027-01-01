@@ -1,0 +1,133 @@
+# The cards of the overview follow the filter of the tab: only an entity with a
+# GitLab annotation has them.
+# Remove when source.json advances past a ref that filters the cards.
+#
+diff --git a/packages/gitlab/src/alpha/cards.test.tsx b/packages/gitlab/src/alpha/cards.test.tsx
+new file mode 100644
+index 0000000..a28415b
+--- /dev/null
++++ b/packages/gitlab/src/alpha/cards.test.tsx
+@@ -0,0 +1,42 @@
++import { Entity } from '@backstage/catalog-model';
++
++import {
++    GITLAB_ANNOTATION_PROJECT_ID,
++    GITLAB_ANNOTATION_PROJECT_SLUG,
++} from '../components';
++import * as cards from './cards';
++
++jest.mock('@backstage/plugin-catalog-react/alpha', () => ({
++    ...jest.requireActual('@backstage/plugin-catalog-react/alpha'),
++    EntityCardBlueprint: {
++        make: (options: { params: object }) => options.params,
++    },
++}));
++
++const entity = (kind: string, annotations?: Record<string, string>): Entity => ({
++    apiVersion: 'backstage.io/v1alpha1',
++    kind,
++    metadata: { name: 'example', annotations },
++});
++
++describe.each(Object.entries(cards))('%s', (_, card) => {
++    const { filter } = card as unknown as {
++        filter?: (entity: Entity) => boolean;
++    };
++
++    it.each(['Component', 'User', 'Group'])(
++        'stays out of a %s without a GitLab annotation',
++        (kind) => {
++            expect(filter?.(entity(kind))).toBe(false);
++        }
++    );
++
++    it.each([GITLAB_ANNOTATION_PROJECT_ID, GITLAB_ANNOTATION_PROJECT_SLUG])(
++        'shows in an entity with %s',
++        (annotation) => {
++            expect(filter?.(entity('Component', { [annotation]: '1' }))).toBe(
++                true
++            );
++        }
++    );
++});
+diff --git a/packages/gitlab/src/alpha/cards.tsx b/packages/gitlab/src/alpha/cards.tsx
+index c2189e3..4416625 100644
+--- a/packages/gitlab/src/alpha/cards.tsx
++++ b/packages/gitlab/src/alpha/cards.tsx
+@@ -1,10 +1,12 @@
+ import { compatWrapper } from '@backstage/core-compat-api';
+ import { EntityCardBlueprint } from '@backstage/plugin-catalog-react/alpha';
+ import React from 'react';
++import { isGitlabAvailable } from '../components';
+ 
+ export const gitlabReadmeCard = EntityCardBlueprint.make({
+     name: 'readme',
+     params: {
++        filter: isGitlabAvailable,
+         loader: async () =>
+             import('../components/widgets/ReadmeCard').then((m) =>
+                 compatWrapper(<m.ReadmeCard />)
+@@ -15,6 +17,7 @@ export const gitlabReadmeCard = EntityCardBlueprint.make({
+ export const gitlabCoverageCard = EntityCardBlueprint.make({
+     name: 'coverage',
+     params: {
++        filter: isGitlabAvailable,
+         loader: async () =>
+             import('../components/widgets/CoverageCard').then((m) =>
+                 compatWrapper(<m.CoverageCard />)
+@@ -25,6 +28,7 @@ export const gitlabCoverageCard = EntityCardBlueprint.make({
+ export const gitlabReleasesCard = EntityCardBlueprint.make({
+     name: 'releases',
+     params: {
++        filter: isGitlabAvailable,
+         loader: async () =>
+             import('../components/widgets/ReleasesCard').then((m) =>
+                 compatWrapper(<m.ReleasesCard />)
+@@ -35,6 +39,7 @@ export const gitlabReleasesCard = EntityCardBlueprint.make({
+ export const gitlabMergeRequestsStatsCard = EntityCardBlueprint.make({
+     name: 'merge-requests-stats',
+     params: {
++        filter: isGitlabAvailable,
+         loader: async () =>
+             import('../components/widgets/MergeRequestStats').then((m) =>
+                 compatWrapper(<m.MergeRequestStats />)
+@@ -45,6 +50,7 @@ export const gitlabMergeRequestsStatsCard = EntityCardBlueprint.make({
+ export const gitlabPeopleCard = EntityCardBlueprint.make({
+     name: 'people',
+     params: {
++        filter: isGitlabAvailable,
+         loader: async () =>
+             import('../components/widgets/PeopleCard').then((m) =>
+                 compatWrapper(<m.PeopleCard />)
+@@ -55,6 +61,7 @@ export const gitlabPeopleCard = EntityCardBlueprint.make({
+ export const gitlabLanguagesCard = EntityCardBlueprint.make({
+     name: 'languages',
+     params: {
++        filter: isGitlabAvailable,
+         loader: async () =>
+             import('../components/widgets/LanguagesCard').then((m) =>
+                 compatWrapper(<m.LanguagesCard />)
+@@ -65,6 +72,7 @@ export const gitlabLanguagesCard = EntityCardBlueprint.make({
+ export const gitlabIssuesTableCard = EntityCardBlueprint.make({
+     name: 'issues-table',
+     params: {
++        filter: isGitlabAvailable,
+         loader: async () =>
+             import('../components/widgets/IssuesTable').then((m) =>
+                 compatWrapper(<m.IssuesTable />)
+@@ -75,6 +83,7 @@ export const gitlabIssuesTableCard = EntityCardBlueprint.make({
+ export const gitlabPipelinesTableCard = EntityCardBlueprint.make({
+     name: 'pipelines-table',
+     params: {
++        filter: isGitlabAvailable,
+         loader: async () =>
+             import('../components/widgets/PipelinesTable').then((m) =>
+                 compatWrapper(<m.PipelinesTable />)
+@@ -85,6 +94,7 @@ export const gitlabPipelinesTableCard = EntityCardBlueprint.make({
+ export const gitlabMergeRequestsTableCard = EntityCardBlueprint.make({
+     name: 'merge-requests-table',
+     params: {
++        filter: isGitlabAvailable,
+         loader: async () =>
+             import('../components/widgets/MergeRequestsTable').then((m) =>
+                 compatWrapper(<m.MergeRequestsTable />)
