@@ -1,0 +1,259 @@
+# Ring names: darken or lighten the configured color until the text can be read.
+# Remove when source.json advances past a ref that does the same.
+#
+diff --git a/plugins/tech-radar/src/components/RadarGrid/RadarGrid.test.tsx b/plugins/tech-radar/src/components/RadarGrid/RadarGrid.test.tsx
+index c8ced95..c0e943f 100644
+--- a/plugins/tech-radar/src/components/RadarGrid/RadarGrid.test.tsx
++++ b/plugins/tech-radar/src/components/RadarGrid/RadarGrid.test.tsx
+@@ -44,14 +44,29 @@ describe('RadarGrid', () => {
+     expect(rendered.getByTestId('radar-grid-y-line')).toBeInTheDocument();
+   });
+ 
+-  it('should have the correct text color', async () => {
++  it('should keep a ring color that can be read', async () => {
+     const rendered = await renderInTestApp(
+       <svg>
+-        <RadarGrid {...minProps} />
++        <RadarGrid
++          {...minProps}
++          rings={[{ id: 'use', name: 'USE', color: '#0f2408' }]}
++        />
+       </svg>,
+     );
+ 
+     expect(rendered.getByTestId('radar-ring-heading')).toHaveStyle({
++      fill: '#0f2408',
++    });
++  });
++
++  it('should darken a ring color that is too light for the background', async () => {
++    const rendered = await renderInTestApp(
++      <svg>
++        <RadarGrid {...minProps} />
++      </svg>,
++    );
++
++    expect(rendered.getByTestId('radar-ring-heading')).not.toHaveStyle({
+       fill: '#93c47d',
+     });
+   });
+diff --git a/plugins/tech-radar/src/components/RadarGrid/RadarGrid.tsx b/plugins/tech-radar/src/components/RadarGrid/RadarGrid.tsx
+index 9d3181c..8d35881 100644
+--- a/plugins/tech-radar/src/components/RadarGrid/RadarGrid.tsx
++++ b/plugins/tech-radar/src/components/RadarGrid/RadarGrid.tsx
+@@ -14,7 +14,8 @@
+  * limitations under the License.
+  */
+ 
+-import { makeStyles } from '@material-ui/core/styles';
++import { makeStyles, useTheme } from '@material-ui/core/styles';
++import { readableColor } from '../../utils/readableColor';
+ import type { Ring } from '../../utils/types';
+ 
+ export type Props = {
+@@ -22,6 +23,8 @@ export type Props = {
+   rings: Ring[];
+ };
+ 
++const RING_NAME_OPACITY = 0.7;
++
+ const useStyles = makeStyles(
+   theme => ({
+     ring: {
+@@ -40,7 +43,7 @@ const useStyles = makeStyles(
+       fill: theme.palette.text.primary,
+       fontSize: '25px',
+       fontWeight: 800,
+-      opacity: 0.7,
++      opacity: RING_NAME_OPACITY,
+     },
+   }),
+   { name: 'PluginTechRadarGrid' },
+@@ -51,6 +54,7 @@ const useStyles = makeStyles(
+ const RadarGrid = (props: Props) => {
+   const { radius, rings } = props;
+   const classes = useStyles(props);
++  const { palette } = useTheme();
+ 
+   const makeRingNode = (ringIndex: number, ringRadius?: number) => [
+     <circle
+@@ -65,7 +69,13 @@ const RadarGrid = (props: Props) => {
+       y={ringRadius !== undefined ? -ringRadius + 42 : undefined}
+       textAnchor="middle"
+       className={classes.text}
+-      style={{ fill: rings[ringIndex].color }}
++      style={{
++        fill: readableColor(
++          rings[ringIndex].color,
++          palette.background.default,
++          RING_NAME_OPACITY,
++        ),
++      }}
+       data-testid="radar-ring-heading"
+     >
+       {rings[ringIndex].name}
+diff --git a/plugins/tech-radar/src/components/RadarLegend/RadarLegend.test.tsx b/plugins/tech-radar/src/components/RadarLegend/RadarLegend.test.tsx
+index 700d83e..fe1a63b 100644
+--- a/plugins/tech-radar/src/components/RadarLegend/RadarLegend.test.tsx
++++ b/plugins/tech-radar/src/components/RadarLegend/RadarLegend.test.tsx
+@@ -57,18 +57,24 @@ describe('RadarLegend', () => {
+     expect(rendered.getAllByTestId('radar-ring')).toHaveLength(1);
+   });
+ 
+-  it('should have the correct ring text color', async () => {
++  it.each([
++    ['keep a ring color that can be read', '#0f2408', true],
++    ['darken a ring color that is too light', '#93c47d', false],
++  ])('should %s', async (_, color, kept) => {
+     const rendered = await renderInTestApp(
+       <svg>
+-        <RadarLegend {...minProps} />
++        <RadarLegend
++          {...minProps}
++          rings={[{ id: 'use', name: 'USE', color }]}
++        />
+       </svg>,
+     );
+ 
+-    expect(rendered.getByTestId('radar-legend')).toBeInTheDocument();
+-
+-    const legend = rendered.getByTestId('radar-legend-heading');
+-    expect(legend).toHaveStyle({
+-      color: '#93c47d',
+-    });
++    const heading = rendered.getByTestId('radar-legend-heading');
++    if (kept) {
++      expect(heading).toHaveStyle({ color });
++    } else {
++      expect(heading).not.toHaveStyle({ color });
++    }
+   });
+ });
+diff --git a/plugins/tech-radar/src/components/RadarLegend/RadarLegendRing.tsx b/plugins/tech-radar/src/components/RadarLegend/RadarLegendRing.tsx
+index 19973e5..4db6113 100644
+--- a/plugins/tech-radar/src/components/RadarLegend/RadarLegendRing.tsx
++++ b/plugins/tech-radar/src/components/RadarLegend/RadarLegendRing.tsx
+@@ -15,6 +15,8 @@
+  */
+ import { ClassNameMap } from '@material-ui/core/styles/withStyles';
+ import Typography from '@material-ui/core/Typography/Typography';
++import { useTheme } from '@material-ui/core/styles';
++import { readableColor } from '../../utils/readableColor';
+ import { Entry, Ring } from '../../utils/types';
+ import { RadarLegendLink } from './RadarLegendLink';
+ import { RadarLegendProps } from './types';
+@@ -34,11 +36,14 @@ export const RadarLegendRing = ({
+   onEntryMouseEnter,
+   onEntryMouseLeave,
+ }: RadarLegendRingProps) => {
++  const { palette } = useTheme();
+   return (
+     <div data-testid="radar-ring" key={ring.id} className={classes.ring}>
+       <h3
+         className={classes.ringHeading}
+-        style={{ color: ring.color }}
++        style={{
++          color: readableColor(ring.color, palette.background.default),
++        }}
+         data-testid="radar-legend-heading"
+       >
+         {ring.name}
+diff --git a/plugins/tech-radar/src/utils/readableColor.test.ts b/plugins/tech-radar/src/utils/readableColor.test.ts
+new file mode 100644
+index 0000000..7b1d8ae
+--- /dev/null
++++ b/plugins/tech-radar/src/utils/readableColor.test.ts
+@@ -0,0 +1,40 @@
++/*
++ * Copyright 2026 The Backstage Authors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++import color from 'color';
++
++import { readableColor } from './readableColor';
++
++describe('readableColor', () => {
++  it.each([
++    ['#c7ba00', '#f5f5f5', 1],
++    ['#c7ba00', '#f5f5f5', 0.7],
++    ['#e09b96', '#f5f5f5', 0.7],
++    ['#5ba300', '#333333', 0.7],
++    ['#009eb0', '#101820', 1],
++  ])('makes %s readable on %s with opacity %s', (ring, background, opacity) => {
++    const base = color(background);
++    const seen = base.mix(
++      color(readableColor(ring, background, opacity)),
++      opacity,
++    );
++    expect(seen.contrast(base)).toBeGreaterThanOrEqual(4.5);
++  });
++
++  it('keeps a color that is already readable', () => {
++    expect(readableColor('#004400', '#f5f5f5')).toBe('#004400');
++    expect(readableColor('#c7ba00', '#101820')).toBe('#c7ba00');
++  });
++});
+diff --git a/plugins/tech-radar/src/utils/readableColor.ts b/plugins/tech-radar/src/utils/readableColor.ts
+new file mode 100644
+index 0000000..900ae69
+--- /dev/null
++++ b/plugins/tech-radar/src/utils/readableColor.ts
+@@ -0,0 +1,47 @@
++/*
++ * Copyright 2026 The Backstage Authors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++import color from 'color';
++
++// WCAG AA asks for 4.5. The margin covers a page background that is not
++// exactly the one of the palette.
++const MIN_CONTRAST = 5;
++
++/**
++ * Darkens a ring color on a light background, or lightens it on a dark one,
++ * until text in that color can be read. A color that is readable stays as it is.
++ */
++export const readableColor = (
++  textColor: string,
++  background: string,
++  opacity = 1,
++): string => {
++  const base = color(background);
++  const ink = color(base.isDark() ? '#ffffff' : '#000000');
++  const original = color(textColor);
++  const isReadable = (candidate: typeof original) =>
++    base.mix(candidate, opacity).contrast(base) >= MIN_CONTRAST;
++
++  if (isReadable(original)) {
++    return textColor;
++  }
++  for (let amount = 0.05; amount < 1; amount += 0.05) {
++    const candidate = original.mix(ink, amount);
++    if (isReadable(candidate)) {
++      return candidate.hex();
++    }
++  }
++  return ink.hex();
++};
