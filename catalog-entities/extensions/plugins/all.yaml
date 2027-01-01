@@ -31,7 +31,6 @@ spec:
     - ./dynatrace-community.yaml
     - ./events-backend-module-github.yaml
     - ./events-backend-module-gitlab.yaml
-    - ./extensions.yaml
     - ./gerrit-scaffolder-actions.yaml
     - ./github-actions.yaml
     - ./github-catalog-integration.yaml
