@@ -1,0 +1,85 @@
+# The menu icon takes the color of the text around it. It was an image, black in
+# the light mode, on menus that are dark in both modes.
+# Remove when source.json advances past a ref with an icon in the current color.
+#
+diff --git a/plugins/bulk-import/src/components/BulkImportIcon.test.tsx b/plugins/bulk-import/src/components/BulkImportIcon.test.tsx
+new file mode 100644
+index 0000000..37eb724
+--- /dev/null
++++ b/plugins/bulk-import/src/components/BulkImportIcon.test.tsx
+@@ -0,0 +1,29 @@
++/*
++ * Copyright Red Hat, Inc.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++import { render, screen } from '@testing-library/react';
++
++import { BulkImportIcon } from './BulkImportIcon';
++
++describe('BulkImportIcon', () => {
++  it('takes the color of the text around it', () => {
++    render(<BulkImportIcon />);
++
++    expect(screen.getByLabelText('bulk import icon')).toHaveAttribute(
++      'fill',
++      'currentColor',
++    );
++  });
++});
+diff --git a/plugins/bulk-import/src/components/BulkImportIcon.tsx b/plugins/bulk-import/src/components/BulkImportIcon.tsx
+index b7e7d59..dea9b54 100644
+--- a/plugins/bulk-import/src/components/BulkImportIcon.tsx
++++ b/plugins/bulk-import/src/components/BulkImportIcon.tsx
+@@ -14,26 +14,24 @@
+  * limitations under the License.
+  */
+ 
+-import { useTheme } from '@mui/material/styles';
+-
+-import bulkImportBlackImg from '../images/BulkImportIcon-Black.svg';
+-import bulkImportWhiteImg from '../images/BulkImportIcon-White.svg';
+-
+ /**
+  * @public
+  * Bulk Import Icon (kept free of sidebar/permission deps for NFS sync).
++ * It takes the color of the text around it, like the other icons of a menu.
+  */
+-export const BulkImportIcon = () => {
+-  const theme = useTheme();
+-  const isDarkTheme = theme.palette.mode === 'dark';
+-
+-  return (
+-    <img
+-      src={isDarkTheme ? bulkImportWhiteImg : bulkImportBlackImg}
+-      alt="bulk import icon"
+-      style={{ height: '25px' }}
+-    />
+-  );
+-};
++export const BulkImportIcon = () => (
++  <svg
++    xmlns="http://www.w3.org/2000/svg"
++    viewBox="0 -960 960 960"
++    role="img"
++    aria-label="bulk import icon"
++    fill="currentColor"
++    style={{ height: '25px' }}
++  >
++    <g transform="rotate(90 480 -480)">
++      <path d="M440-160v-326L336-382l-56-58 200-200 200 200-56 58-104-104v326h-80ZM160-600v-120q0-33 23.5-56.5T240-800h480q33 0 56.5 23.5T800-720v120h-80v-120H240v120h-80Z" />
++    </g>
++  </svg>
++);
+ 
+ export default BulkImportIcon;
