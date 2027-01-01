@@ -14,7 +14,7 @@ metadata:
   tags: []
 spec:
   packageName: "@backstage-community/plugin-analytics-module-ga4"
-  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-analytics-module-ga4:bs_1.54.9-4.0.0-rc.8__0.22.1
+  dynamicArtifact: oci://quay.io/veecode/backstage-community-plugin-analytics-module-ga4:bs_1.54.9-4.0.0-rc.9__0.22.1
   version: 0.22.1
   backstage:
     role: frontend-plugin-module
