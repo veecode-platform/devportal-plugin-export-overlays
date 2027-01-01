@@ -35,6 +35,7 @@ FACE_ENABLED = (
 )
 
 HOME_PAGE = "red-hat-developer-hub-backstage-plugin-dynamic-home-page"
+RED_HAT_MARKETPLACE = "red-hat-developer-hub-backstage-plugin-extensions"
 
 IMAGE_SHIPPED_DISABLED = (
     "backstage-plugin-kubernetes",
@@ -108,6 +109,14 @@ def test_generated_default_list_has_the_other_sign_in_page_disabled(generated_de
 
 def test_generated_default_list_has_no_dynamic_home_page(generated_default_list):
     assert HOME_PAGE not in generated_default_list
+
+
+def test_no_package_replaces_the_marketplace_screen(generated_default_list):
+    assert RED_HAT_MARKETPLACE not in generated_default_list
+    metadata = (REPO_ROOT / "workspaces" / "extensions" / "metadata").glob("*.yaml")
+    assert "@red-hat-developer-hub/backstage-plugin-extensions" not in {
+        yaml.safe_load(f.read_text())["spec"]["packageName"] for f in metadata
+    }
 
 
 def test_generated_default_list_has_the_image_shipped_plugins_disabled(generated_default_list):

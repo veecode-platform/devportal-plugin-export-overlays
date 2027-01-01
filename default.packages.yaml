@@ -25,6 +25,9 @@
 #
 # app-auth is the default sign-in page of 4.x. ldap-auth replaces that same page, so it
 # stays disabled: an installation that enables it must disable app-auth.
+#
+# backstage-plugin-extensions, the Marketplace screen of Red Hat, is out: enabling it takes
+# the DevPortal Marketplace off the portal. Its catalog module stays.
 packages:
   enabled:
     - package: "@backstage-community/plugin-rbac"
@@ -139,7 +142,6 @@ packages:
     - package: "@red-hat-developer-hub/backstage-plugin-app-integrations"
     - package: "@red-hat-developer-hub/backstage-plugin-bulk-import"
     - package: "@red-hat-developer-hub/backstage-plugin-bulk-import-backend"
-    - package: "@red-hat-developer-hub/backstage-plugin-extensions"
     - package: "@red-hat-developer-hub/backstage-plugin-homepage-backend"
     - package: "@red-hat-developer-hub/backstage-plugin-konflux"
     - package: "@red-hat-developer-hub/backstage-plugin-konflux-backend"
